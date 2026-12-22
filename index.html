@@ -1648,5 +1648,669 @@ window.addEventListener('online',()=>{ setTimeout(()=>checkUpdate(false),800); i
   requestSave();
 })();
 </script>
+<style>
+  /* 相机 */
+  .cam-view-wrap {
+    position: relative;
+    margin-top: 10px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    background: #0a110e;
+    min-height: 240px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #camVideo {
+    width: 100%;
+    max-height: 62vh;
+    display: none;
+    background: #000;
+    object-fit: contain;
+  }
+  #camVideo.active { display: block; }
+  .cam-placeholder {
+    padding: 28px 20px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+  .cam-scan-box {
+    margin-top: 12px;
+    padding: 12px;
+    border: 1px solid var(--mint-strong);
+    border-radius: 10px;
+    background: var(--mint-focus);
+  }
+  .cam-scan-title {
+    font-size: 12px;
+    color: var(--mint);
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+  .cam-scan-text {
+    font-size: 14px;
+    word-break: break-all;
+    line-height: 1.5;
+    color: var(--text);
+  }
+  .cam-last-wrap {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  #camLastImg {
+    width: 108px;
+    height: 108px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+
+  /* 照片标签 / 备注 */
+  .photo-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 6px 8px 0;
+  }
+  .photo-tag {
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--mint-focus);
+    color: var(--mint);
+    border: 1px solid var(--mint-strong);
+  }
+  .photo-note {
+    padding: 4px 8px 0;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.45;
+    word-break: break-word;
+    white-space: pre-wrap;
+  }
+</style>
+
+<!-- ================= 相机 ================= -->
+<section id="tab-camera" class="tab-panel" hidden>
+  <div class="panel-inner">
+    <div class="sketch-editor" style="margin-top:16px">
+      <div class="form-row">
+        <button class="primary" id="camStartBtn">开启相机</button>
+        <button id="camStopBtn" hidden>关闭相机</button>
+        <button id="camSwitchBtn">切换镜头</button>
+        <button class="primary" id="camCaptureBtn" disabled>拍照（存入软件并复制）</button>
+      </div>
+
+      <div class="draw-tools" style="margin-top:8px">
+        <label style="color:var(--text);display:flex;align-items:center;gap:6px">
+          <input type="checkbox" id="camEnableScan">
+          启用扫码（二维码 / 条形码）
+        </label>
+        <span class="hint" id="camScanHint">勾选后自动识别画面中的码</span>
+      </div>
+
+      <div class="cam-view-wrap">
+        <video id="camVideo" playsinline autoplay muted></video>
+        <div class="cam-placeholder" id="camPlaceholder">
+          点击「开启相机」预览。<br>
+          拍摄的照片只保存在本软件「照片」中，并尝试复制到剪贴板，不进入系统相册。
+        </div>
+      </div>
+
+      <div class="hint" id="camStatus" style="margin-top:8px"></div>
+
+      <div id="camScanBox" class="cam-scan-box" hidden>
+        <div class="cam-scan-title">扫码结果</div>
+        <div class="cam-scan-text" id="camScanText"></div>
+        <div class="form-row" style="margin-top:8px">
+          <button id="camScanCopy">复制结果</button>
+          <button id="camScanOpen" hidden>打开链接</button>
+          <button id="camScanClear">清除</button>
+        </div>
+      </div>
+
+      <div id="camLastWrap" class="cam-last-wrap" hidden>
+        <div class="hint">最近拍摄（已存入「照片」）</div>
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:8px">
+          <img id="camLastImg" alt="最近拍摄">
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <button id="camCopyLastBtn">再复制一次到剪贴板</button>
+            <button id="camGoPhotosBtn">去「照片」加标签 / 备注</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 照片标签/备注弹窗 -->
+<div id="photoMetaModal" class="modal" hidden>
+  <div class="modal-card">
+    <div class="modal-head">
+      <strong>编辑照片标签 / 备注</strong>
+      <button id="photoMetaClose">✕</button>
+    </div>
+    <div class="form-card" style="margin-bottom:0">
+      <div class="form-row" style="flex-direction:column;align-items:stretch;gap:10px">
+        <label class="hint" style="display:flex;flex-direction:column;gap:4px">
+          标签（用逗号分隔，例如：旅行, 猫, 灵感）
+          <input type="text" id="photoMetaTags" placeholder="旅行, 猫">
+        </label>
+        <label class="hint" style="display:flex;flex-direction:column;gap:4px">
+          备注
+          <textarea id="photoMetaNote" placeholder="写点备注……"></textarea>
+        </label>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <span class="spacer"></span>
+      <button id="photoMetaCancel">取消</button>
+      <button class="primary" id="photoMetaSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  /* ---------- 1. 注册相机标签 ---------- */
+  if (typeof TAB_META !== 'undefined') TAB_META.camera = '相机';
+  if (typeof DEFAULT_TAB_ORDER !== 'undefined' && !DEFAULT_TAB_ORDER.includes('camera')) {
+    DEFAULT_TAB_ORDER.push('camera');
+  }
+  if (typeof tabOrder !== 'undefined' && !tabOrder.includes('camera')) {
+    tabOrder.push('camera');
+  }
+
+  /* ---------- 2. 照片数据扩展：标签 + 备注 ---------- */
+  let photoQuery = '';
+  let photoTagFilter = '';
+  let editingPhotoId = null;
+
+  function normalizePhotoExt(p) {
+    let tags = [];
+    if (Array.isArray(p && p.tags)) {
+      tags = p.tags.map(t => String(t).trim()).filter(Boolean);
+    } else if (p && p.tags) {
+      tags = String(p.tags).split(/[,，\s]+/).map(t => t.trim()).filter(Boolean);
+    }
+    const note = (p && typeof p.note === 'string')
+      ? p.note
+      : ((p && p.caption) || '');
+    return {
+      ...(p || {}),
+      id: (p && p.id) || uid(),
+      dataUrl: (p && p.dataUrl) || '',
+      name: (p && p.name) || '',
+      caption: (p && p.caption) || note,
+      note,
+      tags,
+      source: (p && p.source) || '',
+      createdAt: (p && p.createdAt) || new Date().toISOString()
+    };
+  }
+
+  // 覆盖全局 normalizePhoto，让后续读取和 applyState 都保留 tags/note
+  normalizePhoto = normalizePhotoExt;
+
+  // 包装 applyState，加载/云同步后重新规范化照片并重绘
+  const prevApplyState = window.applyState || (typeof applyState === 'function' ? applyState : null);
+  if (prevApplyState) {
+    window.applyState = function (s) {
+      prevApplyState(s);
+      if (Array.isArray(photos)) photos = photos.map(normalizePhotoExt);
+    };
+  }
+
+  // 现存的 photos 立即规范化
+  if (Array.isArray(photos)) photos = photos.map(normalizePhotoExt);
+
+  /* ---------- 3. 照片筛选 UI ---------- */
+  function setupPhotoFilterUI() {
+    const photoBtn = document.getElementById('photoPickBtn');
+    if (!photoBtn) return;
+    const bar = photoBtn.closest('.toolbar');
+    if (!bar || document.getElementById('photoSearch')) return;
+
+    const sel = document.createElement('select');
+    sel.id = 'photoTagFilter';
+    sel.innerHTML = '<option value="">全部标签</option>';
+
+    const search = document.createElement('input');
+    search.type = 'search';
+    search.id = 'photoSearch';
+    search.placeholder = '搜索标签 / 备注 / 名称';
+    search.style.minWidth = '170px';
+
+    photoBtn.insertAdjacentElement('afterend', search);
+    photoBtn.insertAdjacentElement('afterend', sel);
+
+    search.addEventListener('input', () => {
+      photoQuery = search.value.trim().toLowerCase();
+      renderPhotos();
+    });
+    sel.addEventListener('change', () => {
+      photoTagFilter = sel.value;
+      renderPhotos();
+    });
+  }
+
+  /* ---------- 4. 覆盖 renderPhotos ---------- */
+  function renderPhotosExt() {
+    const grid = document.getElementById('photoGrid');
+    const countEl = document.getElementById('photoCount');
+    if (!grid) return;
+
+    const allTags = Array.from(new Set(photos.flatMap(p => p.tags || [])));
+    const tagSelect = document.getElementById('photoTagFilter');
+    if (tagSelect) {
+      const cur = photoTagFilter;
+      tagSelect.innerHTML = '<option value="">全部标签</option>' +
+        allTags.map(t => `<option value="${esc(t)}" ${t === cur ? 'selected' : ''}>${esc(t)}</option>`).join('');
+    }
+
+    let list = photos.slice();
+    if (photoTagFilter) list = list.filter(p => (p.tags || []).includes(photoTagFilter));
+    if (photoQuery) {
+      list = list.filter(p => {
+        const hay = [p.name, p.note, p.caption, ...(p.tags || [])].join(' ').toLowerCase();
+        return hay.includes(photoQuery);
+      });
+    }
+
+    if (countEl) {
+      countEl.textContent = `共 ${photos.length} 张` +
+        (list.length !== photos.length ? `，显示 ${list.length} 张` : '');
+    }
+
+    if (!list.length) {
+      grid.innerHTML = '<div class="empty-tip" style="grid-column:1/-1">' +
+        (photos.length ? '没有符合条件的照片。' : '还没有照片，点“上传照片”或用「相机」拍摄。') +
+        '</div>';
+      return;
+    }
+
+    grid.innerHTML = list.map(p => {
+      const tags = p.tags || [];
+      const note = p.note || p.caption || '';
+      return `
+        <div class="photo-card" data-id="${esc(p.id)}">
+          <img src="${p.dataUrl}" alt="${esc(p.name || '照片')}" data-zoom="${esc(p.dataUrl)}">
+          ${tags.length ? `<div class="photo-tags">${tags.map(t => `<span class="photo-tag">${esc(t)}</span>`).join('')}</div>` : ''}
+          ${note ? `<div class="photo-note">${esc(note)}</div>` : ''}
+          <div class="photo-meta"><span>${esc(formatTime(p.createdAt))}</span></div>
+          <div class="photo-actions">
+            <button data-edit-photo="${esc(p.id)}">标签/备注</button>
+            <button data-download-photo="${esc(p.id)}">下载</button>
+            <button class="danger" data-del-photo="${esc(p.id)}">删除</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  renderPhotos = renderPhotosExt;
+
+  /* ---------- 5. 照片标签/备注弹窗 ---------- */
+  function openPhotoMeta(id) {
+    const p = photos.find(x => x.id === id);
+    if (!p) return;
+    editingPhotoId = id;
+    document.getElementById('photoMetaTags').value = (p.tags || []).join(', ');
+    document.getElementById('photoMetaNote').value = p.note || p.caption || '';
+    document.getElementById('photoMetaModal').hidden = false;
+  }
+  function closePhotoMeta() {
+    document.getElementById('photoMetaModal').hidden = true;
+    editingPhotoId = null;
+  }
+
+  document.getElementById('photoGrid').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-edit-photo]');
+    if (btn) {
+      openPhotoMeta(btn.dataset.editPhoto);
+    }
+  });
+
+  document.getElementById('photoMetaClose').addEventListener('click', closePhotoMeta);
+  document.getElementById('photoMetaCancel').addEventListener('click', closePhotoMeta);
+  document.getElementById('photoMetaModal').addEventListener('click', e => {
+    if (e.target.id === 'photoMetaModal') closePhotoMeta();
+  });
+
+  document.getElementById('photoMetaSave').addEventListener('click', () => {
+    const p = photos.find(x => x.id === editingPhotoId);
+    if (!p) return;
+    const rawTags = document.getElementById('photoMetaTags').value || '';
+    p.tags = rawTags.split(/[,，]+/).map(s => s.trim()).filter(Boolean);
+    p.note = (document.getElementById('photoMetaNote').value || '').trim();
+    p.caption = p.note;
+    requestSave();
+    renderPhotos();
+    closePhotoMeta();
+  });
+
+  /* ---------- 6. 相机 + 扫码 ---------- */
+  let camStream = null;
+  let camFacing = 'environment';
+  let camScanTimer = null;
+  let camScanBusy = false;
+  let lastScanText = '';
+  let lastScanAt = 0;
+  let lastCaptureDataUrl = '';
+  let jsQrPromise = null;
+
+  const camVideo = document.getElementById('camVideo');
+  const camPlaceholder = document.getElementById('camPlaceholder');
+  const camStartBtn = document.getElementById('camStartBtn');
+  const camStopBtn = document.getElementById('camStopBtn');
+  const camSwitchBtn = document.getElementById('camSwitchBtn');
+  const camCaptureBtn = document.getElementById('camCaptureBtn');
+  const camStatusEl = document.getElementById('camStatus');
+  const camScanCheck = document.getElementById('camEnableScan');
+  const camScanBox = document.getElementById('camScanBox');
+  const camScanText = document.getElementById('camScanText');
+  const camScanCopy = document.getElementById('camScanCopy');
+  const camScanOpen = document.getElementById('camScanOpen');
+  const camScanClear = document.getElementById('camScanClear');
+  const camLastWrap = document.getElementById('camLastWrap');
+  const camLastImg = document.getElementById('camLastImg');
+  const camCopyLastBtn = document.getElementById('camCopyLastBtn');
+  const camGoPhotosBtn = document.getElementById('camGoPhotosBtn');
+
+  function setCamStatus(msg) {
+    if (camStatusEl) camStatusEl.textContent = msg || '';
+  }
+
+  function loadJsQR() {
+    if (window.jsQR) return Promise.resolve(window.jsQR);
+    if (jsQrPromise) return jsQrPromise;
+    jsQrPromise = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';
+      s.onload = () => resolve(window.jsQR);
+      s.onerror = () => reject(new Error('无法加载扫码组件'));
+      document.head.appendChild(s);
+    });
+    return jsQrPromise;
+  }
+
+  async function startCamera() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      alert('当前环境不支持直接开启相机。请在 Safari 的 HTTPS 页面中使用（GitHub Pages 是 HTTPS）。');
+      return;
+    }
+    stopCamera();
+    setCamStatus('正在请求相机权限…');
+    try {
+      camStream = await navigator.mediaDevices.getUserMedia({
+        video: {
+          facingMode: { ideal: camFacing },
+          width: { ideal: 1280 },
+          height: { ideal: 960 }
+        },
+        audio: false
+      });
+      camVideo.srcObject = camStream;
+      camVideo.classList.add('active');
+      camPlaceholder.style.display = 'none';
+      await camVideo.play().catch(() => {});
+      camStartBtn.hidden = true;
+      camStopBtn.hidden = false;
+      camCaptureBtn.disabled = false;
+      setCamStatus('相机已开启。照片只在软件内保存并复制到剪贴板。');
+      startScanLoop();
+    } catch (err) {
+      setCamStatus('开启失败：' + (err.message || err.name || '未知错误'));
+      alert('无法开启相机：' + (err.message || err.name || '未知错误') + '\n请确认已允许相机权限，且页面为 HTTPS。');
+    }
+  }
+
+  function stopCamera() {
+    clearInterval(camScanTimer);
+    camScanTimer = null;
+    camScanBusy = false;
+    if (camStream) {
+      camStream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
+      camStream = null;
+    }
+    if (camVideo) {
+      camVideo.srcObject = null;
+      camVideo.classList.remove('active');
+    }
+    if (camPlaceholder) camPlaceholder.style.display = '';
+    if (camStartBtn) camStartBtn.hidden = false;
+    if (camStopBtn) camStopBtn.hidden = true;
+    if (camCaptureBtn) camCaptureBtn.disabled = true;
+  }
+
+  function startScanLoop() {
+    clearInterval(camScanTimer);
+    camScanTimer = setInterval(async () => {
+      if (!camStream || !camScanCheck || !camScanCheck.checked) return;
+      if (camScanBusy) return;
+      if (!camVideo || camVideo.readyState < 2 || !camVideo.videoWidth) return;
+      camScanBusy = true;
+      try {
+        const text = await detectCodeFromVideo(camVideo);
+        if (text) handleScanResult(text);
+      } finally {
+        camScanBusy = false;
+      }
+    }, 350);
+  }
+
+  async function detectCodeFromVideo(video) {
+    if ('BarcodeDetector' in window) {
+      try {
+        const bd = window.__osokaBd || (window.__osokaBd = new BarcodeDetector());
+        const codes = await bd.detect(video);
+        if (codes && codes.length && codes[0].rawValue) return codes[0].rawValue;
+      } catch (e) {}
+    }
+    try {
+      const jsQR = await loadJsQR();
+      if (!jsQR) return '';
+      const vw = video.videoWidth, vh = video.videoHeight;
+      if (!vw || !vh) return '';
+      const maxSide = 640;
+      const scale = Math.min(1, maxSide / Math.max(vw, vh));
+      const w = Math.max(1, Math.round(vw * scale));
+      const h = Math.max(1, Math.round(vh * scale));
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(video, 0, 0, w, h);
+      const img = ctx.getImageData(0, 0, w, h);
+      const res = jsQR(img.data, w, h, { inversionAttempts: 'dontInvert' });
+      return res && res.data ? res.data : '';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function handleScanResult(text) {
+    const now = Date.now();
+    if (text === lastScanText && now - lastScanAt < 2000) return;
+    lastScanText = text;
+    lastScanAt = now;
+
+    camScanText.textContent = text;
+    camScanBox.hidden = false;
+    const isUrl = /^https?:\/\//i.test(text);
+    camScanOpen.hidden = !isUrl;
+    if (isUrl) camScanOpen.dataset.url = text;
+    setCamStatus('已识别到码：' + text.slice(0, 60));
+  }
+
+  async function copyCanvasToClipboard(canvas) {
+    if (!navigator.clipboard || !window.ClipboardItem) {
+      return { ok: false, reason: '当前浏览器不支持图片剪贴板' };
+    }
+    try {
+      const pngPromise = new Promise((resolve, reject) => {
+        canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('生成 PNG 失败')), 'image/png');
+      });
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngPromise })]);
+      return { ok: true };
+    } catch (e1) {
+      try {
+        const blob = await new Promise((resolve, reject) => {
+          canvas.toBlob(b => b ? resolve(b) : reject(new Error('生成图片失败')), 'image/png');
+        });
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+        return { ok: true };
+      } catch (e2) {
+        return { ok: false, reason: (e2 && e2.message) || (e1 && e1.message) || '未知错误' };
+      }
+    }
+  }
+
+  async function copyDataUrlToClipboard(dataUrl) {
+    if (!navigator.clipboard || !window.ClipboardItem) {
+      throw new Error('当前浏览器不支持图片剪贴板');
+    }
+    const res = await fetch(dataUrl);
+    const blob = await res.blob();
+    let pngBlob = blob;
+    if (blob.type !== 'image/png') {
+      pngBlob = await new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement('canvas');
+          c.width = img.naturalWidth;
+          c.height = img.naturalHeight;
+          c.getContext('2d').drawImage(img, 0, 0);
+          c.toBlob(b => b ? resolve(b) : reject(new Error('转换 PNG 失败')), 'image/png');
+        };
+        img.onerror = () => reject(new Error('图片加载失败'));
+        img.src = dataUrl;
+      });
+    }
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlob })]);
+  }
+
+  async function captureCamera() {
+    if (!camStream || !camVideo.videoWidth) return;
+    const vw = camVideo.videoWidth;
+    const vh = camVideo.videoHeight;
+    const maxDim = 1280;
+    const scale = Math.min(1, maxDim / Math.max(vw, vh));
+    const w = Math.max(1, Math.round(vw * scale));
+    const h = Math.max(1, Math.round(vh * scale));
+
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    canvas.getContext('2d').drawImage(camVideo, 0, 0, w, h);
+
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+    const nowIso = new Date().toISOString();
+
+    photos.unshift({
+      id: uid(),
+      dataUrl,
+      name: '相机拍摄 ' + new Date().toLocaleString('zh-CN', { hour12: false }),
+      caption: '',
+      note: '',
+      tags: ['相机'],
+      source: 'camera',
+      createdAt: nowIso
+    });
+    requestSave();
+    renderPhotos();
+
+    lastCaptureDataUrl = dataUrl;
+    camLastImg.src = dataUrl;
+    camLastWrap.hidden = false;
+
+    setCamStatus('已存入「照片」，正在复制到剪贴板…');
+    const copyRes = await copyCanvasToClipboard(canvas);
+    if (copyRes.ok) {
+      setCamStatus('已存入「照片」并复制到剪贴板（未进入系统相册）。');
+    } else {
+      setCamStatus('已存入「照片」，但自动复制失败：' + copyRes.reason + '。可点下方按钮重试。');
+    }
+  }
+
+  camStartBtn.addEventListener('click', startCamera);
+  camStopBtn.addEventListener('click', () => {
+    stopCamera();
+    setCamStatus('相机已关闭。');
+  });
+  camSwitchBtn.addEventListener('click', async () => {
+    camFacing = camFacing === 'environment' ? 'user' : 'environment';
+    if (camStream) await startCamera();
+    else setCamStatus('已切换为' + (camFacing === 'environment' ? '后置' : '前置') + '镜头，开启相机后生效。');
+  });
+  camCaptureBtn.addEventListener('click', captureCamera);
+
+  camScanCheck.addEventListener('change', () => {
+    document.getElementById('camScanHint').textContent =
+      camScanCheck.checked ? '已启用：画面中识别到码会自动显示' : '未勾选：不会识别扫码';
+  });
+
+  camScanCopy.addEventListener('click', async () => {
+    const text = camScanText.textContent || '';
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      setCamStatus('扫码结果已复制到剪贴板。');
+    } catch (e) {
+      alert('复制失败：' + e.message);
+    }
+  });
+
+  camScanOpen.addEventListener('click', () => {
+    const url = camScanOpen.dataset.url;
+    if (url) window.open(url, '_blank', 'noopener');
+  });
+
+  camScanClear.addEventListener('click', () => {
+    camScanBox.hidden = true;
+    camScanText.textContent = '';
+    lastScanText = '';
+  });
+
+  camCopyLastBtn.addEventListener('click', async () => {
+    if (!lastCaptureDataUrl) return;
+    try {
+      await copyDataUrlToClipboard(lastCaptureDataUrl);
+      setCamStatus('已再次复制到剪贴板。');
+    } catch (e) {
+      setCamStatus('复制失败：' + e.message);
+    }
+  });
+
+  camGoPhotosBtn.addEventListener('click', () => {
+    activeTab = 'photos';
+    renderTabs();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  // 离开相机标签或页面隐藏时自动关闭相机，节省电量与隐私
+  document.getElementById('tabsNav').addEventListener('click', e => {
+    const btn = e.target.closest('.tab-btn');
+    if (btn && btn.dataset.tab !== 'camera' && camStream) {
+      stopCamera();
+      setCamStatus('已切换到其他功能，相机已自动关闭。');
+    }
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden' && camStream) {
+      stopCamera();
+    }
+  });
+
+  /* ---------- 7. 初始化 ---------- */
+  setupPhotoFilterUI();
+  renderPhotos();
+  if (typeof renderTabs === 'function') renderTabs();
+})();
+</script>
 </body>
 </html>
