@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>汉改语工作台</title>
+<style>
+  :root {
+    --border: #d9d9d9;
+    --bg: #f7f7f8;
+    --text: #222;
+    --muted: #888;
+    --accent: #2c6e49;
+    --red: #c0392b;
+    --blue: #2980b9;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    color: var(--text);
+    background: #fff;
+  }
+  header {
+    padding: 16px 20px;
+    background: var(--accent);
+    color: #fff;
+  }
+  header h1 { margin: 0; font-size: 20px; }
+  header p { margin: 4px 0 0; font-size: 13px; opacity: .88; }
+
+  .tabs {
+    display: flex;
+    gap: 4px;
+    padding: 8px 20px 0;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+  .tab-btn {
+    padding: 8px 16px;
+    border: 1px solid transparent;
+    border-bottom: none;
+    background: transparent;
+    border-radius: 8px 8px 0 0;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--muted);
+    font-family: inherit;
+  }
+  .tab-btn.active {
+    background: #fff;
+    border-color: var(--border);
+    color: var(--text);
+    font-weight: 600;
+    margin-bottom: -1px;
+  }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .toolbar input[type="search"] {
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 14px;
+    min-width: 200px;
+  }
+  button {
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    background: #fff;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    font-family: inherit;
+  }
+  button:hover { background: #eef2ee; }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button.primary:hover { background: #245a3b; }
+  button.danger { color: var(--red); border-color: #e6b0aa; }
+  .spacer { flex: 1; }
+  .status { font-size: 12px; color: var(--muted); }
+
+  .table-wrap { overflow-x: auto; padding: 0 20px 40px; }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 1080px;
+    margin-top: 16px;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 6px;
+    vertical-align: middle;
+    text-align: left;
+  }
+  th {
+    background: var(--bg);
+    font-weight: 600;
+    font-size: 13px;
+  }
+  td input[type="text"] {
+    width: 100%;
+    border: none;
+    outline: none;
+    padding: 4px;
+    font-size: 14px;
+    background: transparent;
+    font-family: inherit;
+  }
+  td input[type="text"]:focus {
+    background: #f0f7f2;
+    border-radius: 4px;
+  }
+
+  .glyph-cell { display: flex; gap: 8px; align-items: center; }
+  .glyph-preview {
+    position: relative;
+    width: 58px;
+    height: 58px;
+    flex: 0 0 58px;
+    border: 1px dashed #c9c9c9;
+    border-radius: 8px;
+    background: #fcfcfc;
+    overflow: hidden;
+  }
+  .glyph-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+  .glyph-preview .base {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 32px;
+    line-height: 1;
+    color: #222;
+  }
+  .glyph-preview .sup {
+    position: absolute;
+    right: 3px;
+    top: 3px;
+    font-size: 15px;
+    line-height: 1;
+    color: var(--red);
+    font-weight: 600;
+  }
+  .glyph-preview .sub {
+    position: absolute;
+    right: 3px;
+    bottom: 3px;
+    font-size: 15px;
+    line-height: 1;
+    color: var(--blue);
+    font-weight: 600;
+  }
+  .glyph-inputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 4px;
+    flex: 1;
+    min-width: 0;
+  }
+  .glyph-inputs input {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 4px 2px;
+    font-size: 11px;
+    text-align: center;
+    font-family: inherit;
+  }
+  .row-actions { white-space: nowrap; }
+  .row-actions button { padding: 4px 8px; font-size: 13px; margin-right: 4px; }
+  .muted { color: var(--muted); font-size: 12px; }
+
+  details { margin: 20px; }
+  details summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
+  .ref-table { border-collapse: collapse; margin-top: 8px; }
+  .ref-table td, .ref-table th { border: 1px solid var(--border); padding: 4px 8px; font-size: 13px; }
+
+  /* ---------- 绘制模态框 ---------- */
+  .modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, .45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 16px;
+  }
+  .modal[hidden] { display: none; }
+  .modal-card {
+    background: #fff;
+    border-radius: 12px;
+    width: min(560px, 100%);
+    max-height: 95vh;
+    overflow: auto;
+    padding: 16px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, .25);
+  }
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .modal-head strong { font-size: 16px; }
+  .draw-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 13px;
+  }
+  .draw-tools button { padding: 4px 10px; font-size: 13px; }
+  .draw-tools button.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .draw-tools label { display: flex; align-items: center; gap: 6px; }
+  #brushSize { width: 110px; }
+  #drawCanvas {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+    touch-action: none;
+    cursor: crosshair;
+    margin: 8px 0;
+  }
+  #drawCanvas.loading { pointer-events: none; opacity: .6; }
+  .modal-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .hint { font-size: 12px; color: var(--muted); }
+
+  /* ---------- 随笔 ---------- */
+  .essay-editor {
+    max-width: 820px;
+    margin: 20px auto 0;
+    padding: 0 20px;
+  }
+  #essayTitle {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 18px;
+    font-weight: 600;
+    font-family: inherit;
+    margin-bottom: 8px;
+  }
+  #essayBody {
+    width: 100%;
+    min-height: 160px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 15px;
+    line-height: 1.6;
+    font-family: inherit;
+    resize: vertical;
+  }
+  .essay-editor-foot {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+    justify-content: flex-end;
+  }
+  .essay-list {
+    max-width: 820px;
+    margin: 24px auto 80px;
+    padding: 0 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .essay-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    background: #fff;
+  }
+  .essay-card h3 { margin: 0 0 6px; font-size: 17px; }
+  .essay-card .meta { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  .essay-card .body { white-space: pre-wrap; font-size: 15px; line-height: 1.65; word-break: break-word; }
+  .essay-card .actions { margin-top: 10px; display: flex; gap: 8px; }
+  .essay-empty { color: var(--muted); text-align: center; padding: 24px; font-size: 14px; }
+
+  @media (max-width: 700px) {
+    .glyph-cell { flex-direction: column; align-items: stretch; }
+    .glyph-preview { margin: 0 auto; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>汉改语工作台</h1>
+  <p>字表 · 手写新字 · 随笔 —— 本地自动保存</p>
+</header>
+
+<nav class="tabs">
+  <button class="tab-btn active" data-tab="chars">字表</button>
+  <button class="tab-btn" data-tab="essays">随笔</button>
+</nav>
+
+<!-- ================= 字表 ================= -->
+<section id="tab-chars">
+  <div class="toolbar">
+    <button class="primary" id="addRow">＋ 添加行</button>
+    <button id="exportJson">导出 JSON</button>
+    <button id="exportCsv">导出 CSV</button>
+    <button id="importJson">导入 JSON</button>
+    <button class="danger" id="clearAll">清空字表</button>
+    <input type="search" id="search" placeholder="搜索释义 / 转写 / 拉丁">
+    <span class="spacer"></span>
+    <span class="status" id="status"></span>
+  </div>
+  <input type="file" id="importFile" accept=".json" hidden>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:15%">汉字释义</th>
+          <th style="width:15%">汉字转写</th>
+          <th style="width:38%">新字（<span style="color:var(--red)">声母部件</span> / <span style="color:var(--blue)">韵尾部件</span>）</th>
+          <th style="width:15%">新字拉丁转写</th>
+          <th style="width:17%">操作</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+  <details>
+    <summary>部件对照表（声母 / 韵尾）</summary>
+    <table class="ref-table">
+      <tr><th>声母</th><td>b=卜</td><td>p=片</td><td>m=木</td><td>f=父</td><td>v=无</td><td>d=刀</td><td>t=土</td><td>n=女</td><td>l=力</td></tr>
+      <tr><th>声母</th><td>g=戈</td><td>k=可</td><td>ng=兀</td><td>h=禾</td><td>j=己</td><td>q=七</td><td>x=夕</td><td>zh=止</td><td>ch=尺</td></tr>
+      <tr><th>声母</th><td>sh=尸</td><td>r=人</td><td>z=子</td><td>c=寸</td><td>s=巳</td><td>y=乙</td><td>w=王</td><td colspan="2"></td></tr>
+      <tr><th>韵尾</th><td>无尾=不标</td><td>-m=圈</td><td>-p=点</td><td>-t=竖</td><td>-k=折</td><td colspan="4"></td></tr>
+    </table>
+  </details>
+</section>
+
+<!-- ================= 随笔 ================= -->
+<section id="tab-essays" hidden>
+  <div class="essay-editor">
+    <input id="essayTitle" type="text" placeholder="标题（可选）">
+    <textarea id="essayBody" placeholder="写点什么……支持换行。"></textarea>
+    <div class="essay-editor-foot">
+      <span id="essayEditHint" class="muted"></span>
+      <button id="essayCancel" hidden>取消编辑</button>
+      <button class="primary" id="essayPublish">发布</button>
+    </div>
+  </div>
+  <div class="essay-list" id="essayList"></div>
+</section>
+
+<!-- ================= 绘制模态框 ================= -->
+<div id="drawModal" class="modal" hidden>
+  <div class="modal-card">
+    <div class="modal-head">
+      <strong id="drawTitle">绘制新字</strong>
+      <button id="drawClose" aria-label="关闭">✕</button>
+    </div>
+    <div class="draw-tools">
+      <button class="tool active" data-color="#222222">黑</button>
+      <button class="tool" data-color="#c0392b">红</button>
+      <button class="tool" data-color="#2980b9">蓝</button>
+      <label>粗细 <input type="range" id="brushSize" min="1" max="14" value="4"></label>
+      <button id="eraserBtn">橡皮</button>
+      <button id="undoBtn">撤销</button>
+      <button id="clearBtn">清除</button>
+    </div>
+    <canvas id="drawCanvas"></canvas>
+    <div class="modal-foot">
+      <span class="hint">支持 Apple Pencil 压感，笔压越大线条越粗</span>
+      <span class="spacer"></span>
+      <button id="drawCancel">取消</button>
+      <button class="primary" id="drawSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   基础工具
+   ============================================================ */
+const ROWS_KEY = 'hanconlang-rows-v1';
+const ESSAYS_KEY = 'hanconlang-essays-v1';
+
+let rows = [];
+let essays = [];
+let filter = '';
+let editingEssayId = null;
+
+function uid() { return Math.random().toString(36).slice(2, 10); }
+
+function esc(s) {
+  return String(s ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function normalizeRow(r) {
+  return {
+    id: r.id || uid(),
+    meaning: r.meaning || '',
+    trans: r.trans || '',
+    base: r.base || '',
+    sup: r.sup || '',
+    sub: r.sub || '',
+    latin: r.latin || '',
+    drawing: r.drawing || ''
+  };
+}
+
+function normalizeEssay(e) {
+  const now = new Date().toISOString();
+  return {
+    id: e.id || uid(),
+    title: e.title || '',
+    body: e.body || '',
+    createdAt: e.createdAt || now,
+    updatedAt: e.updatedAt || e.createdAt || now
+  };
+}
+
+/* ============================================================
+   存储
+   ============================================================ */
+function loadAll() {
+  try {
+    const raw = localStorage.getItem(ROWS_KEY);
+    const data = raw ? JSON.parse(raw) : [];
+    rows = Array.isArray(data) ? data.map(normalizeRow) : [];
+  } catch (e) { rows = []; }
+
+  try {
+    const raw = localStorage.getItem(ESSAYS_KEY);
+    const data = raw ? JSON.parse(raw) : [];
+    essays = Array.isArray(data) ? data.map(normalizeEssay) : [];
+  } catch (e) { essays = []; }
+}
+
+function saveRows() {
+  try {
+    localStorage.setItem(ROWS_KEY, JSON.stringify(rows));
+    flashStatus('已保存 ' + new Date().toLocaleTimeString('zh-CN', { hour12: false }));
+  } catch (e) {
+    alert('保存失败：本地存储空间不足。请导出 JSON 备份，并清理一些手绘图或随笔。');
+  }
+}
+
+function saveEssays() {
+  try {
+    localStorage.setItem(ESSAYS_KEY, JSON.stringify(essays));
+  } catch (e) {
+    alert('保存失败：本地存储空间不足。请导出 JSON 备份并清理部分内容。');
+  }
+}
+
+let statusTimer = null;
+function flashStatus(msg) {
+  const el = document.getElementById('status');
+  if (!el) return;
+  el.textContent = msg;
+  clearTimeout(statusTimer);
+  statusTimer = setTimeout(() => {
+    const q = filter.trim();
+    el.textContent = `共 ${rows.length} 行` + (q ? `，搜索 "${q}"` : '');
+  }, 1800);
+}
+
+/* ============================================================
+   Tab 切换
+   ============================================================ */
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const tab = btn.dataset.tab;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+    document.getElementById('tab-chars').hidden = tab !== 'chars';
+    document.getElementById('tab-essays').hidden = tab !== 'essays';
+  });
+});
+
+/* ============================================================
+   字表渲染
+   ============================================================ */
+function glyphHtml(r) {
+  return `<span class="base">${esc(r.base)}</span>`
+       + (r.sup ? `<span class="sup">${esc(r.sup)}</span>` : '')
+       + (r.sub ? `<span class="sub">${esc(r.sub)}</span>` : '');
+}
+
+function previewHtml(r) {
+  if (r.drawing) {
+    return `<img src="${r.drawing}" alt="新字">`;
+  }
+  return glyphHtml(r);
+}
+
+function render() {
+  const tbody = document.getElementById('tbody');
+  tbody.innerHTML = '';
+  const q = filter.trim().toLowerCase();
+  let shown = 0;
+
+  rows.forEach((r, idx) => {
+    if (q) {
+      const hay = [r.meaning, r.trans, r.latin, r.base, r.sup, r.sub].join(' ').toLowerCase();
+      if (!hay.includes(q)) return;
+    }
+    shown++;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><input type="text" data-idx="${idx}" data-field="meaning" value="${esc(r.meaning)}"></td>
+      <td><input type="text" data-idx="${idx}" data-field="trans" value="${esc(r.trans)}"></td>
+      <td>
+        <div class="glyph-cell">
+          <div class="glyph-preview" data-preview="${idx}">${previewHtml(r)}</div>
+          <div class="glyph-inputs">
+            <input type="text" placeholder="底字" data-idx="${idx}" data-field="base" value="${esc(r.base)}">
+            <input type="text" placeholder="声母" data-idx="${idx}" data-field="sup"  value="${esc(r.sup)}">
+            <input type="text" placeholder="韵尾" data-idx="${idx}" data-field="sub"  value="${esc(r.sub)}">
+          </div>
+        </div>
+      </td>
+      <td><input type="text" data-idx="${idx}" data-field="latin" value="${esc(r.latin)}"></td>
+      <td class="row-actions">
+        <button data-draw="${idx}">绘制</button>
+        <button class="danger" data-del="${idx}">删除</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  document.getElementById('status').textContent =
+    `共 ${rows.length} 行` + (q ? `，显示 ${shown} 行` : '');
+}
+
+function updatePreview(idx) {
+  const r = rows[idx];
+  const el = document.querySelector(`[data-preview="${idx}"]`);
+  if (el) el.innerHTML = previewHtml(r);
+}
+
+/* ============================================================
+   字表事件
+   ============================================================ */
+document.getElementById('tbody').addEventListener('input', e => {
+  const t = e.target;
+  if (!t.matches('input[data-field]')) return;
+  const idx = +t.dataset.idx;
+  const field = t.dataset.field;
+  rows[idx][field] = t.value;
+  if (field === 'base' || field === 'sup' || field === 'sub') updatePreview(idx);
+  saveRows();
+});
+
+document.getElementById('tbody').addEventListener('click', e => {
+  const del = e.target.closest('button[data-del]');
+  if (del) {
+    const idx = +del.dataset.del;
+    if (confirm('删除这一行？')) {
+      rows.splice(idx, 1);
+      saveRows();
+      render();
+    }
+    return;
+  }
+  const drawBtn = e.target.closest('button[data-draw]');
+  if (drawBtn) {
+    openDrawModal(+drawBtn.dataset.draw);
+  }
+});
+
+document.getElementById('addRow').addEventListener('click', () => {
+  rows.push(normalizeRow({}));
+  document.getElementById('search').value = '';
+  filter = '';
+  saveRows();
+  render();
+  const inputs = document.querySelectorAll('#tbody tr:last-child input');
+  if (inputs[0]) inputs[0].focus();
+});
+
+document.getElementById('search').addEventListener('input', e => {
+  filter = e.target.value;
+  render();
+});
+
+document.getElementById('clearAll').addEventListener('click', () => {
+  if (!rows.length) return;
+  if (!confirm('确定清空字表全部行？此操作不可撤销，建议先导出 JSON。')) return;
+  rows = [];
+  saveRows();
+  render();
+});
+
+/* ============================================================
+   导入导出
+   ============================================================ */
+function download(filename, text, mime) {
+  const blob = new Blob([text], { type: (mime || 'application/json') + ';charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+document.getElementById('exportJson').addEventListener('click', () => {
+  download('hanconlang-数据.json', JSON.stringify({ rows, essays }, null, 2));
+});
+
+function csvEsc(s) {
+  s = String(s ?? '');
+  if (/[",\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+  return s;
+}
+
+document.getElementById('exportCsv').addEventListener('click', () => {
+  const header = ['汉字释义', '汉字转写', '底字', '声母部件', '韵尾部件', '新字拉丁转写', '手绘图'];
+  const lines = [header.join(',')];
+  rows.forEach(r => {
+    lines.push([
+      r.meaning, r.trans, r.base, r.sup, r.sub, r.latin,
+      r.drawing ? '有' : ''
+    ].map(csvEsc).join(','));
+  });
+  download('hanconlang-字表.csv', '\uFEFF' + lines.join('\r\n'), 'text/csv');
+});
+
+document.getElementById('importJson').addEventListener('click', () => {
+  document.getElementById('importFile').click();
+});
+
+document.getElementById('importFile').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (Array.isArray(data)) {
+        rows = data.map(normalizeRow);
+      } else if (data && typeof data === 'object') {
+        if (Array.isArray(data.rows)) rows = data.rows.map(normalizeRow);
+        if (Array.isArray(data.essays)) essays = data.essays.map(normalizeEssay);
+      } else {
+        throw new Error('格式无法识别');
+      }
+      saveRows();
+      saveEssays();
+      render();
+      renderEssays();
+    } catch (err) {
+      alert('导入失败：' + err.message);
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
+/* ============================================================
+   绘制模态框
+   ============================================================ */
+const drawModal = document.getElementById('drawModal');
+const drawCanvas = document.getElementById('drawCanvas');
+const dctx = drawCanvas.getContext('2d');
+const DPR = Math.min(window.devicePixelRatio || 1, 2);
+const LOGICAL = 480;
+drawCanvas.width = LOGICAL * DPR;
+drawCanvas.height = LOGICAL * DPR;
+dctx.scale(DPR, DPR);
+
+let currentDrawIdx = -1;
+let isDrawing = false;
+let lastX = 0, lastY = 0;
+let brushColor = '#222222';
+let brushSize = 4;
+let erasing = false;
+let undoStack = [];
+
+function clearCanvas() {
+  dctx.save();
+  dctx.setTransform(1, 0, 0, 1, 0, 0);
+  dctx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+  dctx.restore();
+}
+
+function pushUndo() {
+  try {
+    undoStack.push(dctx.getImageData(0, 0, drawCanvas.width, drawCanvas.height));
+    if (undoStack.length > 8) undoStack.shift();
+  } catch (e) { /* ignore */ }
+}
+
+function undoStroke() {
+  if (!undoStack.length) return;
+  const img = undoStack.pop();
+  dctx.putImageData(img, 0, 0);
+}
+
+function getPos(e) {
+  const rect = drawCanvas.getBoundingClientRect();
+  const x = (e.clientX - rect.left) * (LOGICAL / rect.width);
+  const y = (e.clientY - rect.top) * (LOGICAL / rect.height);
+  return { x, y };
+}
+
+function lineWidthFor(e) {
+  const p = e.pressure;
+  const pressure = (e.pointerType === 'pen' && p > 0) ? p : 0.5;
+  return Math.max(0.5, brushSize * (0.45 + pressure * 1.15));
+}
+
+function openDrawModal(idx) {
+  currentDrawIdx = idx;
+  const row = rows[idx];
+  document.getElementById('drawTitle').textContent =
+    '绘制新字 · ' + (row.meaning || row.base || row.trans || '未命名');
+
+  clearCanvas();
+  undoStack = [];
+  erasing = false;
+  updateToolButtons();
+
+  if (row.drawing) {
+    drawCanvas.classList.add('loading');
+    const img = new Image();
+    img.onload = () => {
+      dctx.drawImage(img, 0, 0, LOGICAL, LOGICAL);
+      drawCanvas.classList.remove('loading');
+    };
+    img.onerror = () => {
+      drawCanvas.classList.remove('loading');
+    };
+    img.src = row.drawing;
+  }
+
+  drawModal.hidden = false;
+}
+
+function closeDrawModal() {
+  drawModal.hidden = true;
+  currentDrawIdx = -1;
+  isDrawing = false;
+}
+
+function exportDrawing() {
+  const tmp = document.createElement('canvas');
+  tmp.width = 256;
+  tmp.height = 256;
+  const tctx = tmp.getContext('2d');
+  tctx.drawImage(drawCanvas, 0, 0, 256, 256);
+  return tmp.toDataURL('image/png');
+}
+
+function updateToolButtons() {
+  document.querySelectorAll('.draw-tools .tool').forEach(b => {
+    b.classList.toggle('active', b.dataset.color === brushColor);
+  });
+  document.getElementById('eraserBtn').classList.toggle('active', erasing);
+}
+
+document.querySelectorAll('.draw-tools .tool').forEach(btn => {
+  btn.addEventListener('click', () => {
+    brushColor = btn.dataset.color;
+    erasing = false;
+    updateToolButtons();
+  });
+});
+
+document.getElementById('eraserBtn').addEventListener('click', () => {
+  erasing = !erasing;
+  updateToolButtons();
+});
+
+document.getElementById('brushSize').addEventListener('input', e => {
+  brushSize = +e.target.value;
+});
+
+document.getElementById('undoBtn').addEventListener('click', undoStroke);
+
+document.getElementById('clearBtn').addEventListener('click', () => {
+  pushUndo();
+  clearCanvas();
+});
+
+document.getElementById('drawClose').addEventListener('click', closeDrawModal);
+document.getElementById('drawCancel').addEventListener('click', closeDrawModal);
+
+document.getElementById('drawSave').addEventListener('click', () => {
+  if (currentDrawIdx < 0) return;
+  const dataUrl = exportDrawing();
+  // 判断是否为空画布
+  const check = drawCanvas.getContext('2d').getImageData(0, 0, drawCanvas.width, drawCanvas.height).data;
+  let hasInk = false;
+  for (let i = 3; i < check.length; i += 4) {
+    if (check[i] !== 0) { hasInk = true; break; }
+  }
+  rows[currentDrawIdx].drawing = hasInk ? dataUrl : '';
+  saveRows();
+  render();
+  closeDrawModal();
+});
+
+// 绘制事件
+drawCanvas.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  e.preventDefault();
+  drawCanvas.setPointerCapture(e.pointerId);
+  pushUndo();
+  isDrawing = true;
+  const p = getPos(e);
+  lastX = p.x;
+  lastY = p.y;
+
+  const w = lineWidthFor(e);
+  dctx.save();
+  dctx.globalCompositeOperation = erasing ? 'destination-out' : 'source-over';
+  dctx.fillStyle = erasing ? '#000' : brushColor;
+  dctx.beginPath();
+  dctx.arc(p.x, p.y, w / 2, 0, Math.PI * 2);
+  dctx.fill();
+  dctx.restore();
+});
+
+drawCanvas.addEventListener('pointermove', e => {
+  if (!isDrawing) return;
+  e.preventDefault();
+  const p = getPos(e);
+  const w = lineWidthFor(e);
+
+  dctx.save();
+  dctx.globalCompositeOperation = erasing ? 'destination-out' : 'source-over';
+  dctx.strokeStyle = erasing ? '#000' : brushColor;
+  dctx.lineWidth = w;
+  dctx.lineCap = 'round';
+  dctx.lineJoin = 'round';
+  dctx.beginPath();
+  dctx.moveTo(lastX, lastY);
+  dctx.lineTo(p.x, p.y);
+  dctx.stroke();
+  dctx.restore();
+
+  lastX = p.x;
+  lastY = p.y;
+});
+
+function endDraw(e) {
+  if (!isDrawing) return;
+  isDrawing = false;
+  try { drawCanvas.releasePointerCapture(e.pointerId); } catch (err) {}
+}
+drawCanvas.addEventListener('pointerup', endDraw);
+drawCanvas.addEventListener('pointercancel', endDraw);
+drawCanvas.addEventListener('pointerleave', e => {
+  if (isDrawing && e.pointerType === 'mouse') endDraw(e);
+});
+
+/* ============================================================
+   随笔
+   ============================================================ */
+function formatTime(iso) {
+  try {
+    return new Date(iso).toLocaleString('zh-CN', { hour12: false });
+  } catch (e) {
+    return iso;
+  }
+}
+
+function renderEssays() {
+  const list = document.getElementById('essayList');
+  if (!essays.length) {
+    list.innerHTML = '<div class="essay-empty">还没有随笔，写一篇吧。</div>';
+    return;
+  }
+  list.innerHTML = essays.map(e => `
+    <article class="essay-card" data-id="${esc(e.id)}">
+      ${e.title ? `<h3>${esc(e.title)}</h3>` : ''}
+      <div class="meta">${esc(formatTime(e.createdAt))}${e.updatedAt !== e.createdAt ? ' · 已编辑' : ''}</div>
+      <div class="body">${esc(e.body)}</div>
+      <div class="actions">
+        <button data-edit="${esc(e.id)}">编辑</button>
+        <button class="danger" data-del-essay="${esc(e.id)}">删除</button>
+      </div>
+    </article>
+  `).join('');
+}
+
+function updateEssayEditorState() {
+  const hint = document.getElementById('essayEditHint');
+  const cancel = document.getElementById('essayCancel');
+  const pub = document.getElementById('essayPublish');
+  if (editingEssayId) {
+    hint.textContent = '正在编辑';
+    cancel.hidden = false;
+    pub.textContent = '更新';
+  } else {
+    hint.textContent = '';
+    cancel.hidden = true;
+    pub.textContent = '发布';
+  }
+}
+
+document.getElementById('essayPublish').addEventListener('click', () => {
+  const title = document.getElementById('essayTitle').value.trim();
+  const body = document.getElementById('essayBody').value.trim();
+  if (!title && !body) {
+    alert('标题和正文至少填一个。');
+    return;
+  }
+  const now = new Date().toISOString();
+  if (editingEssayId) {
+    const e = essays.find(x => x.id === editingEssayId);
+    if (e) {
+      e.title = title;
+      e.body = body;
+      e.updatedAt = now;
+    }
+  } else {
+    essays.unshift({ id: uid(), title, body, createdAt: now, updatedAt: now });
+  }
+  editingEssayId = null;
+  document.getElementById('essayTitle').value = '';
+  document.getElementById('essayBody').value = '';
+  updateEssayEditorState();
+  saveEssays();
+  renderEssays();
+});
+
+document.getElementById('essayCancel').addEventListener('click', () => {
+  editingEssayId = null;
+  document.getElementById('essayTitle').value = '';
+  document.getElementById('essayBody').value = '';
+  updateEssayEditorState();
+});
+
+document.getElementById('essayList').addEventListener('click', e => {
+  const editBtn = e.target.closest('button[data-edit]');
+  if (editBtn) {
+    const eid = editBtn.dataset.edit;
+    const essay = essays.find(x => x.id === eid);
+    if (!essay) return;
+    editingEssayId = eid;
+    document.getElementById('essayTitle').value = essay.title;
+    document.getElementById('essayBody').value = essay.body;
+    updateEssayEditorState();
+    document.getElementById('essayTitle').focus();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+  const delBtn = e.target.closest('button[data-del-essay]');
+  if (delBtn) {
+    const eid = delBtn.dataset.delEssay;
+    if (!confirm('删除这篇随笔？')) return;
+    essays = essays.filter(x => x.id !== eid);
+    if (editingEssayId === eid) {
+      editingEssayId = null;
+      document.getElementById('essayTitle').value = '';
+      document.getElementById('essayBody').value = '';
+      updateEssayEditorState();
+    }
+    saveEssays();
+    renderEssays();
+  }
+});
+
+/* ============================================================
+   初始化
+   ============================================================ */
+loadAll();
+render();
+renderEssays();
+updateEssayEditorState();
+</script>
+</body>
+</html>
