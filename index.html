@@ -3,14 +3,23 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="汉改语">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#7de8bf">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%237de8bf'/%3E%3Ctext x='50' y='68' font-size='54' text-anchor='middle' fill='%230d3527'%3E汉%3C/text%3E%3C/svg%3E">
 <title>汉改语工作台</title>
 <style>
   :root {
-    --border: #d9d9d9;
-    --bg: #f7f7f8;
-    --text: #222;
-    --muted: #888;
-    --accent: #2c6e49;
+    --mint: #7de8bf;
+    --mint-strong: #1f9670;
+    --mint-soft: #f2fcf8;
+    --mint-focus: #e2f9f0;
+    --mint-ink: #0d3527;
+    --border: #c6e6da;
+    --text: #1c2b25;
+    --muted: #688077;
     --red: #c0392b;
     --blue: #2980b9;
   }
@@ -23,17 +32,17 @@
   }
   header {
     padding: 16px 20px;
-    background: var(--accent);
-    color: #fff;
+    background: var(--mint);
+    color: var(--mint-ink);
   }
   header h1 { margin: 0; font-size: 20px; }
-  header p { margin: 4px 0 0; font-size: 13px; opacity: .88; }
+  header p { margin: 4px 0 0; font-size: 13px; opacity: .78; }
 
   .tabs {
     display: flex;
     gap: 4px;
     padding: 8px 20px 0;
-    background: var(--bg);
+    background: var(--mint-soft);
     border-bottom: 1px solid var(--border);
   }
   .tab-btn {
@@ -50,7 +59,7 @@
   .tab-btn.active {
     background: #fff;
     border-color: var(--border);
-    color: var(--text);
+    color: var(--mint-ink);
     font-weight: 600;
     margin-bottom: -1px;
   }
@@ -62,7 +71,7 @@
     align-items: center;
     padding: 12px 20px;
     border-bottom: 1px solid var(--border);
-    background: var(--bg);
+    background: var(--mint-soft);
     position: sticky;
     top: 0;
     z-index: 10;
@@ -72,21 +81,29 @@
     border: 1px solid var(--border);
     border-radius: 6px;
     font-size: 14px;
-    min-width: 200px;
+    min-width: 180px;
+    background: #fff;
+    font-family: inherit;
   }
   button {
     padding: 6px 12px;
     border: 1px solid var(--border);
     background: #fff;
+    color: var(--text);
     border-radius: 6px;
     cursor: pointer;
     font-size: 14px;
     font-family: inherit;
   }
-  button:hover { background: #eef2ee; }
-  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-  button.primary:hover { background: #245a3b; }
-  button.danger { color: var(--red); border-color: #e6b0aa; }
+  button:hover { background: var(--mint-focus); }
+  button.primary {
+    background: var(--mint-strong);
+    color: #fff;
+    border-color: var(--mint-strong);
+  }
+  button.primary:hover { background: #177a5a; }
+  button.danger { color: var(--red); border-color: #e6b0aa; background: #fff; }
+  button.danger:hover { background: #fdf1ef; }
   .spacer { flex: 1; }
   .status { font-size: 12px; color: var(--muted); }
 
@@ -94,17 +111,18 @@
   table {
     border-collapse: collapse;
     width: 100%;
-    min-width: 1080px;
+    min-width: 860px;
     margin-top: 16px;
   }
   th, td {
     border: 1px solid var(--border);
-    padding: 6px;
+    padding: 8px;
     vertical-align: middle;
     text-align: left;
   }
   th {
-    background: var(--bg);
+    background: var(--mint-soft);
+    color: var(--mint-ink);
     font-weight: 600;
     font-size: 13px;
   }
@@ -113,89 +131,48 @@
     border: none;
     outline: none;
     padding: 4px;
-    font-size: 14px;
+    font-size: 15px;
     background: transparent;
     font-family: inherit;
+    color: var(--text);
   }
   td input[type="text"]:focus {
-    background: #f0f7f2;
+    background: var(--mint-focus);
     border-radius: 4px;
   }
 
-  .glyph-cell { display: flex; gap: 8px; align-items: center; }
   .glyph-preview {
-    position: relative;
-    width: 58px;
-    height: 58px;
-    flex: 0 0 58px;
-    border: 1px dashed #c9c9c9;
-    border-radius: 8px;
-    background: #fcfcfc;
+    width: 72px;
+    height: 72px;
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+    background: var(--mint-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
     overflow: hidden;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 12px;
+    text-align: center;
+    user-select: none;
   }
   .glyph-preview img {
     width: 100%;
     height: 100%;
     object-fit: contain;
     display: block;
+    background: #fff;
   }
-  .glyph-preview .base {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    font-size: 32px;
-    line-height: 1;
-    color: #222;
-  }
-  .glyph-preview .sup {
-    position: absolute;
-    right: 3px;
-    top: 3px;
-    font-size: 15px;
-    line-height: 1;
-    color: var(--red);
-    font-weight: 600;
-  }
-  .glyph-preview .sub {
-    position: absolute;
-    right: 3px;
-    bottom: 3px;
-    font-size: 15px;
-    line-height: 1;
-    color: var(--blue);
-    font-weight: 600;
-  }
-  .glyph-inputs {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 4px;
-    flex: 1;
-    min-width: 0;
-  }
-  .glyph-inputs input {
-    width: 100%;
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    padding: 4px 2px;
-    font-size: 11px;
-    text-align: center;
-    font-family: inherit;
-  }
+
   .row-actions { white-space: nowrap; }
   .row-actions button { padding: 4px 8px; font-size: 13px; margin-right: 4px; }
-  .muted { color: var(--muted); font-size: 12px; }
-
-  details { margin: 20px; }
-  details summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
-  .ref-table { border-collapse: collapse; margin-top: 8px; }
-  .ref-table td, .ref-table th { border: 1px solid var(--border); padding: 4px 8px; font-size: 13px; }
 
   /* ---------- 绘制模态框 ---------- */
   .modal {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, .45);
+    background: rgba(13, 53, 39, .45);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -210,7 +187,8 @@
     max-height: 95vh;
     overflow: auto;
     padding: 16px;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, .25);
+    box-shadow: 0 10px 40px rgba(13, 53, 39, .25);
+    border: 1px solid var(--border);
   }
   .modal-head {
     display: flex;
@@ -218,7 +196,7 @@
     justify-content: space-between;
     margin-bottom: 8px;
   }
-  .modal-head strong { font-size: 16px; }
+  .modal-head strong { font-size: 16px; color: var(--mint-ink); }
   .draw-tools {
     display: flex;
     flex-wrap: wrap;
@@ -229,12 +207,12 @@
   }
   .draw-tools button { padding: 4px 10px; font-size: 13px; }
   .draw-tools button.active {
-    background: var(--accent);
+    background: var(--mint-strong);
     color: #fff;
-    border-color: var(--accent);
+    border-color: var(--mint-strong);
   }
   .draw-tools label { display: flex; align-items: center; gap: 6px; }
-  #brushSize { width: 110px; }
+  #brushSize { width: 100px; accent-color: var(--mint-strong); }
   #drawCanvas {
     display: block;
     width: 100%;
@@ -249,9 +227,10 @@
   #drawCanvas.loading { pointer-events: none; opacity: .6; }
   .modal-foot {
     display: flex;
-    justify-content: flex-end;
+    align-items: center;
     gap: 8px;
     margin-top: 8px;
+    flex-wrap: wrap;
   }
   .hint { font-size: 12px; color: var(--muted); }
 
@@ -270,6 +249,8 @@
     font-weight: 600;
     font-family: inherit;
     margin-bottom: 8px;
+    background: #fff;
+    color: var(--text);
   }
   #essayBody {
     width: 100%;
@@ -281,6 +262,13 @@
     line-height: 1.6;
     font-family: inherit;
     resize: vertical;
+    background: #fff;
+    color: var(--text);
+  }
+  #essayTitle:focus, #essayBody:focus {
+    outline: none;
+    border-color: var(--mint-strong);
+    background: var(--mint-focus);
   }
   .essay-editor-foot {
     display: flex;
@@ -302,16 +290,16 @@
     border-radius: 10px;
     padding: 14px 16px;
     background: #fff;
+    border-left: 4px solid var(--mint);
   }
-  .essay-card h3 { margin: 0 0 6px; font-size: 17px; }
+  .essay-card h3 { margin: 0 0 6px; font-size: 17px; color: var(--mint-ink); }
   .essay-card .meta { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
   .essay-card .body { white-space: pre-wrap; font-size: 15px; line-height: 1.65; word-break: break-word; }
   .essay-card .actions { margin-top: 10px; display: flex; gap: 8px; }
   .essay-empty { color: var(--muted); text-align: center; padding: 24px; font-size: 14px; }
 
   @media (max-width: 700px) {
-    .glyph-cell { flex-direction: column; align-items: stretch; }
-    .glyph-preview { margin: 0 auto; }
+    .glyph-preview { width: 64px; height: 64px; }
   }
 </style>
 </head>
@@ -319,7 +307,7 @@
 
 <header>
   <h1>汉改语工作台</h1>
-  <p>字表 · 手写新字 · 随笔 —— 本地自动保存</p>
+  <p>汉字释义 · 汉字转写 · 新字手绘 · 拉丁转写 · 随笔</p>
 </header>
 
 <nav class="tabs">
@@ -345,26 +333,16 @@
     <table>
       <thead>
         <tr>
-          <th style="width:15%">汉字释义</th>
-          <th style="width:15%">汉字转写</th>
-          <th style="width:38%">新字（<span style="color:var(--red)">声母部件</span> / <span style="color:var(--blue)">韵尾部件</span>）</th>
-          <th style="width:15%">新字拉丁转写</th>
-          <th style="width:17%">操作</th>
+          <th style="width:18%">汉字释义</th>
+          <th style="width:22%">汉字转写</th>
+          <th style="width:24%">新字</th>
+          <th style="width:20%">新字拉丁转写</th>
+          <th style="width:16%">操作</th>
         </tr>
       </thead>
       <tbody id="tbody"></tbody>
     </table>
   </div>
-
-  <details>
-    <summary>部件对照表（声母 / 韵尾）</summary>
-    <table class="ref-table">
-      <tr><th>声母</th><td>b=卜</td><td>p=片</td><td>m=木</td><td>f=父</td><td>v=无</td><td>d=刀</td><td>t=土</td><td>n=女</td><td>l=力</td></tr>
-      <tr><th>声母</th><td>g=戈</td><td>k=可</td><td>ng=兀</td><td>h=禾</td><td>j=己</td><td>q=七</td><td>x=夕</td><td>zh=止</td><td>ch=尺</td></tr>
-      <tr><th>声母</th><td>sh=尸</td><td>r=人</td><td>z=子</td><td>c=寸</td><td>s=巳</td><td>y=乙</td><td>w=王</td><td colspan="2"></td></tr>
-      <tr><th>韵尾</th><td>无尾=不标</td><td>-m=圈</td><td>-p=点</td><td>-t=竖</td><td>-k=折</td><td colspan="4"></td></tr>
-    </table>
-  </details>
 </section>
 
 <!-- ================= 随笔 ================= -->
@@ -373,7 +351,7 @@
     <input id="essayTitle" type="text" placeholder="标题（可选）">
     <textarea id="essayBody" placeholder="写点什么……支持换行。"></textarea>
     <div class="essay-editor-foot">
-      <span id="essayEditHint" class="muted"></span>
+      <span id="essayEditHint" class="hint"></span>
       <button id="essayCancel" hidden>取消编辑</button>
       <button class="primary" id="essayPublish">发布</button>
     </div>
@@ -399,7 +377,7 @@
     </div>
     <canvas id="drawCanvas"></canvas>
     <div class="modal-foot">
-      <span class="hint">支持 Apple Pencil 压感，笔压越大线条越粗</span>
+      <span class="hint">Apple Pencil 支持压感</span>
       <span class="spacer"></span>
       <button id="drawCancel">取消</button>
       <button class="primary" id="drawSave">保存</button>
@@ -408,9 +386,6 @@
 </div>
 
 <script>
-/* ============================================================
-   基础工具
-   ============================================================ */
 const ROWS_KEY = 'hanconlang-rows-v1';
 const ESSAYS_KEY = 'hanconlang-essays-v1';
 
@@ -420,7 +395,6 @@ let filter = '';
 let editingEssayId = null;
 
 function uid() { return Math.random().toString(36).slice(2, 10); }
-
 function esc(s) {
   return String(s ?? '')
     .replace(/&/g, '&amp;')
@@ -428,20 +402,15 @@ function esc(s) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 }
-
 function normalizeRow(r) {
   return {
     id: r.id || uid(),
     meaning: r.meaning || '',
     trans: r.trans || '',
-    base: r.base || '',
-    sup: r.sup || '',
-    sub: r.sub || '',
     latin: r.latin || '',
     drawing: r.drawing || ''
   };
 }
-
 function normalizeEssay(e) {
   const now = new Date().toISOString();
   return {
@@ -453,9 +422,6 @@ function normalizeEssay(e) {
   };
 }
 
-/* ============================================================
-   存储
-   ============================================================ */
 function loadAll() {
   try {
     const raw = localStorage.getItem(ROWS_KEY);
@@ -475,7 +441,7 @@ function saveRows() {
     localStorage.setItem(ROWS_KEY, JSON.stringify(rows));
     flashStatus('已保存 ' + new Date().toLocaleTimeString('zh-CN', { hour12: false }));
   } catch (e) {
-    alert('保存失败：本地存储空间不足。请导出 JSON 备份，并清理一些手绘图或随笔。');
+    alert('保存失败：本地存储空间不足，请先导出 JSON 备份并清理部分手绘图。');
   }
 }
 
@@ -483,7 +449,7 @@ function saveEssays() {
   try {
     localStorage.setItem(ESSAYS_KEY, JSON.stringify(essays));
   } catch (e) {
-    alert('保存失败：本地存储空间不足。请导出 JSON 备份并清理部分内容。');
+    alert('保存失败：本地存储空间不足，请先导出 JSON 备份。');
   }
 }
 
@@ -495,13 +461,16 @@ function flashStatus(msg) {
   clearTimeout(statusTimer);
   statusTimer = setTimeout(() => {
     const q = filter.trim();
-    el.textContent = `共 ${rows.length} 行` + (q ? `，搜索 "${q}"` : '');
+    el.textContent = `共 ${rows.length} 行` + (q ? `，显示 ${rows.filter(matchFilter).length} 行` : '');
   }, 1800);
 }
 
-/* ============================================================
-   Tab 切换
-   ============================================================ */
+function matchFilter(r) {
+  const q = filter.trim().toLowerCase();
+  if (!q) return true;
+  return [r.meaning, r.trans, r.latin].join(' ').toLowerCase().includes(q);
+}
+
 document.querySelectorAll('.tab-btn').forEach(btn => {
   btn.addEventListener('click', () => {
     const tab = btn.dataset.tab;
@@ -511,49 +480,24 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
   });
 });
 
-/* ============================================================
-   字表渲染
-   ============================================================ */
-function glyphHtml(r) {
-  return `<span class="base">${esc(r.base)}</span>`
-       + (r.sup ? `<span class="sup">${esc(r.sup)}</span>` : '')
-       + (r.sub ? `<span class="sub">${esc(r.sub)}</span>` : '');
-}
-
-function previewHtml(r) {
-  if (r.drawing) {
-    return `<img src="${r.drawing}" alt="新字">`;
-  }
-  return glyphHtml(r);
-}
-
 function render() {
   const tbody = document.getElementById('tbody');
   tbody.innerHTML = '';
-  const q = filter.trim().toLowerCase();
   let shown = 0;
 
   rows.forEach((r, idx) => {
-    if (q) {
-      const hay = [r.meaning, r.trans, r.latin, r.base, r.sup, r.sub].join(' ').toLowerCase();
-      if (!hay.includes(q)) return;
-    }
+    if (!matchFilter(r)) return;
     shown++;
     const tr = document.createElement('tr');
     tr.innerHTML = `
-      <td><input type="text" data-idx="${idx}" data-field="meaning" value="${esc(r.meaning)}"></td>
-      <td><input type="text" data-idx="${idx}" data-field="trans" value="${esc(r.trans)}"></td>
+      <td><input type="text" data-idx="${idx}" data-field="meaning" value="${esc(r.meaning)}" placeholder="如：人"></td>
+      <td><input type="text" data-idx="${idx}" data-field="trans" value="${esc(r.trans)}" placeholder="如：人(人)"></td>
       <td>
-        <div class="glyph-cell">
-          <div class="glyph-preview" data-preview="${idx}">${previewHtml(r)}</div>
-          <div class="glyph-inputs">
-            <input type="text" placeholder="底字" data-idx="${idx}" data-field="base" value="${esc(r.base)}">
-            <input type="text" placeholder="声母" data-idx="${idx}" data-field="sup"  value="${esc(r.sup)}">
-            <input type="text" placeholder="韵尾" data-idx="${idx}" data-field="sub"  value="${esc(r.sub)}">
-          </div>
+        <div class="glyph-preview" data-draw="${idx}" data-preview="${idx}">
+          ${r.drawing ? `<img src="${r.drawing}" alt="新字">` : '点击绘制'}
         </div>
       </td>
-      <td><input type="text" data-idx="${idx}" data-field="latin" value="${esc(r.latin)}"></td>
+      <td><input type="text" data-idx="${idx}" data-field="latin" value="${esc(r.latin)}" placeholder="如：rin"></td>
       <td class="row-actions">
         <button data-draw="${idx}">绘制</button>
         <button class="danger" data-del="${idx}">删除</button>
@@ -563,25 +507,14 @@ function render() {
   });
 
   document.getElementById('status').textContent =
-    `共 ${rows.length} 行` + (q ? `，显示 ${shown} 行` : '');
+    `共 ${rows.length} 行` + (filter.trim() ? `，显示 ${shown} 行` : '');
 }
 
-function updatePreview(idx) {
-  const r = rows[idx];
-  const el = document.querySelector(`[data-preview="${idx}"]`);
-  if (el) el.innerHTML = previewHtml(r);
-}
-
-/* ============================================================
-   字表事件
-   ============================================================ */
 document.getElementById('tbody').addEventListener('input', e => {
   const t = e.target;
   if (!t.matches('input[data-field]')) return;
   const idx = +t.dataset.idx;
-  const field = t.dataset.field;
-  rows[idx][field] = t.value;
-  if (field === 'base' || field === 'sup' || field === 'sub') updatePreview(idx);
+  rows[idx][t.dataset.field] = t.value;
   saveRows();
 });
 
@@ -596,10 +529,8 @@ document.getElementById('tbody').addEventListener('click', e => {
     }
     return;
   }
-  const drawBtn = e.target.closest('button[data-draw]');
-  if (drawBtn) {
-    openDrawModal(+drawBtn.dataset.draw);
-  }
+  const drawBtn = e.target.closest('button[data-draw], [data-draw]');
+  if (drawBtn) openDrawModal(+drawBtn.dataset.draw);
 });
 
 document.getElementById('addRow').addEventListener('click', () => {
@@ -619,15 +550,12 @@ document.getElementById('search').addEventListener('input', e => {
 
 document.getElementById('clearAll').addEventListener('click', () => {
   if (!rows.length) return;
-  if (!confirm('确定清空字表全部行？此操作不可撤销，建议先导出 JSON。')) return;
+  if (!confirm('确定清空字表全部行？建议先导出 JSON。')) return;
   rows = [];
   saveRows();
   render();
 });
 
-/* ============================================================
-   导入导出
-   ============================================================ */
 function download(filename, text, mime) {
   const blob = new Blob([text], { type: (mime || 'application/json') + ';charset=utf-8' });
   const url = URL.createObjectURL(blob);
@@ -647,15 +575,10 @@ function csvEsc(s) {
   if (/[",\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
   return s;
 }
-
 document.getElementById('exportCsv').addEventListener('click', () => {
-  const header = ['汉字释义', '汉字转写', '底字', '声母部件', '韵尾部件', '新字拉丁转写', '手绘图'];
-  const lines = [header.join(',')];
+  const lines = [['汉字释义', '汉字转写', '新字手绘', '新字拉丁转写'].join(',')];
   rows.forEach(r => {
-    lines.push([
-      r.meaning, r.trans, r.base, r.sup, r.sub, r.latin,
-      r.drawing ? '有' : ''
-    ].map(csvEsc).join(','));
+    lines.push([r.meaning, r.trans, r.drawing ? '有' : '', r.latin].map(csvEsc).join(','));
   });
   download('hanconlang-字表.csv', '\uFEFF' + lines.join('\r\n'), 'text/csv');
 });
@@ -691,9 +614,7 @@ document.getElementById('importFile').addEventListener('change', e => {
   e.target.value = '';
 });
 
-/* ============================================================
-   绘制模态框
-   ============================================================ */
+/* ---------- 绘制 ---------- */
 const drawModal = document.getElementById('drawModal');
 const drawCanvas = document.getElementById('drawCanvas');
 const dctx = drawCanvas.getContext('2d');
@@ -717,30 +638,25 @@ function clearCanvas() {
   dctx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
   dctx.restore();
 }
-
 function pushUndo() {
   try {
     undoStack.push(dctx.getImageData(0, 0, drawCanvas.width, drawCanvas.height));
     if (undoStack.length > 8) undoStack.shift();
-  } catch (e) { /* ignore */ }
+  } catch (e) {}
 }
-
 function undoStroke() {
   if (!undoStack.length) return;
-  const img = undoStack.pop();
-  dctx.putImageData(img, 0, 0);
+  dctx.putImageData(undoStack.pop(), 0, 0);
 }
-
 function getPos(e) {
   const rect = drawCanvas.getBoundingClientRect();
-  const x = (e.clientX - rect.left) * (LOGICAL / rect.width);
-  const y = (e.clientY - rect.top) * (LOGICAL / rect.height);
-  return { x, y };
+  return {
+    x: (e.clientX - rect.left) * (LOGICAL / rect.width),
+    y: (e.clientY - rect.top) * (LOGICAL / rect.height)
+  };
 }
-
 function lineWidthFor(e) {
-  const p = e.pressure;
-  const pressure = (e.pointerType === 'pen' && p > 0) ? p : 0.5;
+  const pressure = (e.pointerType === 'pen' && e.pressure > 0) ? e.pressure : 0.5;
   return Math.max(0.5, brushSize * (0.45 + pressure * 1.15));
 }
 
@@ -748,7 +664,7 @@ function openDrawModal(idx) {
   currentDrawIdx = idx;
   const row = rows[idx];
   document.getElementById('drawTitle').textContent =
-    '绘制新字 · ' + (row.meaning || row.base || row.trans || '未命名');
+    '绘制新字 · ' + (row.meaning || row.trans || row.latin || '未命名');
 
   clearCanvas();
   undoStack = [];
@@ -762,12 +678,9 @@ function openDrawModal(idx) {
       dctx.drawImage(img, 0, 0, LOGICAL, LOGICAL);
       drawCanvas.classList.remove('loading');
     };
-    img.onerror = () => {
-      drawCanvas.classList.remove('loading');
-    };
+    img.onerror = () => drawCanvas.classList.remove('loading');
     img.src = row.drawing;
   }
-
   drawModal.hidden = false;
 }
 
@@ -781,8 +694,7 @@ function exportDrawing() {
   const tmp = document.createElement('canvas');
   tmp.width = 256;
   tmp.height = 256;
-  const tctx = tmp.getContext('2d');
-  tctx.drawImage(drawCanvas, 0, 0, 256, 256);
+  tmp.getContext('2d').drawImage(drawCanvas, 0, 0, 256, 256);
   return tmp.toDataURL('image/png');
 }
 
@@ -800,42 +712,34 @@ document.querySelectorAll('.draw-tools .tool').forEach(btn => {
     updateToolButtons();
   });
 });
-
 document.getElementById('eraserBtn').addEventListener('click', () => {
   erasing = !erasing;
   updateToolButtons();
 });
-
 document.getElementById('brushSize').addEventListener('input', e => {
   brushSize = +e.target.value;
 });
-
 document.getElementById('undoBtn').addEventListener('click', undoStroke);
-
 document.getElementById('clearBtn').addEventListener('click', () => {
   pushUndo();
   clearCanvas();
 });
-
 document.getElementById('drawClose').addEventListener('click', closeDrawModal);
 document.getElementById('drawCancel').addEventListener('click', closeDrawModal);
 
 document.getElementById('drawSave').addEventListener('click', () => {
   if (currentDrawIdx < 0) return;
-  const dataUrl = exportDrawing();
-  // 判断是否为空画布
-  const check = drawCanvas.getContext('2d').getImageData(0, 0, drawCanvas.width, drawCanvas.height).data;
+  const check = dctx.getImageData(0, 0, drawCanvas.width, drawCanvas.height).data;
   let hasInk = false;
   for (let i = 3; i < check.length; i += 4) {
     if (check[i] !== 0) { hasInk = true; break; }
   }
-  rows[currentDrawIdx].drawing = hasInk ? dataUrl : '';
+  rows[currentDrawIdx].drawing = hasInk ? exportDrawing() : '';
   saveRows();
   render();
   closeDrawModal();
 });
 
-// 绘制事件
 drawCanvas.addEventListener('pointerdown', e => {
   if (e.pointerType === 'mouse' && e.button !== 0) return;
   e.preventDefault();
@@ -843,9 +747,7 @@ drawCanvas.addEventListener('pointerdown', e => {
   pushUndo();
   isDrawing = true;
   const p = getPos(e);
-  lastX = p.x;
-  lastY = p.y;
-
+  lastX = p.x; lastY = p.y;
   const w = lineWidthFor(e);
   dctx.save();
   dctx.globalCompositeOperation = erasing ? 'destination-out' : 'source-over';
@@ -861,7 +763,6 @@ drawCanvas.addEventListener('pointermove', e => {
   e.preventDefault();
   const p = getPos(e);
   const w = lineWidthFor(e);
-
   dctx.save();
   dctx.globalCompositeOperation = erasing ? 'destination-out' : 'source-over';
   dctx.strokeStyle = erasing ? '#000' : brushColor;
@@ -873,9 +774,7 @@ drawCanvas.addEventListener('pointermove', e => {
   dctx.lineTo(p.x, p.y);
   dctx.stroke();
   dctx.restore();
-
-  lastX = p.x;
-  lastY = p.y;
+  lastX = p.x; lastY = p.y;
 });
 
 function endDraw(e) {
@@ -885,21 +784,12 @@ function endDraw(e) {
 }
 drawCanvas.addEventListener('pointerup', endDraw);
 drawCanvas.addEventListener('pointercancel', endDraw);
-drawCanvas.addEventListener('pointerleave', e => {
-  if (isDrawing && e.pointerType === 'mouse') endDraw(e);
-});
 
-/* ============================================================
-   随笔
-   ============================================================ */
+/* ---------- 随笔 ---------- */
 function formatTime(iso) {
-  try {
-    return new Date(iso).toLocaleString('zh-CN', { hour12: false });
-  } catch (e) {
-    return iso;
-  }
+  try { return new Date(iso).toLocaleString('zh-CN', { hour12: false }); }
+  catch (e) { return iso; }
 }
-
 function renderEssays() {
   const list = document.getElementById('essayList');
   if (!essays.length) {
@@ -918,7 +808,6 @@ function renderEssays() {
     </article>
   `).join('');
 }
-
 function updateEssayEditorState() {
   const hint = document.getElementById('essayEditHint');
   const cancel = document.getElementById('essayCancel');
@@ -933,22 +822,14 @@ function updateEssayEditorState() {
     pub.textContent = '发布';
   }
 }
-
 document.getElementById('essayPublish').addEventListener('click', () => {
   const title = document.getElementById('essayTitle').value.trim();
   const body = document.getElementById('essayBody').value.trim();
-  if (!title && !body) {
-    alert('标题和正文至少填一个。');
-    return;
-  }
+  if (!title && !body) return alert('标题和正文至少填一个。');
   const now = new Date().toISOString();
   if (editingEssayId) {
     const e = essays.find(x => x.id === editingEssayId);
-    if (e) {
-      e.title = title;
-      e.body = body;
-      e.updatedAt = now;
-    }
+    if (e) { e.title = title; e.body = body; e.updatedAt = now; }
   } else {
     essays.unshift({ id: uid(), title, body, createdAt: now, updatedAt: now });
   }
@@ -959,21 +840,18 @@ document.getElementById('essayPublish').addEventListener('click', () => {
   saveEssays();
   renderEssays();
 });
-
 document.getElementById('essayCancel').addEventListener('click', () => {
   editingEssayId = null;
   document.getElementById('essayTitle').value = '';
   document.getElementById('essayBody').value = '';
   updateEssayEditorState();
 });
-
 document.getElementById('essayList').addEventListener('click', e => {
   const editBtn = e.target.closest('button[data-edit]');
   if (editBtn) {
-    const eid = editBtn.dataset.edit;
-    const essay = essays.find(x => x.id === eid);
+    const essay = essays.find(x => x.id === editBtn.dataset.edit);
     if (!essay) return;
-    editingEssayId = eid;
+    editingEssayId = essay.id;
     document.getElementById('essayTitle').value = essay.title;
     document.getElementById('essayBody').value = essay.body;
     updateEssayEditorState();
@@ -997,9 +875,6 @@ document.getElementById('essayList').addEventListener('click', e => {
   }
 });
 
-/* ============================================================
-   初始化
-   ============================================================ */
 loadAll();
 render();
 renderEssays();
