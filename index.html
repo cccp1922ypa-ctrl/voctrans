@@ -4,44 +4,51 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Осока的笔记本">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#7de8bf">
-<meta name="app-version" content="2026-12-22-v4">
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%237de8bf'/%3E%3Ctext x='50' y='66' font-size='42' text-anchor='middle' fill='%230d3527'%3EО%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#0f1714">
+<meta name="app-version" content="2026-12-22-v5">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2316221e'/%3E%3Ctext x='50' y='66' font-size='42' text-anchor='middle' fill='%237de8bf'%3EО%3C/text%3E%3C/svg%3E">
 <title>Осока的笔记本</title>
 <style>
   :root {
+    color-scheme: dark;
+    --bg: #0f1714;
+    --surface: #16221e;
+    --surface-2: #1b2c26;
+    --surface-soft: #13201b;
+    --border: #2b4339;
+    --text: #e6f4ee;
+    --muted: #8fa89d;
     --mint: #7de8bf;
-    --mint-strong: #1f9670;
-    --mint-soft: #f2fcf8;
-    --mint-focus: #e2f9f0;
-    --mint-ink: #0d3527;
-    --border: #c6e6da;
-    --text: #1c2b25;
-    --muted: #688077;
-    --red: #c0392b;
+    --mint-strong: #2eb886;
+    --mint-focus: #1b332b;
+    --red: #ff7b72;
+    --blue: #64b5f6;
+    --yellow: #ffd166;
+    --paper: #101a16;
   }
   * { box-sizing: border-box; }
   body {
     margin: 0;
     font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
     color: var(--text);
-    background: #fff;
+    background: var(--bg);
   }
   header {
     padding: 14px 20px;
-    background: var(--mint);
-    color: var(--mint-ink);
+    background: linear-gradient(135deg, #13241d, #0f1714);
+    color: var(--text);
+    border-bottom: 1px solid var(--border);
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
     flex-wrap: wrap;
   }
-  header h1 { margin: 0; font-size: 20px; }
-  header p { margin: 3px 0 0; font-size: 12px; opacity: .78; }
+  header h1 { margin: 0; font-size: 20px; color: var(--mint); }
+  header p { margin: 3px 0 0; font-size: 12px; color: var(--muted); }
 
   .top-actions {
     display: flex;
@@ -53,15 +60,16 @@
     font-size: 12px;
     padding: 4px 10px;
     border-radius: 999px;
-    background: rgba(255,255,255,.65);
-    color: var(--mint-ink);
+    background: var(--surface-2);
+    color: var(--muted);
+    border: 1px solid var(--border);
     max-width: 220px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .cloud-pill.ok { background: #fff; color: var(--mint-strong); font-weight: 600; }
-  .cloud-pill.err { background: #fff0ee; color: var(--red); }
+  .cloud-pill.ok { color: var(--mint); border-color: var(--mint-strong); }
+  .cloud-pill.err { color: var(--red); border-color: #63302c; background: #2a1615; }
 
   #updateBanner {
     display: flex;
@@ -69,9 +77,9 @@
     align-items: center;
     flex-wrap: wrap;
     padding: 8px 20px;
-    background: #fff8d6;
-    border-bottom: 1px solid #ecd98a;
-    color: #5a4a00;
+    background: #332b12;
+    border-bottom: 1px solid #6b581e;
+    color: #ffe58f;
     font-size: 13px;
   }
   #updateBanner[hidden] { display: none; }
@@ -80,7 +88,7 @@
     display: flex;
     gap: 4px;
     padding: 8px 16px 0;
-    background: var(--mint-soft);
+    background: var(--surface-soft);
     border-bottom: 1px solid var(--border);
     overflow-x: auto;
     white-space: nowrap;
@@ -101,9 +109,9 @@
     flex: 0 0 auto;
   }
   .tab-btn.active {
-    background: #fff;
+    background: var(--bg);
     border-color: var(--border);
-    color: var(--mint-ink);
+    color: var(--mint);
     font-weight: 600;
     margin-bottom: -1px;
   }
@@ -115,7 +123,7 @@
     align-items: center;
     padding: 12px 20px;
     border-bottom: 1px solid var(--border);
-    background: var(--mint-soft);
+    background: var(--surface-soft);
   }
   .toolbar input[type="search"],
   .toolbar input[type="text"],
@@ -125,29 +133,30 @@
     border: 1px solid var(--border);
     border-radius: 6px;
     font-size: 14px;
-    background: #fff;
+    background: var(--bg);
     font-family: inherit;
     color: var(--text);
   }
   button {
     padding: 6px 12px;
     border: 1px solid var(--border);
-    background: #fff;
+    background: var(--surface-2);
     color: var(--text);
     border-radius: 6px;
     cursor: pointer;
     font-size: 14px;
     font-family: inherit;
   }
-  button:hover { background: var(--mint-focus); }
+  button:hover { background: var(--mint-focus); border-color: var(--mint-strong); }
   button.primary {
-    background: var(--mint-strong);
-    color: #fff;
-    border-color: var(--mint-strong);
+    background: var(--mint);
+    color: #062017;
+    border-color: var(--mint);
+    font-weight: 600;
   }
-  button.primary:hover { background: #177a5a; }
-  button.danger { color: var(--red); border-color: #e6b0aa; background: #fff; }
-  button.danger:hover { background: #fdf1ef; }
+  button.primary:hover { background: #9af0d0; }
+  button.danger { color: var(--red); border-color: #63302c; background: #241414; }
+  button.danger:hover { background: #331918; }
   .spacer { flex: 1; }
   .status { font-size: 12px; color: var(--muted); }
   .hint { font-size: 12px; color: var(--muted); }
@@ -168,10 +177,11 @@
     padding: 8px;
     vertical-align: middle;
     text-align: left;
+    background: var(--surface);
   }
   table.data-table th {
-    background: var(--mint-soft);
-    color: var(--mint-ink);
+    background: var(--surface-soft);
+    color: var(--mint);
     font-weight: 600;
     font-size: 13px;
   }
@@ -190,7 +200,7 @@
     border-radius: 4px;
   }
 
-  /* 新字：去掉外面的框 */
+  /* 新字：无外框，深色兼容 */
   .glyph-preview {
     width: 72px;
     height: 72px;
@@ -214,6 +224,9 @@
     display: block;
     background: transparent;
   }
+  .glyph-preview img.legacy-invert {
+    filter: invert(1) hue-rotate(180deg);
+  }
 
   .row-actions { white-space: nowrap; }
   .row-actions button { padding: 4px 8px; font-size: 13px; margin-right: 4px; }
@@ -228,7 +241,7 @@
     border: 1px solid var(--border);
     border-radius: 10px;
     padding: 14px;
-    background: #fff;
+    background: var(--surface);
     margin-bottom: 16px;
   }
   .form-row {
@@ -247,7 +260,7 @@
     border-radius: 6px;
     font-size: 14px;
     font-family: inherit;
-    background: #fff;
+    background: var(--bg);
     color: var(--text);
   }
   .form-row input[type="text"] { flex: 1; min-width: 180px; }
@@ -274,14 +287,14 @@
     padding: 10px 12px;
     border: 1px solid var(--border);
     border-radius: 8px;
-    background: #fff;
+    background: var(--surface);
     flex-wrap: wrap;
   }
   .todo-item.done .todo-text { text-decoration: line-through; color: var(--muted); }
   .todo-check {
     width: 20px;
     height: 20px;
-    accent-color: var(--mint-strong);
+    accent-color: var(--mint);
   }
   .todo-text { flex: 1; min-width: 160px; font-size: 15px; word-break: break-word; }
   .todo-due { font-size: 12px; color: var(--muted); }
@@ -291,7 +304,6 @@
 
   /* ---------- 随笔 / 照片 ---------- */
   .essay-list,
-  .photo-grid,
   .sketch-grid,
   .bookmark-list {
     display: flex;
@@ -303,16 +315,17 @@
     border: 1px solid var(--border);
     border-radius: 10px;
     padding: 14px 16px;
-    background: #fff;
+    background: var(--surface);
     border-left: 4px solid var(--mint);
   }
-  .essay-card h3 { margin: 0 0 6px; font-size: 17px; color: var(--mint-ink); }
+  .essay-card h3 { margin: 0 0 6px; font-size: 17px; color: var(--mint); }
   .essay-card .meta { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
   .essay-card .body {
     white-space: pre-wrap;
     font-size: 15px;
     line-height: 1.65;
     word-break: break-word;
+    color: var(--text);
   }
   .essay-images,
   .composer-images {
@@ -329,7 +342,7 @@
     border-radius: 8px;
     overflow: hidden;
     border: 1px solid var(--border);
-    background: var(--mint-soft);
+    background: var(--surface-2);
   }
   .essay-thumb img,
   .composer-thumb img {
@@ -345,7 +358,7 @@
     right: 4px;
     padding: 2px 6px;
     font-size: 11px;
-    background: rgba(255,255,255,.9);
+    background: rgba(15, 23, 20, .85);
   }
   .essay-card .actions { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
   .empty-tip { color: var(--muted); text-align: center; padding: 24px; font-size: 14px; }
@@ -359,7 +372,7 @@
     border: 1px solid var(--border);
     border-radius: 10px;
     overflow: hidden;
-    background: #fff;
+    background: var(--surface);
     display: flex;
     flex-direction: column;
   }
@@ -369,7 +382,7 @@
     object-fit: cover;
     display: block;
     cursor: zoom-in;
-    background: var(--mint-soft);
+    background: var(--surface-2);
   }
   .photo-card .photo-meta {
     padding: 6px 8px;
@@ -396,7 +409,7 @@
     border: 1px solid var(--border);
     border-radius: 10px;
     padding: 12px;
-    background: #fff;
+    background: var(--surface);
     margin-top: 16px;
   }
   .draw-tools {
@@ -409,19 +422,20 @@
   }
   .draw-tools button { padding: 4px 10px; font-size: 13px; }
   .draw-tools button.active {
-    background: var(--mint-strong);
-    color: #fff;
-    border-color: var(--mint-strong);
+    background: var(--mint);
+    color: #062017;
+    border-color: var(--mint);
+    font-weight: 600;
   }
-  .draw-tools label { display: flex; align-items: center; gap: 6px; }
-  .draw-tools input[type="range"] { width: 100px; accent-color: var(--mint-strong); }
+  .draw-tools label { display: flex; align-items: center; gap: 6px; color: var(--muted); }
+  .draw-tools input[type="range"] { width: 100px; accent-color: var(--mint); }
   canvas.ink-canvas {
     display: block;
     width: 100%;
     aspect-ratio: 1 / 1;
     border: 1px solid var(--border);
     border-radius: 8px;
-    background: #fff;
+    background: var(--paper);
     touch-action: none;
     cursor: crosshair;
     margin: 8px 0;
@@ -436,14 +450,14 @@
     border: 1px solid var(--border);
     border-radius: 10px;
     padding: 8px;
-    background: #fff;
+    background: var(--surface);
   }
   .sketch-card img {
     width: 100%;
     aspect-ratio: 1 / 1;
     object-fit: contain;
     display: block;
-    background: #fff;
+    background: var(--paper);
     border-radius: 6px;
     cursor: pointer;
   }
@@ -463,7 +477,7 @@
     flex-wrap: wrap;
     align-items: center;
     padding: 12px 20px;
-    background: var(--mint-soft);
+    background: var(--surface-soft);
     border-bottom: 1px solid var(--border);
   }
   .web-bar input[type="text"] {
@@ -474,13 +488,15 @@
     border-radius: 6px;
     font-size: 14px;
     font-family: inherit;
+    background: var(--bg);
+    color: var(--text);
   }
   .web-frame-wrap {
     margin: 12px 20px;
     border: 1px solid var(--border);
     border-radius: 10px;
     overflow: hidden;
-    background: #fff;
+    background: var(--surface);
     height: 65vh;
     min-height: 360px;
     display: flex;
@@ -491,12 +507,13 @@
     height: 100%;
     border: none;
     flex: 1;
+    background: #fff;
   }
   .web-fallback {
     padding: 14px;
     font-size: 13px;
     color: var(--muted);
-    background: var(--mint-soft);
+    background: var(--surface-soft);
     border-top: 1px solid var(--border);
     display: flex;
     gap: 8px;
@@ -511,11 +528,11 @@
     padding: 6px 10px;
     border: 1px solid var(--border);
     border-radius: 999px;
-    background: #fff;
+    background: var(--surface-2);
     font-size: 13px;
   }
   .bookmark-item a {
-    color: var(--mint-strong);
+    color: var(--mint);
     text-decoration: none;
     max-width: 220px;
     overflow: hidden;
@@ -527,11 +544,29 @@
     font-size: 11px;
   }
 
+  /* ---------- 功能排序列表 ---------- */
+  .order-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .order-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-2);
+  }
+  .order-item .order-name { flex: 1; font-size: 15px; font-weight: 500; }
+  .order-item button { padding: 4px 10px; font-size: 13px; }
+
   /* ---------- 模态框 ---------- */
   .modal {
     position: fixed;
     inset: 0;
-    background: rgba(13, 53, 39, .45);
+    background: rgba(0, 0, 0, .72);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -540,13 +575,14 @@
   }
   .modal[hidden] { display: none; }
   .modal-card {
-    background: #fff;
+    background: var(--surface);
+    color: var(--text);
     border-radius: 12px;
     width: min(580px, 100%);
     max-height: 95vh;
     overflow: auto;
     padding: 16px;
-    box-shadow: 0 10px 40px rgba(13, 53, 39, .25);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, .55);
     border: 1px solid var(--border);
   }
   .modal-head {
@@ -555,7 +591,7 @@
     justify-content: space-between;
     margin-bottom: 8px;
   }
-  .modal-head strong { font-size: 16px; color: var(--mint-ink); }
+  .modal-head strong { font-size: 16px; color: var(--mint); }
   .modal-foot {
     display: flex;
     align-items: center;
@@ -563,6 +599,19 @@
     margin-top: 10px;
     flex-wrap: wrap;
   }
+  #drawCanvas {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--paper);
+    touch-action: none;
+    cursor: crosshair;
+    margin: 8px 0;
+  }
+  #drawCanvas.loading { pointer-events: none; opacity: .6; }
+
   .cloud-form label {
     display: block;
     font-size: 13px;
@@ -578,7 +627,8 @@
     border-radius: 6px;
     font-size: 14px;
     font-family: inherit;
-    background: #fff;
+    background: var(--bg);
+    color: var(--text);
   }
   .cloud-form input:focus {
     outline: none;
@@ -591,12 +641,11 @@
     margin-top: 10px;
     line-height: 1.6;
   }
-  .cloud-tip a { color: var(--mint-strong); }
+  .cloud-tip a { color: var(--mint); }
 
   #lightbox .modal-card {
     width: min(92vw, 1000px);
     text-align: center;
-    background: #fff;
   }
   #lightbox img {
     max-width: 100%;
@@ -615,6 +664,7 @@
   </div>
   <div class="top-actions">
     <span class="cloud-pill" id="cloudIndicator">未连接云端</span>
+    <button id="orderBtn">🔀 功能排序</button>
     <button id="cloudBtn">☁️ 云同步</button>
     <button id="checkUpdate">检查更新</button>
   </div>
@@ -626,14 +676,7 @@
   <button id="dismissUpdate">稍后</button>
 </div>
 
-<nav class="tabs">
-  <button class="tab-btn active" data-tab="chars">汉语改字</button>
-  <button class="tab-btn" data-tab="todos">待办</button>
-  <button class="tab-btn" data-tab="essays">随笔</button>
-  <button class="tab-btn" data-tab="photos">照片</button>
-  <button class="tab-btn" data-tab="sketches">手写</button>
-  <button class="tab-btn" data-tab="web">浏览器</button>
-</nav>
+<nav class="tabs" id="tabsNav"></nav>
 
 <!-- ================= 汉语改字 ================= -->
 <section id="tab-chars" class="tab-panel">
@@ -742,16 +785,17 @@
         <button id="sketchClearSaved">清空画布</button>
       </div>
       <div class="draw-tools" id="mainSketchTools">
-        <button class="tool active" data-color="#222222">黑</button>
-        <button class="tool" data-color="#c0392b">红</button>
-        <button class="tool" data-color="#2980b9">蓝</button>
-        <button class="tool" data-color="#1f9670">绿</button>
+        <button class="tool active" data-color="#e8f8f1">浅白</button>
+        <button class="tool" data-color="#7de8bf">薄荷</button>
+        <button class="tool" data-color="#ff7b72">红</button>
+        <button class="tool" data-color="#64b5f6">蓝</button>
+        <button class="tool" data-color="#ffd166">黄</button>
         <label>粗细 <input type="range" id="sketchSize" min="1" max="16" value="4"></label>
         <button id="sketchEraser">橡皮</button>
         <button id="sketchUndo">撤销</button>
       </div>
       <canvas class="ink-canvas" id="sketchCanvas"></canvas>
-      <div class="hint">支持 Apple Pencil 压感，可直接在画布上书写。</div>
+      <div class="hint">深色画布已针对 Apple Pencil 调整浅色笔迹，支持压感。</div>
     </div>
 
     <div class="sketch-grid" id="sketchGrid" style="margin-top:16px"></div>
@@ -790,9 +834,11 @@
       <button id="drawClose">✕</button>
     </div>
     <div class="draw-tools">
-      <button class="tool active" data-color="#222222">黑</button>
-      <button class="tool" data-color="#c0392b">红</button>
-      <button class="tool" data-color="#2980b9">蓝</button>
+      <button class="tool active" data-color="#e8f8f1">浅白</button>
+      <button class="tool" data-color="#7de8bf">薄荷</button>
+      <button class="tool" data-color="#ff7b72">红</button>
+      <button class="tool" data-color="#64b5f6">蓝</button>
+      <button class="tool" data-color="#ffd166">黄</button>
       <label>粗细 <input type="range" id="brushSize" min="1" max="14" value="4"></label>
       <button id="eraserBtn">橡皮</button>
       <button id="undoBtn">撤销</button>
@@ -800,10 +846,27 @@
     </div>
     <canvas id="drawCanvas"></canvas>
     <div class="modal-foot">
-      <span class="hint">Apple Pencil 支持压感</span>
+      <span class="hint">深色背景已配浅色笔迹，旧黑字会自动反相成亮色</span>
       <span class="spacer"></span>
       <button id="drawCancel">取消</button>
       <button class="primary" id="drawSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 功能排序模态框 ================= -->
+<div id="orderModal" class="modal" hidden>
+  <div class="modal-card">
+    <div class="modal-head">
+      <strong>调整功能排序</strong>
+      <button id="orderClose">✕</button>
+    </div>
+    <div class="hint" style="margin-bottom:10px">点 ↑ ↓ 调整标签顺序，立即生效并自动保存。</div>
+    <div id="orderList" class="order-list"></div>
+    <div class="modal-foot">
+      <button id="orderReset">恢复默认顺序</button>
+      <span class="spacer"></span>
+      <button class="primary" id="orderDone">完成</button>
     </div>
   </div>
 </div>
@@ -816,7 +879,7 @@
       <button id="cloudClose">✕</button>
     </div>
     <p class="hint" style="line-height:1.6;margin:0 0 8px">
-      配置一次后，所有模块（改字、待办、随笔、照片、手写、书签）都会自动保存到 GitHub 仓库，更新网页或清缓存不会丢数据。
+      配置一次后，所有模块和功能排序都会自动保存到 GitHub 仓库，更新网页或清缓存不会丢数据。
     </p>
     <div class="cloud-form">
       <label>仓库（owner/repo）
@@ -858,7 +921,6 @@
 <script>
 const APP_VERSION = document.querySelector('meta[name="app-version"]')?.content || 'unknown';
 
-/* 保留旧键，兼容之前的数据 */
 const ROWS_KEY = 'hanconlang-rows-v1';
 const ESSAYS_KEY = 'hanconlang-essays-v1';
 const META_KEY = 'hanconlang-meta-v1';
@@ -866,9 +928,18 @@ const BACKUP_KEY = 'hanconlang-backup-v1';
 const BACKUP_TIME_KEY = 'hanconlang-backup-time-v1';
 const CLOUD_KEY = 'hanconlang-cloud-v1';
 const FULL_STATE_KEY = 'osoka-notebook-state-v2';
-
 const IDB_NAME = 'hanconlang-db';
 const IDB_STORE = 'kv';
+
+const TAB_META = {
+  chars: '汉语改字',
+  todos: '待办',
+  essays: '随笔',
+  photos: '照片',
+  sketches: '手写',
+  web: '浏览器'
+};
+const DEFAULT_TAB_ORDER = ['chars', 'todos', 'essays', 'photos', 'sketches', 'web'];
 
 let rows = [];
 let essays = [];
@@ -876,6 +947,8 @@ let todos = [];
 let photos = [];
 let sketches = [];
 let bookmarks = [];
+let tabOrder = DEFAULT_TAB_ORDER.slice();
+let activeTab = 'chars';
 
 let filter = '';
 let editingEssayId = null;
@@ -898,6 +971,20 @@ function esc(s) {
     .replace(/"/g, '&quot;');
 }
 
+function normalizeTabOrder(arr) {
+  const valid = new Set(DEFAULT_TAB_ORDER);
+  const out = [];
+  if (Array.isArray(arr)) {
+    for (const id of arr) {
+      if (valid.has(id) && !out.includes(id)) out.push(id);
+    }
+  }
+  for (const id of DEFAULT_TAB_ORDER) {
+    if (!out.includes(id)) out.push(id);
+  }
+  return out;
+}
+
 function normalizeRow(r) {
   return {
     ...r,
@@ -905,7 +992,8 @@ function normalizeRow(r) {
     meaning: r.meaning || '',
     trans: r.trans || '',
     latin: r.latin || '',
-    drawing: r.drawing || ''
+    drawing: r.drawing || '',
+    inkLight: r.inkLight === true ? true : false
   };
 }
 function normalizeEssay(e) {
@@ -1032,6 +1120,7 @@ function loadLocal() {
       photos = Array.isArray(s.photos) ? s.photos.map(normalizePhoto) : [];
       sketches = Array.isArray(s.sketches) ? s.sketches.map(normalizeSketch) : [];
       bookmarks = Array.isArray(s.bookmarks) ? s.bookmarks.map(normalizeBookmark) : [];
+      tabOrder = normalizeTabOrder(s.tabOrder);
       loaded = true;
     }
   } catch (e) {}
@@ -1050,13 +1139,17 @@ function loadLocal() {
     photos = [];
     sketches = [];
     bookmarks = [];
+    tabOrder = DEFAULT_TAB_ORDER.slice();
   }
 
+  if (!tabOrder.length || !tabOrder.includes(activeTab)) {
+    activeTab = tabOrder[0] || 'chars';
+  }
   prevPersistedStr = JSON.stringify(getState());
 }
 
 function getState() {
-  return { rows, essays, todos, photos, sketches, bookmarks };
+  return { rows, essays, todos, photos, sketches, bookmarks, tabOrder };
 }
 
 function applyState(s) {
@@ -1066,6 +1159,8 @@ function applyState(s) {
   photos = Array.isArray(s.photos) ? s.photos.map(normalizePhoto) : [];
   sketches = Array.isArray(s.sketches) ? s.sketches.map(normalizeSketch) : [];
   bookmarks = Array.isArray(s.bookmarks) ? s.bookmarks.map(normalizeBookmark) : [];
+  tabOrder = normalizeTabOrder(s.tabOrder);
+  if (!tabOrder.includes(activeTab)) activeTab = tabOrder[0] || 'chars';
 }
 
 async function hydrateFromIDB() {
@@ -1144,18 +1239,80 @@ function matchFilter(r) {
   return [r.meaning, r.trans, r.latin].join(' ').toLowerCase().includes(q);
 }
 
-/* ---------- Tab 切换 ---------- */
-document.querySelectorAll('.tab-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    const tab = btn.dataset.tab;
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
-    document.querySelectorAll('.tab-panel').forEach(p => {
-      p.hidden = p.id !== 'tab-' + tab;
-    });
+/* ---------- 标签渲染与功能排序 ---------- */
+function renderTabs() {
+  const nav = document.getElementById('tabsNav');
+  nav.innerHTML = tabOrder.map(id => `
+    <button class="tab-btn ${id === activeTab ? 'active' : ''}" data-tab="${id}">
+      ${esc(TAB_META[id] || id)}
+    </button>
+  `).join('');
+
+  document.querySelectorAll('.tab-panel').forEach(p => {
+    p.hidden = p.id !== 'tab-' + activeTab;
   });
+}
+
+document.getElementById('tabsNav').addEventListener('click', e => {
+  const btn = e.target.closest('.tab-btn');
+  if (!btn) return;
+  activeTab = btn.dataset.tab;
+  renderTabs();
+});
+
+function renderOrderList() {
+  const list = document.getElementById('orderList');
+  list.innerHTML = tabOrder.map((id, idx) => `
+    <div class="order-item">
+      <span class="order-name">${esc(TAB_META[id] || id)}</span>
+      <button data-move-up="${idx}" ${idx === 0 ? 'disabled' : ''}>↑ 上移</button>
+      <button data-move-down="${idx}" ${idx === tabOrder.length - 1 ? 'disabled' : ''}>↓ 下移</button>
+    </div>
+  `).join('');
+}
+
+document.getElementById('orderBtn').addEventListener('click', () => {
+  renderOrderList();
+  document.getElementById('orderModal').hidden = false;
+});
+document.getElementById('orderClose').addEventListener('click', () => {
+  document.getElementById('orderModal').hidden = true;
+});
+document.getElementById('orderDone').addEventListener('click', () => {
+  document.getElementById('orderModal').hidden = true;
+});
+document.getElementById('orderList').addEventListener('click', e => {
+  const up = e.target.closest('button[data-move-up]');
+  if (up) {
+    const idx = +up.dataset.moveUp;
+    if (idx > 0) {
+      [tabOrder[idx - 1], tabOrder[idx]] = [tabOrder[idx], tabOrder[idx - 1]];
+      renderTabs();
+      renderOrderList();
+      requestSave();
+    }
+    return;
+  }
+  const down = e.target.closest('button[data-move-down]');
+  if (down) {
+    const idx = +down.dataset.moveDown;
+    if (idx < tabOrder.length - 1) {
+      [tabOrder[idx + 1], tabOrder[idx]] = [tabOrder[idx], tabOrder[idx + 1]];
+      renderTabs();
+      renderOrderList();
+      requestSave();
+    }
+  }
+});
+document.getElementById('orderReset').addEventListener('click', () => {
+  tabOrder = DEFAULT_TAB_ORDER.slice();
+  renderTabs();
+  renderOrderList();
+  requestSave();
 });
 
 function renderAll() {
+  renderTabs();
   renderRows();
   renderTodos();
   renderEssays();
@@ -1181,7 +1338,9 @@ function renderRows() {
       <td><input type="text" data-idx="${idx}" data-field="trans" value="${esc(r.trans)}" placeholder="如：人(人)"></td>
       <td>
         <div class="glyph-preview" data-draw="${idx}" data-preview="${idx}">
-          ${r.drawing ? `<img src="${r.drawing}" alt="新字">` : '点击绘制'}
+          ${r.drawing
+            ? `<img src="${r.drawing}" alt="新字" class="${r.inkLight ? '' : 'legacy-invert'}">`
+            : '点击绘制'}
         </div>
       </td>
       <td><input type="text" data-idx="${idx}" data-field="latin" value="${esc(r.latin)}" placeholder="如：rin"></td>
@@ -1243,7 +1402,7 @@ document.getElementById('clearAll').addEventListener('click', () => {
   renderRows();
 });
 
-/* ---------- 新字绘制 ---------- */
+/* ---------- 新字绘制（深色兼容） ---------- */
 const drawModal = document.getElementById('drawModal');
 const drawCanvas = document.getElementById('drawCanvas');
 const dctx = drawCanvas.getContext('2d');
@@ -1256,7 +1415,7 @@ dctx.scale(DPR, DPR);
 let currentDrawIdx = -1;
 let isDrawing = false;
 let lastX = 0, lastY = 0;
-let brushColor = '#222222';
+let brushColor = '#e8f8f1';
 let brushSize = 4;
 let erasing = false;
 let undoStack = [];
@@ -1304,7 +1463,15 @@ function openDrawModal(idx) {
     drawCanvas.classList.add('loading');
     const img = new Image();
     img.onload = () => {
-      dctx.drawImage(img, 0, 0, LOGICAL, LOGICAL);
+      if (!row.inkLight) {
+        // 旧版黑字/深色字反相成亮色，同时尽量保持红蓝颜色
+        dctx.save();
+        dctx.filter = 'invert(1) hue-rotate(180deg)';
+        dctx.drawImage(img, 0, 0, LOGICAL, LOGICAL);
+        dctx.restore();
+      } else {
+        dctx.drawImage(img, 0, 0, LOGICAL, LOGICAL);
+      }
       drawCanvas.classList.remove('loading');
     };
     img.onerror = () => drawCanvas.classList.remove('loading');
@@ -1386,6 +1553,7 @@ document.getElementById('drawCancel').addEventListener('click', closeDrawModal);
 document.getElementById('drawSave').addEventListener('click', () => {
   if (currentDrawIdx < 0) return;
   rows[currentDrawIdx].drawing = exportCroppedDrawing(drawCanvas, dctx);
+  rows[currentDrawIdx].inkLight = true;
   requestSave();
   renderRows();
   closeDrawModal();
@@ -1592,7 +1760,7 @@ document.getElementById('exportAllIcs').addEventListener('click', () => {
 });
 
 /* ============================================================
-   随笔（支持图片）
+   随笔
    ============================================================ */
 function formatTime(iso) {
   try { return new Date(iso).toLocaleString('zh-CN', { hour12: false }); }
@@ -1762,7 +1930,7 @@ document.getElementById('essayList').addEventListener('click', e => {
 });
 
 /* ============================================================
-   照片存储
+   照片
    ============================================================ */
 function renderPhotos() {
   const grid = document.getElementById('photoGrid');
@@ -1837,7 +2005,7 @@ document.getElementById('photoGrid').addEventListener('click', e => {
 });
 
 /* ============================================================
-   手写（独立画板）
+   手写（深色兼容）
    ============================================================ */
 const sketchCanvas = document.getElementById('sketchCanvas');
 const sctx = sketchCanvas.getContext('2d');
@@ -1845,7 +2013,7 @@ sketchCanvas.width = LOGICAL * DPR;
 sketchCanvas.height = LOGICAL * DPR;
 sctx.scale(DPR, DPR);
 
-let sketchColor = '#222222';
+let sketchColor = '#e8f8f1';
 let sketchSize = 4;
 let sketchErasing = false;
 let sketchDrawing = false;
@@ -1925,10 +2093,9 @@ function exportSketchPng() {
   tmp.width = 800;
   tmp.height = 800;
   const tctx = tmp.getContext('2d');
-  tctx.fillStyle = '#fff';
-  tctx.fillRect(0, 0, 800, 800);
+  // 透明 PNG，配深色卡片背景显示
   tctx.drawImage(sketchCanvas, 0, 0, 800, 800);
-  return tmp.toDataURL('image/jpeg', 0.78);
+  return tmp.toDataURL('image/png');
 }
 
 document.getElementById('sketchSave').addEventListener('click', () => {
@@ -2163,6 +2330,7 @@ document.getElementById('importFile').addEventListener('change', e => {
         if (Array.isArray(data.photos)) photos = data.photos.map(normalizePhoto);
         if (Array.isArray(data.sketches)) sketches = data.sketches.map(normalizeSketch);
         if (Array.isArray(data.bookmarks)) bookmarks = data.bookmarks.map(normalizeBookmark);
+        if (Array.isArray(data.tabOrder)) tabOrder = normalizeTabOrder(data.tabOrder);
       } else {
         throw new Error('格式无法识别');
       }
@@ -2480,201 +2648,4 @@ async function pullFromCloud({ manual = false, silent = false } = {}) {
     let localUpdated = 0;
     try { localUpdated = JSON.parse(localStorage.getItem(META_KEY) || '{}').updatedAt || 0; } catch (e) {}
 
-    const localEmpty = rows.length === 0 && essays.length === 0 && todos.length === 0 &&
-      photos.length === 0 && sketches.length === 0;
-
-    if (!manual && !localEmpty && cloudUpdated <= localUpdated + 500) {
-      setCloudIndicator('synced', '本地最新');
-      if (localUpdated > cloudUpdated + 500) queueCloudPush(500);
-      return true;
-    }
-
-    applyState(cloudData);
-    persistLocal({ updatedAt: cloudUpdated || Date.now(), skipBackup: true, skipCloud: true });
-    renderAll();
-    setCloudIndicator('synced', '已从云端同步');
-    if (manual && !silent) flashStatus('已从云端拉取');
-    return true;
-  } catch (e) {
-    setCloudIndicator('err', e.message);
-    if (manual) alert('拉取失败：' + e.message);
-    return false;
-  }
-}
-
-function defaultRepoValue() {
-  const host = location.hostname;
-  const owner = host.endsWith('.github.io') ? host.replace('.github.io', '') : '';
-  const repo = location.pathname.split('/').filter(Boolean)[0] || '';
-  if (owner && repo) return `${owner}/${repo}`;
-  return 'cccp1922ypa-ctrl/voctrans';
-}
-
-function updateCloudUI() {
-  const hasToken = !!cloud.token;
-  document.getElementById('cloudConnectBtn').textContent = hasToken ? '更新并同步' : '连接并同步';
-  document.getElementById('cloudDisconnect').hidden = !hasToken;
-  document.getElementById('cloudPushBtn').hidden = !hasToken;
-  document.getElementById('cloudPullBtn').hidden = !hasToken;
-  if (cloud.token && cloud.owner && cloud.repo) {
-    setCloudIndicator('synced', '已连接');
-  } else {
-    setCloudIndicator('none');
-  }
-}
-
-function openCloudModal() {
-  document.getElementById('cloudRepo').value = cloud.owner && cloud.repo
-    ? `${cloud.owner}/${cloud.repo}`
-    : defaultRepoValue();
-  document.getElementById('cloudBranch').value = cloud.branch || 'data';
-  document.getElementById('cloudToken').value = cloud.token || '';
-  document.getElementById('cloudMsg').textContent = cloud.token ? '已连接，可重新粘贴 Token 更换' : '';
-  updateCloudUI();
-  document.getElementById('cloudModal').hidden = false;
-}
-function closeCloudModal() {
-  document.getElementById('cloudModal').hidden = true;
-}
-
-document.getElementById('cloudBtn').addEventListener('click', openCloudModal);
-document.getElementById('cloudClose').addEventListener('click', closeCloudModal);
-
-document.getElementById('cloudConnectBtn').addEventListener('click', async () => {
-  const repoVal = document.getElementById('cloudRepo').value.trim();
-  const branchVal = document.getElementById('cloudBranch').value.trim() || 'data';
-  const tokenVal = document.getElementById('cloudToken').value.trim();
-  const msgEl = document.getElementById('cloudMsg');
-
-  if (!/^[^/\s]+\/[^/\s]+$/.test(repoVal)) return alert('仓库格式应为：用户名/仓库名');
-  if (!tokenVal) return alert('请先粘贴 GitHub Token');
-
-  const [owner, repo] = repoVal.split('/').map(s => s.trim());
-  const prev = { ...cloud };
-  cloud = { token: tokenVal, owner, repo, branch: branchVal };
-  branchReadyFor = '';
-  msgEl.textContent = '连接中…';
-
-  try {
-    const repoRes = await fetch(`https://api.github.com/repos/${owner}/${repo}`, {
-      headers: authHeaders(), cache: 'no-store'
-    });
-    if (!repoRes.ok) {
-      let m = '';
-      try { const j = await repoRes.json(); m = j.message || ''; } catch (e) {}
-      throw new Error(translateGhError(repoRes.status, m));
-    }
-
-    await ensureBranch();
-    const file = await getCloudFile();
-    saveCloudConfig();
-
-    const localHas = rows.length > 0 || essays.length > 0 || todos.length > 0 ||
-      photos.length > 0 || sketches.length > 0;
-    let localUpdated = 0;
-    try { localUpdated = JSON.parse(localStorage.getItem(META_KEY) || '{}').updatedAt || 0; } catch (e) {}
-
-    if (!file.exists) {
-      updateCloudUI();
-      cloudDirty = true;
-      await runCloudPush();
-      alert('连接成功，已把当前内容上传到云端。以后每次修改都会自动保存。');
-    } else if (!localHas) {
-      updateCloudUI();
-      await pullFromCloud({ manual: false, silent: true });
-      alert('连接成功，已从云端恢复数据。');
-    } else {
-      const cloudUpdated = file.data?.updatedAt || 0;
-      const cloudNewer = cloudUpdated > localUpdated + 500;
-      const useCloud = confirm(
-        cloudNewer
-          ? '云端数据比本机新。\n\n点“确定”用云端覆盖本机；\n点“取消”用本机覆盖云端。'
-          : '云端已有数据。\n\n点“确定”用本机当前内容覆盖云端；\n点“取消”用云端覆盖本机。'
-      );
-      updateCloudUI();
-      if (useCloud) {
-        await pullFromCloud({ manual: true, silent: true });
-        alert('已使用云端数据。');
-      } else {
-        cloudDirty = true;
-        await runCloudPush();
-        alert('已用本机内容覆盖云端。');
-      }
-    }
-
-    updateCloudUI();
-    closeCloudModal();
-  } catch (e) {
-    cloud = prev;
-    branchReadyFor = '';
-    msgEl.textContent = '连接失败：' + e.message;
-    alert('连接失败：' + e.message);
-  }
-});
-
-document.getElementById('cloudDisconnect').addEventListener('click', () => {
-  if (!confirm('断开云同步？本机数据不会删除，但不再自动上传。')) return;
-  cloud = { token: '', owner: '', repo: '', branch: 'data' };
-  branchReadyFor = '';
-  localStorage.removeItem(CLOUD_KEY);
-  clearTimeout(cloudTimer);
-  cloudDirty = false;
-  updateCloudUI();
-  document.getElementById('cloudMsg').textContent = '已断开';
-  document.getElementById('cloudToken').value = '';
-});
-
-document.getElementById('cloudPushBtn').addEventListener('click', async () => {
-  if (!cloud.token) return;
-  cloudDirty = true;
-  document.getElementById('cloudMsg').textContent = '正在上传…';
-  await runCloudPush();
-  document.getElementById('cloudMsg').textContent = cloudDirty ? '上传失败，请查看顶部状态' : '已上传到云端';
-});
-
-document.getElementById('cloudPullBtn').addEventListener('click', async () => {
-  if (!cloud.token) return;
-  if (!confirm('从云端拉取会覆盖本机当前数据，继续？')) return;
-  document.getElementById('cloudMsg').textContent = '正在拉取…';
-  const ok = await pullFromCloud({ manual: true, silent: true });
-  document.getElementById('cloudMsg').textContent = ok ? '已从云端拉取' : '拉取失败';
-});
-
-/* ============================================================
-   初始化
-   ============================================================ */
-loadCloudConfig();
-loadLocal();
-renderAll();
-updateEssayEditorState();
-renderComposerImages();
-updateDrawTools();
-updateSketchTools();
-hydrateFromIDB();
-updateCloudUI();
-
-if (cloud.token) {
-  setCloudIndicator('synced', '已连接');
-  setTimeout(() => pullFromCloud({ manual: false, silent: true }), 800);
-}
-
-if (navigator.storage && navigator.storage.persist) {
-  navigator.storage.persist().catch(() => {});
-}
-
-setTimeout(() => checkUpdate(false), 1500);
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') {
-    setTimeout(() => checkUpdate(false), 800);
-    if (cloud.token && !cloudSyncing && !cloudDirty) {
-      pullFromCloud({ manual: false, silent: true });
-    }
-  }
-});
-window.addEventListener('online', () => {
-  setTimeout(() => checkUpdate(false), 800);
-  if (cloud.token && cloudDirty) runCloudPush();
-});
-</script>
-</body>
-</html>
+    const localEmpty = rows.length ===
