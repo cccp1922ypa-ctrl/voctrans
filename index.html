@@ -5,11 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="汉改语">
+<meta name="apple-mobile-web-app-title" content="Осока的笔记本">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#7de8bf">
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%237de8bf'/%3E%3Ctext x='50' y='68' font-size='54' text-anchor='middle' fill='%230d3527'%3E汉%3C/text%3E%3C/svg%3E">
-<title>汉改语工作台</title>
+<meta name="app-version" content="2026-12-22-v4">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%237de8bf'/%3E%3Ctext x='50' y='66' font-size='42' text-anchor='middle' fill='%230d3527'%3EО%3C/text%3E%3C/svg%3E">
+<title>Осока的笔记本</title>
 <style>
   :root {
     --mint: #7de8bf;
@@ -21,7 +22,6 @@
     --text: #1c2b25;
     --muted: #688077;
     --red: #c0392b;
-    --blue: #2980b9;
   }
   * { box-sizing: border-box; }
   body {
@@ -31,22 +31,65 @@
     background: #fff;
   }
   header {
-    padding: 16px 20px;
+    padding: 14px 20px;
     background: var(--mint);
     color: var(--mint-ink);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
   }
   header h1 { margin: 0; font-size: 20px; }
-  header p { margin: 4px 0 0; font-size: 13px; opacity: .78; }
+  header p { margin: 3px 0 0; font-size: 12px; opacity: .78; }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .cloud-pill {
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255,255,255,.65);
+    color: var(--mint-ink);
+    max-width: 220px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .cloud-pill.ok { background: #fff; color: var(--mint-strong); font-weight: 600; }
+  .cloud-pill.err { background: #fff0ee; color: var(--red); }
+
+  #updateBanner {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+    padding: 8px 20px;
+    background: #fff8d6;
+    border-bottom: 1px solid #ecd98a;
+    color: #5a4a00;
+    font-size: 13px;
+  }
+  #updateBanner[hidden] { display: none; }
 
   .tabs {
     display: flex;
     gap: 4px;
-    padding: 8px 20px 0;
+    padding: 8px 16px 0;
     background: var(--mint-soft);
     border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    white-space: nowrap;
+    position: sticky;
+    top: 0;
+    z-index: 20;
   }
   .tab-btn {
-    padding: 8px 16px;
+    padding: 8px 14px;
     border: 1px solid transparent;
     border-bottom: none;
     background: transparent;
@@ -55,6 +98,7 @@
     font-size: 14px;
     color: var(--muted);
     font-family: inherit;
+    flex: 0 0 auto;
   }
   .tab-btn.active {
     background: #fff;
@@ -72,18 +116,18 @@
     padding: 12px 20px;
     border-bottom: 1px solid var(--border);
     background: var(--mint-soft);
-    position: sticky;
-    top: 0;
-    z-index: 10;
   }
-  .toolbar input[type="search"] {
+  .toolbar input[type="search"],
+  .toolbar input[type="text"],
+  .toolbar input[type="datetime-local"],
+  .toolbar select {
     padding: 6px 10px;
     border: 1px solid var(--border);
     border-radius: 6px;
     font-size: 14px;
-    min-width: 180px;
     background: #fff;
     font-family: inherit;
+    color: var(--text);
   }
   button {
     padding: 6px 12px;
@@ -106,21 +150,26 @@
   button.danger:hover { background: #fdf1ef; }
   .spacer { flex: 1; }
   .status { font-size: 12px; color: var(--muted); }
+  .hint { font-size: 12px; color: var(--muted); }
 
-  .table-wrap { overflow-x: auto; padding: 0 20px 40px; }
-  table {
+  section.tab-panel { padding-bottom: 60px; }
+
+  /* ---------- 汉语改字 ---------- */
+  .table-wrap { overflow-x: auto; padding: 0 20px 20px; }
+  table.data-table {
     border-collapse: collapse;
     width: 100%;
     min-width: 860px;
     margin-top: 16px;
   }
-  th, td {
+  table.data-table th,
+  table.data-table td {
     border: 1px solid var(--border);
     padding: 8px;
     vertical-align: middle;
     text-align: left;
   }
-  th {
+  table.data-table th {
     background: var(--mint-soft);
     color: var(--mint-ink);
     font-weight: 600;
@@ -141,62 +190,215 @@
     border-radius: 4px;
   }
 
+  /* 新字：去掉外面的框 */
   .glyph-preview {
     width: 72px;
     height: 72px;
-    border: 1px dashed var(--border);
-    border-radius: 10px;
-    background: var(--mint-soft);
     display: flex;
     align-items: center;
     justify-content: center;
-    overflow: hidden;
+    overflow: visible;
     cursor: pointer;
     color: var(--muted);
     font-size: 12px;
     text-align: center;
     user-select: none;
+    border: none;
+    background: transparent;
+    padding: 0;
   }
   .glyph-preview img {
-    width: 100%;
-    height: 100%;
+    width: 72px;
+    height: 72px;
     object-fit: contain;
     display: block;
-    background: #fff;
+    background: transparent;
   }
 
   .row-actions { white-space: nowrap; }
   .row-actions button { padding: 4px 8px; font-size: 13px; margin-right: 4px; }
 
-  /* ---------- 绘制模态框 ---------- */
-  .modal {
-    position: fixed;
-    inset: 0;
-    background: rgba(13, 53, 39, .45);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 100;
-    padding: 16px;
+  /* ---------- 通用卡片/列表 ---------- */
+  .panel-inner {
+    max-width: 900px;
+    margin: 16px auto 0;
+    padding: 0 20px;
   }
-  .modal[hidden] { display: none; }
-  .modal-card {
-    background: #fff;
-    border-radius: 12px;
-    width: min(560px, 100%);
-    max-height: 95vh;
-    overflow: auto;
-    padding: 16px;
-    box-shadow: 0 10px 40px rgba(13, 53, 39, .25);
+  .form-card {
     border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    background: #fff;
+    margin-bottom: 16px;
   }
-  .modal-head {
+  .form-row {
     display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
     margin-bottom: 8px;
   }
-  .modal-head strong { font-size: 16px; color: var(--mint-ink); }
+  .form-row:last-child { margin-bottom: 0; }
+  .form-row input[type="text"],
+  .form-row input[type="datetime-local"],
+  .form-row textarea {
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: inherit;
+    background: #fff;
+    color: var(--text);
+  }
+  .form-row input[type="text"] { flex: 1; min-width: 180px; }
+  .form-row input[type="datetime-local"] { flex: 0 1 210px; }
+  .form-row textarea {
+    width: 100%;
+    min-height: 120px;
+    resize: vertical;
+    line-height: 1.6;
+  }
+  .form-row input:focus,
+  .form-row textarea:focus {
+    outline: none;
+    border-color: var(--mint-strong);
+    background: var(--mint-focus);
+  }
+
+  /* ---------- 待办 ---------- */
+  .todo-list { display: flex; flex-direction: column; gap: 8px; }
+  .todo-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+    flex-wrap: wrap;
+  }
+  .todo-item.done .todo-text { text-decoration: line-through; color: var(--muted); }
+  .todo-check {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--mint-strong);
+  }
+  .todo-text { flex: 1; min-width: 160px; font-size: 15px; word-break: break-word; }
+  .todo-due { font-size: 12px; color: var(--muted); }
+  .todo-due.overdue { color: var(--red); font-weight: 600; }
+  .todo-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .todo-actions button { padding: 4px 8px; font-size: 12px; }
+
+  /* ---------- 随笔 / 照片 ---------- */
+  .essay-list,
+  .photo-grid,
+  .sketch-grid,
+  .bookmark-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .essay-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    background: #fff;
+    border-left: 4px solid var(--mint);
+  }
+  .essay-card h3 { margin: 0 0 6px; font-size: 17px; color: var(--mint-ink); }
+  .essay-card .meta { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  .essay-card .body {
+    white-space: pre-wrap;
+    font-size: 15px;
+    line-height: 1.65;
+    word-break: break-word;
+  }
+  .essay-images,
+  .composer-images {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  .essay-thumb,
+  .composer-thumb {
+    position: relative;
+    width: 96px;
+    height: 96px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: var(--mint-soft);
+  }
+  .essay-thumb img,
+  .composer-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    cursor: zoom-in;
+  }
+  .composer-thumb button {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    padding: 2px 6px;
+    font-size: 11px;
+    background: rgba(255,255,255,.9);
+  }
+  .essay-card .actions { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .empty-tip { color: var(--muted); text-align: center; padding: 24px; font-size: 14px; }
+
+  .photo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 10px;
+  }
+  .photo-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+  }
+  .photo-card img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    display: block;
+    cursor: zoom-in;
+    background: var(--mint-soft);
+  }
+  .photo-card .photo-meta {
+    padding: 6px 8px;
+    font-size: 11px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+  }
+  .photo-card .photo-actions {
+    padding: 0 8px 8px;
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .photo-card .photo-actions button {
+    padding: 3px 7px;
+    font-size: 12px;
+  }
+
+  /* ---------- 手写 ---------- */
+  .sketch-editor {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    background: #fff;
+    margin-top: 16px;
+  }
   .draw-tools {
     display: flex;
     flex-wrap: wrap;
@@ -212,8 +414,8 @@
     border-color: var(--mint-strong);
   }
   .draw-tools label { display: flex; align-items: center; gap: 6px; }
-  #brushSize { width: 100px; accent-color: var(--mint-strong); }
-  #drawCanvas {
+  .draw-tools input[type="range"] { width: 100px; accent-color: var(--mint-strong); }
+  canvas.ink-canvas {
     display: block;
     width: 100%;
     aspect-ratio: 1 / 1;
@@ -224,104 +426,222 @@
     cursor: crosshair;
     margin: 8px 0;
   }
-  #drawCanvas.loading { pointer-events: none; opacity: .6; }
+  canvas.ink-canvas.loading { pointer-events: none; opacity: .6; }
+  .sketch-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+  }
+  .sketch-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px;
+    background: #fff;
+  }
+  .sketch-card img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: contain;
+    display: block;
+    background: #fff;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .sketch-card .sketch-meta {
+    font-size: 12px;
+    color: var(--muted);
+    margin: 6px 0;
+    word-break: break-word;
+  }
+  .sketch-card .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .sketch-card .actions button { padding: 4px 8px; font-size: 12px; }
+
+  /* ---------- 浏览器 ---------- */
+  .web-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 12px 20px;
+    background: var(--mint-soft);
+    border-bottom: 1px solid var(--border);
+  }
+  .web-bar input[type="text"] {
+    flex: 1;
+    min-width: 200px;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: inherit;
+  }
+  .web-frame-wrap {
+    margin: 12px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    background: #fff;
+    height: 65vh;
+    min-height: 360px;
+    display: flex;
+    flex-direction: column;
+  }
+  .web-frame-wrap iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    flex: 1;
+  }
+  .web-fallback {
+    padding: 14px;
+    font-size: 13px;
+    color: var(--muted);
+    background: var(--mint-soft);
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .bookmark-list { flex-direction: row; flex-wrap: wrap; }
+  .bookmark-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: #fff;
+    font-size: 13px;
+  }
+  .bookmark-item a {
+    color: var(--mint-strong);
+    text-decoration: none;
+    max-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .bookmark-item button {
+    padding: 2px 6px;
+    font-size: 11px;
+  }
+
+  /* ---------- 模态框 ---------- */
+  .modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(13, 53, 39, .45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 16px;
+  }
+  .modal[hidden] { display: none; }
+  .modal-card {
+    background: #fff;
+    border-radius: 12px;
+    width: min(580px, 100%);
+    max-height: 95vh;
+    overflow: auto;
+    padding: 16px;
+    box-shadow: 0 10px 40px rgba(13, 53, 39, .25);
+    border: 1px solid var(--border);
+  }
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .modal-head strong { font-size: 16px; color: var(--mint-ink); }
   .modal-foot {
     display: flex;
     align-items: center;
     gap: 8px;
-    margin-top: 8px;
+    margin-top: 10px;
     flex-wrap: wrap;
   }
-  .hint { font-size: 12px; color: var(--muted); }
-
-  /* ---------- 随笔 ---------- */
-  .essay-editor {
-    max-width: 820px;
-    margin: 20px auto 0;
-    padding: 0 20px;
+  .cloud-form label {
+    display: block;
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 10px;
   }
-  #essayTitle {
+  .cloud-form input {
+    display: block;
     width: 100%;
-    padding: 10px 12px;
+    margin-top: 4px;
+    padding: 8px 10px;
     border: 1px solid var(--border);
-    border-radius: 8px;
-    font-size: 18px;
-    font-weight: 600;
+    border-radius: 6px;
+    font-size: 14px;
     font-family: inherit;
-    margin-bottom: 8px;
     background: #fff;
-    color: var(--text);
   }
-  #essayBody {
-    width: 100%;
-    min-height: 160px;
-    padding: 10px 12px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    font-size: 15px;
-    line-height: 1.6;
-    font-family: inherit;
-    resize: vertical;
-    background: #fff;
-    color: var(--text);
-  }
-  #essayTitle:focus, #essayBody:focus {
+  .cloud-form input:focus {
     outline: none;
     border-color: var(--mint-strong);
     background: var(--mint-focus);
   }
-  .essay-editor-foot {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 8px;
-    justify-content: flex-end;
+  .cloud-tip {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 10px;
+    line-height: 1.6;
   }
-  .essay-list {
-    max-width: 820px;
-    margin: 24px auto 80px;
-    padding: 0 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-  .essay-card {
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 14px 16px;
-    background: #fff;
-    border-left: 4px solid var(--mint);
-  }
-  .essay-card h3 { margin: 0 0 6px; font-size: 17px; color: var(--mint-ink); }
-  .essay-card .meta { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
-  .essay-card .body { white-space: pre-wrap; font-size: 15px; line-height: 1.65; word-break: break-word; }
-  .essay-card .actions { margin-top: 10px; display: flex; gap: 8px; }
-  .essay-empty { color: var(--muted); text-align: center; padding: 24px; font-size: 14px; }
+  .cloud-tip a { color: var(--mint-strong); }
 
-  @media (max-width: 700px) {
-    .glyph-preview { width: 64px; height: 64px; }
+  #lightbox .modal-card {
+    width: min(92vw, 1000px);
+    text-align: center;
+    background: #fff;
+  }
+  #lightbox img {
+    max-width: 100%;
+    max-height: 80vh;
+    object-fit: contain;
+    border-radius: 8px;
   }
 </style>
 </head>
 <body>
 
 <header>
-  <h1>汉改语工作台</h1>
-  <p>汉字释义 · 汉字转写 · 新字手绘 · 拉丁转写 · 随笔</p>
+  <div>
+    <h1>Осока的笔记本</h1>
+    <p>汉语改字 · 待办日历 · 随笔 · 照片 · 手写 · 浏览器</p>
+  </div>
+  <div class="top-actions">
+    <span class="cloud-pill" id="cloudIndicator">未连接云端</span>
+    <button id="cloudBtn">☁️ 云同步</button>
+    <button id="checkUpdate">检查更新</button>
+  </div>
 </header>
 
+<div id="updateBanner" hidden>
+  <span>发现新版本</span>
+  <button id="doUpdate" class="primary">立即更新</button>
+  <button id="dismissUpdate">稍后</button>
+</div>
+
 <nav class="tabs">
-  <button class="tab-btn active" data-tab="chars">字表</button>
+  <button class="tab-btn active" data-tab="chars">汉语改字</button>
+  <button class="tab-btn" data-tab="todos">待办</button>
   <button class="tab-btn" data-tab="essays">随笔</button>
+  <button class="tab-btn" data-tab="photos">照片</button>
+  <button class="tab-btn" data-tab="sketches">手写</button>
+  <button class="tab-btn" data-tab="web">浏览器</button>
 </nav>
 
-<!-- ================= 字表 ================= -->
-<section id="tab-chars">
+<!-- ================= 汉语改字 ================= -->
+<section id="tab-chars" class="tab-panel">
   <div class="toolbar">
     <button class="primary" id="addRow">＋ 添加行</button>
-    <button id="exportJson">导出 JSON</button>
-    <button id="exportCsv">导出 CSV</button>
+    <button id="exportJson">导出全部 JSON</button>
     <button id="importJson">导入 JSON</button>
+    <button id="restoreBackup">恢复备份</button>
     <button class="danger" id="clearAll">清空字表</button>
     <input type="search" id="search" placeholder="搜索释义 / 转写 / 拉丁">
     <span class="spacer"></span>
@@ -330,7 +650,7 @@
   <input type="file" id="importFile" accept=".json" hidden>
 
   <div class="table-wrap">
-    <table>
+    <table class="data-table">
       <thead>
         <tr>
           <th style="width:18%">汉字释义</th>
@@ -345,26 +665,129 @@
   </div>
 </section>
 
-<!-- ================= 随笔 ================= -->
-<section id="tab-essays" hidden>
-  <div class="essay-editor">
-    <input id="essayTitle" type="text" placeholder="标题（可选）">
-    <textarea id="essayBody" placeholder="写点什么……支持换行。"></textarea>
-    <div class="essay-editor-foot">
-      <span id="essayEditHint" class="hint"></span>
-      <button id="essayCancel" hidden>取消编辑</button>
-      <button class="primary" id="essayPublish">发布</button>
+<!-- ================= 待办 ================= -->
+<section id="tab-todos" class="tab-panel" hidden>
+  <div class="panel-inner">
+    <div class="form-card">
+      <div class="form-row">
+        <input type="text" id="todoInput" placeholder="要做什么？">
+        <input type="datetime-local" id="todoDue">
+        <button class="primary" id="addTodo">添加待办</button>
+      </div>
+      <div class="hint">可设置日期时间；点“加入日历”会生成 .ics 文件，在 iPad 上打开后可添加到系统日历。</div>
     </div>
+
+    <div class="toolbar" style="border:1px solid var(--border);border-radius:10px;margin-bottom:12px">
+      <select id="todoFilter">
+        <option value="all">全部</option>
+        <option value="active">未完成</option>
+        <option value="done">已完成</option>
+        <option value="today">今天</option>
+        <option value="overdue">已过期</option>
+      </select>
+      <button id="exportAllIcs">导出全部到日历 (.ics)</button>
+      <span class="spacer"></span>
+      <span class="hint" id="todoSummary"></span>
+    </div>
+
+    <div class="todo-list" id="todoList"></div>
   </div>
-  <div class="essay-list" id="essayList"></div>
 </section>
 
-<!-- ================= 绘制模态框 ================= -->
+<!-- ================= 随笔 ================= -->
+<section id="tab-essays" class="tab-panel" hidden>
+  <div class="panel-inner">
+    <div class="form-card">
+      <div class="form-row">
+        <input type="text" id="essayTitle" placeholder="标题（可选）">
+      </div>
+      <div class="form-row">
+        <textarea id="essayBody" placeholder="写点什么……支持换行；可插入图片。"></textarea>
+      </div>
+      <div class="composer-images" id="essayComposerImages"></div>
+      <div class="form-row" style="margin-top:8px">
+        <button id="essayPickImage">＋ 添加图片</button>
+        <input type="file" id="essayImageInput" accept="image/*" multiple hidden>
+        <span class="spacer"></span>
+        <span id="essayEditHint" class="hint"></span>
+        <button id="essayCancel" hidden>取消编辑</button>
+        <button class="primary" id="essayPublish">发布</button>
+      </div>
+    </div>
+    <div class="essay-list" id="essayList"></div>
+  </div>
+</section>
+
+<!-- ================= 照片 ================= -->
+<section id="tab-photos" class="tab-panel" hidden>
+  <div class="panel-inner">
+    <div class="toolbar" style="border:1px solid var(--border);border-radius:10px;margin-bottom:12px">
+      <button class="primary" id="photoPickBtn">＋ 上传照片</button>
+      <input type="file" id="photoInput" accept="image/*" multiple hidden>
+      <span class="hint">照片会自动压缩后保存，可点击放大、下载或删除。</span>
+      <span class="spacer"></span>
+      <span class="hint" id="photoCount"></span>
+    </div>
+    <div class="photo-grid" id="photoGrid"></div>
+  </div>
+</section>
+
+<!-- ================= 手写 ================= -->
+<section id="tab-sketches" class="tab-panel" hidden>
+  <div class="panel-inner">
+    <div class="sketch-editor">
+      <div class="form-row">
+        <input type="text" id="sketchTitle" placeholder="手写标题（可选）">
+        <button class="primary" id="sketchSave">保存手写</button>
+        <button id="sketchClearSaved">清空画布</button>
+      </div>
+      <div class="draw-tools" id="mainSketchTools">
+        <button class="tool active" data-color="#222222">黑</button>
+        <button class="tool" data-color="#c0392b">红</button>
+        <button class="tool" data-color="#2980b9">蓝</button>
+        <button class="tool" data-color="#1f9670">绿</button>
+        <label>粗细 <input type="range" id="sketchSize" min="1" max="16" value="4"></label>
+        <button id="sketchEraser">橡皮</button>
+        <button id="sketchUndo">撤销</button>
+      </div>
+      <canvas class="ink-canvas" id="sketchCanvas"></canvas>
+      <div class="hint">支持 Apple Pencil 压感，可直接在画布上书写。</div>
+    </div>
+
+    <div class="sketch-grid" id="sketchGrid" style="margin-top:16px"></div>
+  </div>
+</section>
+
+<!-- ================= 浏览器 ================= -->
+<section id="tab-web" class="tab-panel" hidden>
+  <div class="web-bar">
+    <button id="webBack">←</button>
+    <button id="webForward">→</button>
+    <button id="webReload">刷新</button>
+    <input type="text" id="webAddress" placeholder="输入网址，例如 https://example.com">
+    <button class="primary" id="webGo">前往</button>
+    <button id="webOpenExternal">新窗口打开</button>
+    <button id="webBookmarkBtn">☆ 收藏</button>
+  </div>
+  <div class="panel-inner" style="margin-top:0">
+    <div class="bookmark-list" id="bookmarkList"></div>
+  </div>
+  <div class="web-frame-wrap">
+    <iframe id="webFrame" src="about:blank" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer"></iframe>
+    <div class="web-fallback">
+      <span>如果页面空白，说明该网站禁止内嵌。请点右侧按钮在新窗口打开。</span>
+      <span class="spacer"></span>
+      <button id="webOpenExternal2">在新窗口打开当前网址</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 新字绘制模态框 ================= -->
 <div id="drawModal" class="modal" hidden>
   <div class="modal-card">
     <div class="modal-head">
       <strong id="drawTitle">绘制新字</strong>
-      <button id="drawClose" aria-label="关闭">✕</button>
+      <button id="drawClose">✕</button>
     </div>
     <div class="draw-tools">
       <button class="tool active" data-color="#222222">黑</button>
@@ -385,14 +808,86 @@
   </div>
 </div>
 
+<!-- ================= 云同步模态框 ================= -->
+<div id="cloudModal" class="modal" hidden>
+  <div class="modal-card">
+    <div class="modal-head">
+      <strong>☁️ 云端同步（GitHub）</strong>
+      <button id="cloudClose">✕</button>
+    </div>
+    <p class="hint" style="line-height:1.6;margin:0 0 8px">
+      配置一次后，所有模块（改字、待办、随笔、照片、手写、书签）都会自动保存到 GitHub 仓库，更新网页或清缓存不会丢数据。
+    </p>
+    <div class="cloud-form">
+      <label>仓库（owner/repo）
+        <input type="text" id="cloudRepo" placeholder="cccp1922ypa-ctrl/voctrans">
+      </label>
+      <label>数据分支（自动创建）
+        <input type="text" id="cloudBranch" value="data">
+      </label>
+      <label>GitHub Token
+        <input type="password" id="cloudToken" placeholder="ghp_...">
+      </label>
+      <div class="cloud-tip">
+        没有 Token？<a href="https://github.com/settings/tokens/new?scopes=repo&description=osoka-notebook" target="_blank" rel="noopener">点这里生成</a>，勾选 <code>repo</code>，复制生成的字符串粘贴到上面。<br>
+        Token 只保存在本机浏览器里，不会写进网页代码。
+      </div>
+      <div class="modal-foot">
+        <span id="cloudMsg" class="hint"></span>
+        <span class="spacer"></span>
+        <button id="cloudDisconnect" hidden>断开</button>
+        <button id="cloudPushBtn" hidden>上传到云端</button>
+        <button id="cloudPullBtn" hidden>从云端拉取</button>
+        <button id="cloudConnectBtn" class="primary">连接并同步</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 图片灯箱 ================= -->
+<div id="lightbox" class="modal" hidden>
+  <div class="modal-card">
+    <div class="modal-head">
+      <strong>图片预览</strong>
+      <button id="lightboxClose">✕</button>
+    </div>
+    <img id="lightboxImg" src="" alt="预览">
+  </div>
+</div>
+
 <script>
+const APP_VERSION = document.querySelector('meta[name="app-version"]')?.content || 'unknown';
+
+/* 保留旧键，兼容之前的数据 */
 const ROWS_KEY = 'hanconlang-rows-v1';
 const ESSAYS_KEY = 'hanconlang-essays-v1';
+const META_KEY = 'hanconlang-meta-v1';
+const BACKUP_KEY = 'hanconlang-backup-v1';
+const BACKUP_TIME_KEY = 'hanconlang-backup-time-v1';
+const CLOUD_KEY = 'hanconlang-cloud-v1';
+const FULL_STATE_KEY = 'osoka-notebook-state-v2';
+
+const IDB_NAME = 'hanconlang-db';
+const IDB_STORE = 'kv';
 
 let rows = [];
 let essays = [];
+let todos = [];
+let photos = [];
+let sketches = [];
+let bookmarks = [];
+
 let filter = '';
 let editingEssayId = null;
+let essayDraftImages = [];
+let prevPersistedStr = '';
+let persistTimer = null;
+
+let cloud = { token: '', owner: '', repo: '', branch: 'data' };
+let branchReadyFor = '';
+let cloudTimer = null;
+let cloudSyncing = false;
+let cloudDirty = false;
 
 function uid() { return Math.random().toString(36).slice(2, 10); }
 function esc(s) {
@@ -402,8 +897,10 @@ function esc(s) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 }
+
 function normalizeRow(r) {
   return {
+    ...r,
     id: r.id || uid(),
     meaning: r.meaning || '',
     trans: r.trans || '',
@@ -417,40 +914,216 @@ function normalizeEssay(e) {
     id: e.id || uid(),
     title: e.title || '',
     body: e.body || '',
+    images: Array.isArray(e.images) ? e.images.filter(Boolean) : [],
     createdAt: e.createdAt || now,
     updatedAt: e.updatedAt || e.createdAt || now
   };
 }
-
-function loadAll() {
-  try {
-    const raw = localStorage.getItem(ROWS_KEY);
-    const data = raw ? JSON.parse(raw) : [];
-    rows = Array.isArray(data) ? data.map(normalizeRow) : [];
-  } catch (e) { rows = []; }
-
-  try {
-    const raw = localStorage.getItem(ESSAYS_KEY);
-    const data = raw ? JSON.parse(raw) : [];
-    essays = Array.isArray(data) ? data.map(normalizeEssay) : [];
-  } catch (e) { essays = []; }
+function normalizeTodo(t) {
+  return {
+    id: t.id || uid(),
+    text: t.text || '',
+    due: t.due || '',
+    done: !!t.done,
+    createdAt: t.createdAt || new Date().toISOString()
+  };
+}
+function normalizePhoto(p) {
+  return {
+    id: p.id || uid(),
+    dataUrl: p.dataUrl || '',
+    name: p.name || '',
+    caption: p.caption || '',
+    createdAt: p.createdAt || new Date().toISOString()
+  };
+}
+function normalizeSketch(s) {
+  return {
+    id: s.id || uid(),
+    title: s.title || '',
+    dataUrl: s.dataUrl || '',
+    createdAt: s.createdAt || new Date().toISOString(),
+    updatedAt: s.updatedAt || s.createdAt || new Date().toISOString()
+  };
+}
+function normalizeBookmark(b) {
+  return {
+    id: b.id || uid(),
+    title: b.title || b.url || '',
+    url: b.url || ''
+  };
 }
 
-function saveRows() {
+/* ---------- 图片压缩 ---------- */
+function compressImageFile(file, maxDim = 1000, quality = 0.72) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('读取图片失败'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('图片解析失败'));
+      img.onload = () => {
+        let w = img.naturalWidth || img.width;
+        let h = img.naturalHeight || img.height;
+        const scale = Math.min(1, maxDim / Math.max(w, h));
+        w = Math.max(1, Math.round(w * scale));
+        h = Math.max(1, Math.round(h * scale));
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(c.toDataURL('image/jpeg', quality));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+/* ---------- IndexedDB ---------- */
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(IDB_NAME, 1);
+    req.onupgradeneeded = () => {
+      if (!req.result.objectStoreNames.contains(IDB_STORE)) {
+        req.result.createObjectStore(IDB_STORE);
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function idbSet(key, value) {
   try {
+    const db = await openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      tx.objectStore(IDB_STORE).put(value, key);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  } catch (e) {}
+}
+async function idbGet(key) {
+  try {
+    const db = await openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, 'readonly');
+      const req = tx.objectStore(IDB_STORE).get(key);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  } catch (e) {}
+}
+
+/* ---------- 状态读取 ---------- */
+function loadLocal() {
+  let loaded = false;
+  try {
+    const raw = localStorage.getItem(FULL_STATE_KEY);
+    if (raw) {
+      const s = JSON.parse(raw);
+      rows = Array.isArray(s.rows) ? s.rows.map(normalizeRow) : [];
+      essays = Array.isArray(s.essays) ? s.essays.map(normalizeEssay) : [];
+      todos = Array.isArray(s.todos) ? s.todos.map(normalizeTodo) : [];
+      photos = Array.isArray(s.photos) ? s.photos.map(normalizePhoto) : [];
+      sketches = Array.isArray(s.sketches) ? s.sketches.map(normalizeSketch) : [];
+      bookmarks = Array.isArray(s.bookmarks) ? s.bookmarks.map(normalizeBookmark) : [];
+      loaded = true;
+    }
+  } catch (e) {}
+
+  if (!loaded) {
+    try {
+      const rawRows = localStorage.getItem(ROWS_KEY);
+      const rawEssays = localStorage.getItem(ESSAYS_KEY);
+      rows = rawRows ? JSON.parse(rawRows).map(normalizeRow) : [];
+      essays = rawEssays ? JSON.parse(rawEssays).map(normalizeEssay) : [];
+    } catch (e) {
+      rows = [];
+      essays = [];
+    }
+    todos = [];
+    photos = [];
+    sketches = [];
+    bookmarks = [];
+  }
+
+  prevPersistedStr = JSON.stringify(getState());
+}
+
+function getState() {
+  return { rows, essays, todos, photos, sketches, bookmarks };
+}
+
+function applyState(s) {
+  rows = Array.isArray(s.rows) ? s.rows.map(normalizeRow) : [];
+  essays = Array.isArray(s.essays) ? s.essays.map(normalizeEssay) : [];
+  todos = Array.isArray(s.todos) ? s.todos.map(normalizeTodo) : [];
+  photos = Array.isArray(s.photos) ? s.photos.map(normalizePhoto) : [];
+  sketches = Array.isArray(s.sketches) ? s.sketches.map(normalizeSketch) : [];
+  bookmarks = Array.isArray(s.bookmarks) ? s.bookmarks.map(normalizeBookmark) : [];
+}
+
+async function hydrateFromIDB() {
+  const state = await idbGet('state');
+  if (!state || !Array.isArray(state.rows)) return;
+
+  let localUpdated = 0;
+  try { localUpdated = JSON.parse(localStorage.getItem(META_KEY) || '{}').updatedAt || 0; } catch (e) {}
+
+  const idbUpdated = state.updatedAt || 0;
+  const localEmpty = rows.length === 0 && essays.length === 0 && todos.length === 0 &&
+    photos.length === 0 && sketches.length === 0;
+
+  if (localEmpty || idbUpdated > localUpdated + 1000) {
+    applyState(state);
+    persistLocal({ updatedAt: idbUpdated, skipBackup: true, skipCloud: true });
+    renderAll();
+  }
+}
+
+/* ---------- 本地保存 ---------- */
+function requestSave() {
+  clearTimeout(persistTimer);
+  persistTimer = setTimeout(() => persistLocal(), 350);
+}
+
+function persistLocal({ updatedAt = Date.now(), skipBackup = false, skipCloud = false } = {}) {
+  const state = getState();
+  const newStateStr = JSON.stringify(state);
+
+  try {
+    localStorage.setItem(FULL_STATE_KEY, newStateStr);
     localStorage.setItem(ROWS_KEY, JSON.stringify(rows));
+    localStorage.setItem(ESSAYS_KEY, JSON.stringify(essays));
+    localStorage.setItem(META_KEY, JSON.stringify({ updatedAt, version: APP_VERSION }));
     flashStatus('已保存 ' + new Date().toLocaleTimeString('zh-CN', { hour12: false }));
   } catch (e) {
-    alert('保存失败：本地存储空间不足，请先导出 JSON 备份并清理部分手绘图。');
+    alert('本地缓存空间不足，已保存到 IndexedDB。建议开启云同步并清理部分照片。');
+  }
+
+  if (!skipBackup) maybeBackup(updatedAt);
+  prevPersistedStr = newStateStr;
+  idbSet('state', { ...state, updatedAt, version: APP_VERSION });
+
+  if (!skipCloud) queueCloudPush();
+
+  if (newStateStr.length > 3_500_000) {
+    flashStatus('数据接近存储上限，请导出备份并清理照片/手绘图');
   }
 }
 
-function saveEssays() {
+function maybeBackup(now) {
   try {
-    localStorage.setItem(ESSAYS_KEY, JSON.stringify(essays));
-  } catch (e) {
-    alert('保存失败：本地存储空间不足，请先导出 JSON 备份。');
-  }
+    const last = +(localStorage.getItem(BACKUP_TIME_KEY) || 0);
+    if (!prevPersistedStr || now - last < 5 * 60 * 1000) return;
+    localStorage.setItem(BACKUP_KEY, prevPersistedStr);
+    localStorage.setItem(BACKUP_TIME_KEY, String(now));
+  } catch (e) {}
 }
 
 let statusTimer = null;
@@ -471,16 +1144,30 @@ function matchFilter(r) {
   return [r.meaning, r.trans, r.latin].join(' ').toLowerCase().includes(q);
 }
 
+/* ---------- Tab 切换 ---------- */
 document.querySelectorAll('.tab-btn').forEach(btn => {
   btn.addEventListener('click', () => {
     const tab = btn.dataset.tab;
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
-    document.getElementById('tab-chars').hidden = tab !== 'chars';
-    document.getElementById('tab-essays').hidden = tab !== 'essays';
+    document.querySelectorAll('.tab-panel').forEach(p => {
+      p.hidden = p.id !== 'tab-' + tab;
+    });
   });
 });
 
-function render() {
+function renderAll() {
+  renderRows();
+  renderTodos();
+  renderEssays();
+  renderPhotos();
+  renderSketches();
+  renderBookmarks();
+}
+
+/* ============================================================
+   汉语改字
+   ============================================================ */
+function renderRows() {
   const tbody = document.getElementById('tbody');
   tbody.innerHTML = '';
   let shown = 0;
@@ -515,7 +1202,7 @@ document.getElementById('tbody').addEventListener('input', e => {
   if (!t.matches('input[data-field]')) return;
   const idx = +t.dataset.idx;
   rows[idx][t.dataset.field] = t.value;
-  saveRows();
+  requestSave();
 });
 
 document.getElementById('tbody').addEventListener('click', e => {
@@ -524,8 +1211,8 @@ document.getElementById('tbody').addEventListener('click', e => {
     const idx = +del.dataset.del;
     if (confirm('删除这一行？')) {
       rows.splice(idx, 1);
-      saveRows();
-      render();
+      requestSave();
+      renderRows();
     }
     return;
   }
@@ -537,84 +1224,26 @@ document.getElementById('addRow').addEventListener('click', () => {
   rows.push(normalizeRow({}));
   document.getElementById('search').value = '';
   filter = '';
-  saveRows();
-  render();
+  requestSave();
+  renderRows();
   const inputs = document.querySelectorAll('#tbody tr:last-child input');
   if (inputs[0]) inputs[0].focus();
 });
 
 document.getElementById('search').addEventListener('input', e => {
   filter = e.target.value;
-  render();
+  renderRows();
 });
 
 document.getElementById('clearAll').addEventListener('click', () => {
   if (!rows.length) return;
-  if (!confirm('确定清空字表全部行？建议先导出 JSON。')) return;
+  if (!confirm('确定清空字表全部行？')) return;
   rows = [];
-  saveRows();
-  render();
+  requestSave();
+  renderRows();
 });
 
-function download(filename, text, mime) {
-  const blob = new Blob([text], { type: (mime || 'application/json') + ';charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(url);
-}
-
-document.getElementById('exportJson').addEventListener('click', () => {
-  download('hanconlang-数据.json', JSON.stringify({ rows, essays }, null, 2));
-});
-
-function csvEsc(s) {
-  s = String(s ?? '');
-  if (/[",\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
-  return s;
-}
-document.getElementById('exportCsv').addEventListener('click', () => {
-  const lines = [['汉字释义', '汉字转写', '新字手绘', '新字拉丁转写'].join(',')];
-  rows.forEach(r => {
-    lines.push([r.meaning, r.trans, r.drawing ? '有' : '', r.latin].map(csvEsc).join(','));
-  });
-  download('hanconlang-字表.csv', '\uFEFF' + lines.join('\r\n'), 'text/csv');
-});
-
-document.getElementById('importJson').addEventListener('click', () => {
-  document.getElementById('importFile').click();
-});
-
-document.getElementById('importFile').addEventListener('change', e => {
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    try {
-      const data = JSON.parse(reader.result);
-      if (Array.isArray(data)) {
-        rows = data.map(normalizeRow);
-      } else if (data && typeof data === 'object') {
-        if (Array.isArray(data.rows)) rows = data.rows.map(normalizeRow);
-        if (Array.isArray(data.essays)) essays = data.essays.map(normalizeEssay);
-      } else {
-        throw new Error('格式无法识别');
-      }
-      saveRows();
-      saveEssays();
-      render();
-      renderEssays();
-    } catch (err) {
-      alert('导入失败：' + err.message);
-    }
-  };
-  reader.readAsText(file);
-  e.target.value = '';
-});
-
-/* ---------- 绘制 ---------- */
+/* ---------- 新字绘制 ---------- */
 const drawModal = document.getElementById('drawModal');
 const drawCanvas = document.getElementById('drawCanvas');
 const dctx = drawCanvas.getContext('2d');
@@ -632,32 +1261,32 @@ let brushSize = 4;
 let erasing = false;
 let undoStack = [];
 
-function clearCanvas() {
-  dctx.save();
-  dctx.setTransform(1, 0, 0, 1, 0, 0);
-  dctx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
-  dctx.restore();
+function clearCanvas(canvas, ctx) {
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.restore();
 }
-function pushUndo() {
+function pushUndo(canvas, ctx, stack) {
   try {
-    undoStack.push(dctx.getImageData(0, 0, drawCanvas.width, drawCanvas.height));
-    if (undoStack.length > 8) undoStack.shift();
+    stack.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
+    if (stack.length > 8) stack.shift();
   } catch (e) {}
 }
-function undoStroke() {
-  if (!undoStack.length) return;
-  dctx.putImageData(undoStack.pop(), 0, 0);
+function undoStroke(canvas, ctx, stack) {
+  if (!stack.length) return;
+  ctx.putImageData(stack.pop(), 0, 0);
 }
-function getPos(e) {
-  const rect = drawCanvas.getBoundingClientRect();
+function getPos(e, canvas) {
+  const rect = canvas.getBoundingClientRect();
   return {
     x: (e.clientX - rect.left) * (LOGICAL / rect.width),
     y: (e.clientY - rect.top) * (LOGICAL / rect.height)
   };
 }
-function lineWidthFor(e) {
+function lineWidthFor(e, size) {
   const pressure = (e.pointerType === 'pen' && e.pressure > 0) ? e.pressure : 0.5;
-  return Math.max(0.5, brushSize * (0.45 + pressure * 1.15));
+  return Math.max(0.5, size * (0.45 + pressure * 1.15));
 }
 
 function openDrawModal(idx) {
@@ -666,10 +1295,10 @@ function openDrawModal(idx) {
   document.getElementById('drawTitle').textContent =
     '绘制新字 · ' + (row.meaning || row.trans || row.latin || '未命名');
 
-  clearCanvas();
+  clearCanvas(drawCanvas, dctx);
   undoStack = [];
   erasing = false;
-  updateToolButtons();
+  updateDrawTools();
 
   if (row.drawing) {
     drawCanvas.classList.add('loading');
@@ -690,53 +1319,75 @@ function closeDrawModal() {
   isDrawing = false;
 }
 
-function exportDrawing() {
+function exportCroppedDrawing(canvas, ctx) {
+  const w = canvas.width, h = canvas.height;
+  const data = ctx.getImageData(0, 0, w, h).data;
+  let minX = w, minY = h, maxX = -1, maxY = -1;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (data[(y * w + x) * 4 + 3] > 8) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+  if (maxX < minX) return '';
+  const pad = Math.round(w * 0.04);
+  minX = Math.max(0, minX - pad);
+  minY = Math.max(0, minY - pad);
+  maxX = Math.min(w - 1, maxX + pad);
+  maxY = Math.min(h - 1, maxY + pad);
+  const cropW = maxX - minX + 1;
+  const cropH = maxY - minY + 1;
+  const scale = Math.min(256 / cropW, 256 / cropH);
+  const outW = Math.max(1, Math.round(cropW * scale));
+  const outH = Math.max(1, Math.round(cropH * scale));
   const tmp = document.createElement('canvas');
   tmp.width = 256;
   tmp.height = 256;
-  tmp.getContext('2d').drawImage(drawCanvas, 0, 0, 256, 256);
+  const tctx = tmp.getContext('2d');
+  tctx.drawImage(
+    canvas,
+    minX, minY, cropW, cropH,
+    Math.round((256 - outW) / 2), Math.round((256 - outH) / 2), outW, outH
+  );
   return tmp.toDataURL('image/png');
 }
 
-function updateToolButtons() {
-  document.querySelectorAll('.draw-tools .tool').forEach(b => {
+function updateDrawTools() {
+  document.querySelectorAll('#drawModal .tool').forEach(b => {
     b.classList.toggle('active', b.dataset.color === brushColor);
   });
   document.getElementById('eraserBtn').classList.toggle('active', erasing);
 }
 
-document.querySelectorAll('.draw-tools .tool').forEach(btn => {
+document.querySelectorAll('#drawModal .tool').forEach(btn => {
   btn.addEventListener('click', () => {
     brushColor = btn.dataset.color;
     erasing = false;
-    updateToolButtons();
+    updateDrawTools();
   });
 });
 document.getElementById('eraserBtn').addEventListener('click', () => {
   erasing = !erasing;
-  updateToolButtons();
+  updateDrawTools();
 });
-document.getElementById('brushSize').addEventListener('input', e => {
-  brushSize = +e.target.value;
-});
-document.getElementById('undoBtn').addEventListener('click', undoStroke);
+document.getElementById('brushSize').addEventListener('input', e => { brushSize = +e.target.value; });
+document.getElementById('undoBtn').addEventListener('click', () => undoStroke(drawCanvas, dctx, undoStack));
 document.getElementById('clearBtn').addEventListener('click', () => {
-  pushUndo();
-  clearCanvas();
+  pushUndo(drawCanvas, dctx, undoStack);
+  clearCanvas(drawCanvas, dctx);
 });
 document.getElementById('drawClose').addEventListener('click', closeDrawModal);
 document.getElementById('drawCancel').addEventListener('click', closeDrawModal);
 
 document.getElementById('drawSave').addEventListener('click', () => {
   if (currentDrawIdx < 0) return;
-  const check = dctx.getImageData(0, 0, drawCanvas.width, drawCanvas.height).data;
-  let hasInk = false;
-  for (let i = 3; i < check.length; i += 4) {
-    if (check[i] !== 0) { hasInk = true; break; }
-  }
-  rows[currentDrawIdx].drawing = hasInk ? exportDrawing() : '';
-  saveRows();
-  render();
+  rows[currentDrawIdx].drawing = exportCroppedDrawing(drawCanvas, dctx);
+  requestSave();
+  renderRows();
   closeDrawModal();
 });
 
@@ -744,11 +1395,11 @@ drawCanvas.addEventListener('pointerdown', e => {
   if (e.pointerType === 'mouse' && e.button !== 0) return;
   e.preventDefault();
   drawCanvas.setPointerCapture(e.pointerId);
-  pushUndo();
+  pushUndo(drawCanvas, dctx, undoStack);
   isDrawing = true;
-  const p = getPos(e);
+  const p = getPos(e, drawCanvas);
   lastX = p.x; lastY = p.y;
-  const w = lineWidthFor(e);
+  const w = lineWidthFor(e, brushSize);
   dctx.save();
   dctx.globalCompositeOperation = erasing ? 'destination-out' : 'source-over';
   dctx.fillStyle = erasing ? '#000' : brushColor;
@@ -761,8 +1412,8 @@ drawCanvas.addEventListener('pointerdown', e => {
 drawCanvas.addEventListener('pointermove', e => {
   if (!isDrawing) return;
   e.preventDefault();
-  const p = getPos(e);
-  const w = lineWidthFor(e);
+  const p = getPos(e, drawCanvas);
+  const w = lineWidthFor(e, brushSize);
   dctx.save();
   dctx.globalCompositeOperation = erasing ? 'destination-out' : 'source-over';
   dctx.strokeStyle = erasing ? '#000' : brushColor;
@@ -785,15 +1436,216 @@ function endDraw(e) {
 drawCanvas.addEventListener('pointerup', endDraw);
 drawCanvas.addEventListener('pointercancel', endDraw);
 
-/* ---------- 随笔 ---------- */
+/* ============================================================
+   待办 + 日历
+   ============================================================ */
+function formatDue(due) {
+  if (!due) return '';
+  try {
+    const d = new Date(due);
+    if (isNaN(d.getTime())) return due;
+    return d.toLocaleString('zh-CN', { hour12: false });
+  } catch (e) { return due; }
+}
+
+function renderTodos() {
+  const list = document.getElementById('todoList');
+  const filterVal = document.getElementById('todoFilter').value;
+  const now = Date.now();
+  const todayStr = new Date().toDateString();
+
+  let filtered = todos.slice();
+  if (filterVal === 'active') filtered = filtered.filter(t => !t.done);
+  if (filterVal === 'done') filtered = filtered.filter(t => t.done);
+  if (filterVal === 'today') filtered = filtered.filter(t => t.due && new Date(t.due).toDateString() === todayStr);
+  if (filterVal === 'overdue') filtered = filtered.filter(t => !t.done && t.due && new Date(t.due).getTime() < now);
+
+  filtered.sort((a, b) => {
+    if (a.done !== b.done) return a.done ? 1 : -1;
+    if (!a.due && !b.due) return 0;
+    if (!a.due) return 1;
+    if (!b.due) return -1;
+    return new Date(a.due) - new Date(b.due);
+  });
+
+  document.getElementById('todoSummary').textContent =
+    `共 ${todos.length} 项，未完成 ${todos.filter(t => !t.done).length} 项`;
+
+  if (!filtered.length) {
+    list.innerHTML = '<div class="empty-tip">没有符合条件的待办。</div>';
+    return;
+  }
+
+  list.innerHTML = filtered.map(t => {
+    const overdue = !t.done && t.due && new Date(t.due).getTime() < now;
+    return `
+      <div class="todo-item ${t.done ? 'done' : ''}" data-id="${esc(t.id)}">
+        <input type="checkbox" class="todo-check" data-toggle="${esc(t.id)}" ${t.done ? 'checked' : ''}>
+        <span class="todo-text">${esc(t.text)}</span>
+        <span class="todo-due ${overdue ? 'overdue' : ''}">${t.due ? esc(formatDue(t.due)) : '无日期'}</span>
+        <span class="todo-actions">
+          ${t.due ? `<button data-ics="${esc(t.id)}">加入日历</button>` : ''}
+          <button class="danger" data-del-todo="${esc(t.id)}">删除</button>
+        </span>
+      </div>
+    `;
+  }).join('');
+}
+
+document.getElementById('addTodo').addEventListener('click', () => {
+  const text = document.getElementById('todoInput').value.trim();
+  const due = document.getElementById('todoDue').value;
+  if (!text) return alert('请填写待办内容。');
+  todos.unshift({ id: uid(), text, due, done: false, createdAt: new Date().toISOString() });
+  document.getElementById('todoInput').value = '';
+  document.getElementById('todoDue').value = '';
+  requestSave();
+  renderTodos();
+});
+document.getElementById('todoInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('addTodo').click();
+});
+document.getElementById('todoFilter').addEventListener('change', renderTodos);
+
+document.getElementById('todoList').addEventListener('change', e => {
+  const chk = e.target.closest('input[data-toggle]');
+  if (!chk) return;
+  const t = todos.find(x => x.id === chk.dataset.toggle);
+  if (!t) return;
+  t.done = chk.checked;
+  requestSave();
+  renderTodos();
+});
+
+document.getElementById('todoList').addEventListener('click', e => {
+  const delBtn = e.target.closest('button[data-del-todo]');
+  if (delBtn) {
+    const id = delBtn.dataset.delTodo;
+    if (!confirm('删除这条待办？')) return;
+    todos = todos.filter(x => x.id !== id);
+    requestSave();
+    renderTodos();
+    return;
+  }
+  const icsBtn = e.target.closest('button[data-ics]');
+  if (icsBtn) {
+    const t = todos.find(x => x.id === icsBtn.dataset.ics);
+    if (t) addToCalendar([t], 'todo-' + t.id + '.ics');
+  }
+});
+
+function escapeIcs(str) {
+  return String(str || '')
+    .replace(/\\/g, '\\\\')
+    .replace(/\n/g, '\\n')
+    .replace(/,/g, '\\,')
+    .replace(/;/g, '\\;');
+}
+
+function formatIcsDate(date) {
+  const pad = n => String(n).padStart(2, '0');
+  return `${date.getUTCFullYear()}${pad(date.getUTCMonth() + 1)}${pad(date.getUTCDate())}T${pad(date.getUTCHours())}${pad(date.getUTCMinutes())}${pad(date.getUTCSeconds())}Z`;
+}
+
+function buildIcs(todoList) {
+  const lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Osoka Notebook//ZH//',
+    'CALSCALE:GREGORIAN'
+  ];
+  todoList.forEach(t => {
+    if (!t.due) return;
+    const start = new Date(t.due);
+    if (isNaN(start.getTime())) return;
+    const end = new Date(start.getTime() + 30 * 60 * 1000);
+    lines.push('BEGIN:VEVENT');
+    lines.push('UID:' + t.id + '@osoka-notebook');
+    lines.push('DTSTAMP:' + formatIcsDate(new Date()));
+    lines.push('DTSTART:' + formatIcsDate(start));
+    lines.push('DTEND:' + formatIcsDate(end));
+    lines.push('SUMMARY:' + escapeIcs(t.text));
+    lines.push('END:VEVENT');
+  });
+  lines.push('END:VCALENDAR');
+  return lines.join('\r\n');
+}
+
+function addToCalendar(todoList, filename) {
+  const events = todoList.filter(t => t.due);
+  if (!events.length) return alert('这些待办还没有设置日期时间。');
+  const ics = buildIcs(events);
+  const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename || 'todo.ics';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  flashStatus('已生成日历文件，打开后可添加到系统日历');
+}
+
+document.getElementById('exportAllIcs').addEventListener('click', () => {
+  addToCalendar(todos.filter(t => !t.done && t.due), 'osoka-todos.ics');
+});
+
+/* ============================================================
+   随笔（支持图片）
+   ============================================================ */
 function formatTime(iso) {
   try { return new Date(iso).toLocaleString('zh-CN', { hour12: false }); }
   catch (e) { return iso; }
 }
+
+function renderComposerImages() {
+  const wrap = document.getElementById('essayComposerImages');
+  if (!essayDraftImages.length) {
+    wrap.innerHTML = '';
+    return;
+  }
+  wrap.innerHTML = essayDraftImages.map((src, i) => `
+    <div class="composer-thumb">
+      <img src="${src}" alt="附图" data-zoom="${esc(src)}">
+      <button data-remove-img="${i}">✕</button>
+    </div>
+  `).join('');
+}
+
+document.getElementById('essayPickImage').addEventListener('click', () => {
+  document.getElementById('essayImageInput').click();
+});
+
+document.getElementById('essayImageInput').addEventListener('change', async e => {
+  const files = Array.from(e.target.files || []);
+  e.target.value = '';
+  for (const f of files) {
+    try {
+      const dataUrl = await compressImageFile(f, 1000, 0.72);
+      essayDraftImages.push(dataUrl);
+    } catch (err) {
+      alert('图片处理失败：' + err.message);
+    }
+  }
+  renderComposerImages();
+});
+
+document.getElementById('essayComposerImages').addEventListener('click', e => {
+  const rm = e.target.closest('button[data-remove-img]');
+  if (rm) {
+    essayDraftImages.splice(+rm.dataset.removeImg, 1);
+    renderComposerImages();
+    return;
+  }
+  const zoom = e.target.closest('img[data-zoom]');
+  if (zoom) openLightbox(zoom.dataset.zoom);
+});
+
 function renderEssays() {
   const list = document.getElementById('essayList');
   if (!essays.length) {
-    list.innerHTML = '<div class="essay-empty">还没有随笔，写一篇吧。</div>';
+    list.innerHTML = '<div class="empty-tip">还没有随笔，写一篇吧。</div>';
     return;
   }
   list.innerHTML = essays.map(e => `
@@ -801,6 +1653,11 @@ function renderEssays() {
       ${e.title ? `<h3>${esc(e.title)}</h3>` : ''}
       <div class="meta">${esc(formatTime(e.createdAt))}${e.updatedAt !== e.createdAt ? ' · 已编辑' : ''}</div>
       <div class="body">${esc(e.body)}</div>
+      ${e.images && e.images.length ? `
+        <div class="essay-images">
+          ${e.images.map(src => `<div class="essay-thumb"><img src="${src}" alt="随笔图片" data-zoom="${esc(src)}"></div>`).join('')}
+        </div>
+      ` : ''}
       <div class="actions">
         <button data-edit="${esc(e.id)}">编辑</button>
         <button class="danger" data-del-essay="${esc(e.id)}">删除</button>
@@ -808,6 +1665,7 @@ function renderEssays() {
     </article>
   `).join('');
 }
+
 function updateEssayEditorState() {
   const hint = document.getElementById('essayEditHint');
   const cancel = document.getElementById('essayCancel');
@@ -822,38 +1680,64 @@ function updateEssayEditorState() {
     pub.textContent = '发布';
   }
 }
+
 document.getElementById('essayPublish').addEventListener('click', () => {
   const title = document.getElementById('essayTitle').value.trim();
   const body = document.getElementById('essayBody').value.trim();
-  if (!title && !body) return alert('标题和正文至少填一个。');
+  if (!title && !body && !essayDraftImages.length) return alert('标题、正文或图片至少填一个。');
   const now = new Date().toISOString();
   if (editingEssayId) {
     const e = essays.find(x => x.id === editingEssayId);
-    if (e) { e.title = title; e.body = body; e.updatedAt = now; }
+    if (e) {
+      e.title = title;
+      e.body = body;
+      e.images = essayDraftImages.slice();
+      e.updatedAt = now;
+    }
   } else {
-    essays.unshift({ id: uid(), title, body, createdAt: now, updatedAt: now });
+    essays.unshift({
+      id: uid(),
+      title,
+      body,
+      images: essayDraftImages.slice(),
+      createdAt: now,
+      updatedAt: now
+    });
   }
   editingEssayId = null;
+  essayDraftImages = [];
   document.getElementById('essayTitle').value = '';
   document.getElementById('essayBody').value = '';
+  renderComposerImages();
   updateEssayEditorState();
-  saveEssays();
+  requestSave();
   renderEssays();
 });
+
 document.getElementById('essayCancel').addEventListener('click', () => {
   editingEssayId = null;
+  essayDraftImages = [];
   document.getElementById('essayTitle').value = '';
   document.getElementById('essayBody').value = '';
+  renderComposerImages();
   updateEssayEditorState();
 });
+
 document.getElementById('essayList').addEventListener('click', e => {
+  const zoom = e.target.closest('img[data-zoom]');
+  if (zoom) {
+    openLightbox(zoom.dataset.zoom);
+    return;
+  }
   const editBtn = e.target.closest('button[data-edit]');
   if (editBtn) {
     const essay = essays.find(x => x.id === editBtn.dataset.edit);
     if (!essay) return;
     editingEssayId = essay.id;
+    essayDraftImages = (essay.images || []).slice();
     document.getElementById('essayTitle').value = essay.title;
     document.getElementById('essayBody').value = essay.body;
+    renderComposerImages();
     updateEssayEditorState();
     document.getElementById('essayTitle').focus();
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -866,19 +1750,931 @@ document.getElementById('essayList').addEventListener('click', e => {
     essays = essays.filter(x => x.id !== eid);
     if (editingEssayId === eid) {
       editingEssayId = null;
+      essayDraftImages = [];
       document.getElementById('essayTitle').value = '';
       document.getElementById('essayBody').value = '';
+      renderComposerImages();
       updateEssayEditorState();
     }
-    saveEssays();
+    requestSave();
     renderEssays();
   }
 });
 
-loadAll();
-render();
-renderEssays();
+/* ============================================================
+   照片存储
+   ============================================================ */
+function renderPhotos() {
+  const grid = document.getElementById('photoGrid');
+  document.getElementById('photoCount').textContent = `共 ${photos.length} 张`;
+  if (!photos.length) {
+    grid.innerHTML = '<div class="empty-tip" style="grid-column:1/-1">还没有照片，点“上传照片”。</div>';
+    return;
+  }
+  grid.innerHTML = photos.map(p => `
+    <div class="photo-card" data-id="${esc(p.id)}">
+      <img src="${p.dataUrl}" alt="${esc(p.name || '照片')}" data-zoom="${esc(p.dataUrl)}">
+      <div class="photo-meta">
+        <span>${esc(formatTime(p.createdAt))}</span>
+      </div>
+      <div class="photo-actions">
+        <button data-download-photo="${esc(p.id)}">下载</button>
+        <button class="danger" data-del-photo="${esc(p.id)}">删除</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+document.getElementById('photoPickBtn').addEventListener('click', () => {
+  document.getElementById('photoInput').click();
+});
+
+document.getElementById('photoInput').addEventListener('change', async e => {
+  const files = Array.from(e.target.files || []);
+  e.target.value = '';
+  for (const f of files) {
+    try {
+      const dataUrl = await compressImageFile(f, 1200, 0.74);
+      photos.unshift({
+        id: uid(),
+        dataUrl,
+        name: f.name || '',
+        caption: '',
+        createdAt: new Date().toISOString()
+      });
+    } catch (err) {
+      alert('图片处理失败：' + err.message);
+    }
+  }
+  requestSave();
+  renderPhotos();
+});
+
+document.getElementById('photoGrid').addEventListener('click', e => {
+  const zoom = e.target.closest('img[data-zoom]');
+  if (zoom) {
+    openLightbox(zoom.dataset.zoom);
+    return;
+  }
+  const del = e.target.closest('button[data-del-photo]');
+  if (del) {
+    const id = del.dataset.delPhoto;
+    if (!confirm('删除这张照片？')) return;
+    photos = photos.filter(p => p.id !== id);
+    requestSave();
+    renderPhotos();
+    return;
+  }
+  const dl = e.target.closest('button[data-download-photo]');
+  if (dl) {
+    const p = photos.find(x => x.id === dl.dataset.downloadPhoto);
+    if (!p) return;
+    const a = document.createElement('a');
+    a.href = p.dataUrl;
+    a.download = p.name || ('photo-' + p.id + '.jpg');
+    a.click();
+  }
+});
+
+/* ============================================================
+   手写（独立画板）
+   ============================================================ */
+const sketchCanvas = document.getElementById('sketchCanvas');
+const sctx = sketchCanvas.getContext('2d');
+sketchCanvas.width = LOGICAL * DPR;
+sketchCanvas.height = LOGICAL * DPR;
+sctx.scale(DPR, DPR);
+
+let sketchColor = '#222222';
+let sketchSize = 4;
+let sketchErasing = false;
+let sketchDrawing = false;
+let sketchLastX = 0, sketchLastY = 0;
+let sketchUndoStack = [];
+
+function updateSketchTools() {
+  document.querySelectorAll('#mainSketchTools .tool').forEach(b => {
+    b.classList.toggle('active', b.dataset.color === sketchColor);
+  });
+  document.getElementById('sketchEraser').classList.toggle('active', sketchErasing);
+}
+
+document.querySelectorAll('#mainSketchTools .tool').forEach(btn => {
+  btn.addEventListener('click', () => {
+    sketchColor = btn.dataset.color;
+    sketchErasing = false;
+    updateSketchTools();
+  });
+});
+document.getElementById('sketchEraser').addEventListener('click', () => {
+  sketchErasing = !sketchErasing;
+  updateSketchTools();
+});
+document.getElementById('sketchSize').addEventListener('input', e => { sketchSize = +e.target.value; });
+document.getElementById('sketchUndo').addEventListener('click', () => undoStroke(sketchCanvas, sctx, sketchUndoStack));
+document.getElementById('sketchClearSaved').addEventListener('click', () => {
+  pushUndo(sketchCanvas, sctx, sketchUndoStack);
+  clearCanvas(sketchCanvas, sctx);
+});
+
+sketchCanvas.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  e.preventDefault();
+  sketchCanvas.setPointerCapture(e.pointerId);
+  pushUndo(sketchCanvas, sctx, sketchUndoStack);
+  sketchDrawing = true;
+  const p = getPos(e, sketchCanvas);
+  sketchLastX = p.x; sketchLastY = p.y;
+  const w = lineWidthFor(e, sketchSize);
+  sctx.save();
+  sctx.globalCompositeOperation = sketchErasing ? 'destination-out' : 'source-over';
+  sctx.fillStyle = sketchErasing ? '#000' : sketchColor;
+  sctx.beginPath();
+  sctx.arc(p.x, p.y, w / 2, 0, Math.PI * 2);
+  sctx.fill();
+  sctx.restore();
+});
+sketchCanvas.addEventListener('pointermove', e => {
+  if (!sketchDrawing) return;
+  e.preventDefault();
+  const p = getPos(e, sketchCanvas);
+  const w = lineWidthFor(e, sketchSize);
+  sctx.save();
+  sctx.globalCompositeOperation = sketchErasing ? 'destination-out' : 'source-over';
+  sctx.strokeStyle = sketchErasing ? '#000' : sketchColor;
+  sctx.lineWidth = w;
+  sctx.lineCap = 'round';
+  sctx.lineJoin = 'round';
+  sctx.beginPath();
+  sctx.moveTo(sketchLastX, sketchLastY);
+  sctx.lineTo(p.x, p.y);
+  sctx.stroke();
+  sctx.restore();
+  sketchLastX = p.x; sketchLastY = p.y;
+});
+function endSketchDraw(e) {
+  if (!sketchDrawing) return;
+  sketchDrawing = false;
+  try { sketchCanvas.releasePointerCapture(e.pointerId); } catch (err) {}
+}
+sketchCanvas.addEventListener('pointerup', endSketchDraw);
+sketchCanvas.addEventListener('pointercancel', endSketchDraw);
+
+function exportSketchPng() {
+  const tmp = document.createElement('canvas');
+  tmp.width = 800;
+  tmp.height = 800;
+  const tctx = tmp.getContext('2d');
+  tctx.fillStyle = '#fff';
+  tctx.fillRect(0, 0, 800, 800);
+  tctx.drawImage(sketchCanvas, 0, 0, 800, 800);
+  return tmp.toDataURL('image/jpeg', 0.78);
+}
+
+document.getElementById('sketchSave').addEventListener('click', () => {
+  const data = sketchCanvas.getContext('2d').getImageData(0, 0, sketchCanvas.width, sketchCanvas.height).data;
+  let hasInk = false;
+  for (let i = 3; i < data.length; i += 4) {
+    if (data[i] !== 0) { hasInk = true; break; }
+  }
+  if (!hasInk) return alert('画布是空的。');
+  const title = document.getElementById('sketchTitle').value.trim();
+  const now = new Date().toISOString();
+  sketches.unshift({
+    id: uid(),
+    title,
+    dataUrl: exportSketchPng(),
+    createdAt: now,
+    updatedAt: now
+  });
+  document.getElementById('sketchTitle').value = '';
+  clearCanvas(sketchCanvas, sctx);
+  sketchUndoStack = [];
+  requestSave();
+  renderSketches();
+});
+
+function renderSketches() {
+  const grid = document.getElementById('sketchGrid');
+  if (!sketches.length) {
+    grid.innerHTML = '<div class="empty-tip" style="grid-column:1/-1">还没有保存的手写。</div>';
+    return;
+  }
+  grid.innerHTML = sketches.map(s => `
+    <div class="sketch-card" data-id="${esc(s.id)}">
+      <img src="${s.dataUrl}" alt="${esc(s.title || '手写')}" data-zoom="${esc(s.dataUrl)}">
+      <div class="sketch-meta">
+        ${s.title ? esc(s.title) + '<br>' : ''}
+        ${esc(formatTime(s.updatedAt))}
+      </div>
+      <div class="actions">
+        <button data-load-sketch="${esc(s.id)}">载入编辑</button>
+        <button class="danger" data-del-sketch="${esc(s.id)}">删除</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+document.getElementById('sketchGrid').addEventListener('click', e => {
+  const zoom = e.target.closest('img[data-zoom]');
+  if (zoom) {
+    openLightbox(zoom.dataset.zoom);
+    return;
+  }
+  const load = e.target.closest('button[data-load-sketch]');
+  if (load) {
+    const s = sketches.find(x => x.id === load.dataset.loadSketch);
+    if (!s) return;
+    document.getElementById('sketchTitle').value = s.title || '';
+    clearCanvas(sketchCanvas, sctx);
+    sketchUndoStack = [];
+    const img = new Image();
+    img.onload = () => {
+      sctx.drawImage(img, 0, 0, LOGICAL, LOGICAL);
+    };
+    img.src = s.dataUrl;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+  const del = e.target.closest('button[data-del-sketch]');
+  if (del) {
+    const id = del.dataset.delSketch;
+    if (!confirm('删除这张手写？')) return;
+    sketches = sketches.filter(x => x.id !== id);
+    requestSave();
+    renderSketches();
+  }
+});
+
+/* ============================================================
+   浏览器
+   ============================================================ */
+const webFrame = document.getElementById('webFrame');
+const webAddress = document.getElementById('webAddress');
+let webHistoryStack = [];
+let webHistoryIndex = -1;
+
+function normalizeUrl(input) {
+  let s = String(input || '').trim();
+  if (!s) return '';
+  if (!/^https?:\/\//i.test(s)) s = 'https://' + s;
+  return s;
+}
+
+function navigateWeb(url, push = true) {
+  const target = normalizeUrl(url);
+  if (!target) return;
+  webAddress.value = target;
+  webFrame.src = target;
+  if (push) {
+    webHistoryStack = webHistoryStack.slice(0, webHistoryIndex + 1);
+    webHistoryStack.push(target);
+    webHistoryIndex = webHistoryStack.length - 1;
+  }
+}
+
+document.getElementById('webGo').addEventListener('click', () => {
+  navigateWeb(webAddress.value);
+});
+webAddress.addEventListener('keydown', e => {
+  if (e.key === 'Enter') navigateWeb(webAddress.value);
+});
+document.getElementById('webBack').addEventListener('click', () => {
+  if (webHistoryIndex > 0) {
+    webHistoryIndex--;
+    navigateWeb(webHistoryStack[webHistoryIndex], false);
+  }
+});
+document.getElementById('webForward').addEventListener('click', () => {
+  if (webHistoryIndex < webHistoryStack.length - 1) {
+    webHistoryIndex++;
+    navigateWeb(webHistoryStack[webHistoryIndex], false);
+  }
+});
+document.getElementById('webReload').addEventListener('click', () => {
+  if (webFrame.src && webFrame.src !== 'about:blank') {
+    webFrame.src = webFrame.src;
+  }
+});
+
+function openExternal() {
+  const url = normalizeUrl(webAddress.value || webFrame.src);
+  if (!url || url === 'about:blank') return alert('请先输入网址。');
+  window.open(url, '_blank', 'noopener');
+}
+document.getElementById('webOpenExternal').addEventListener('click', openExternal);
+document.getElementById('webOpenExternal2').addEventListener('click', openExternal);
+
+document.getElementById('webBookmarkBtn').addEventListener('click', () => {
+  const url = normalizeUrl(webAddress.value);
+  if (!url) return alert('请先输入网址。');
+  let title = url;
+  try { title = new URL(url).hostname; } catch (e) {}
+  bookmarks.unshift({ id: uid(), title, url });
+  requestSave();
+  renderBookmarks();
+});
+
+function renderBookmarks() {
+  const list = document.getElementById('bookmarkList');
+  if (!bookmarks.length) {
+    list.innerHTML = '<div class="hint">还没有书签。</div>';
+    return;
+  }
+  list.innerHTML = bookmarks.map(b => `
+    <div class="bookmark-item" data-id="${esc(b.id)}">
+      <a href="${esc(b.url)}" data-open-web="${esc(b.url)}">${esc(b.title || b.url)}</a>
+      <button class="danger" data-del-bookmark="${esc(b.id)}">✕</button>
+    </div>
+  `).join('');
+}
+
+document.getElementById('bookmarkList').addEventListener('click', e => {
+  const open = e.target.closest('a[data-open-web]');
+  if (open) {
+    e.preventDefault();
+    navigateWeb(open.dataset.openWeb);
+    return;
+  }
+  const del = e.target.closest('button[data-del-bookmark]');
+  if (del) {
+    bookmarks = bookmarks.filter(b => b.id !== del.dataset.delBookmark);
+    requestSave();
+    renderBookmarks();
+  }
+});
+
+/* ============================================================
+   灯箱
+   ============================================================ */
+function openLightbox(src) {
+  document.getElementById('lightboxImg').src = src;
+  document.getElementById('lightbox').hidden = false;
+}
+document.getElementById('lightboxClose').addEventListener('click', () => {
+  document.getElementById('lightbox').hidden = true;
+  document.getElementById('lightboxImg').src = '';
+});
+document.getElementById('lightbox').addEventListener('click', e => {
+  if (e.target.id === 'lightbox') {
+    document.getElementById('lightbox').hidden = true;
+  }
+});
+
+/* ============================================================
+   导入导出 / 备份
+   ============================================================ */
+function download(filename, text, mime) {
+  const blob = new Blob([text], { type: (mime || 'application/json') + ';charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+document.getElementById('exportJson').addEventListener('click', () => {
+  download(
+    'Осока的笔记本-备份.json',
+    JSON.stringify({ version: APP_VERSION, exportedAt: new Date().toISOString(), ...getState() }, null, 2)
+  );
+});
+
+document.getElementById('importJson').addEventListener('click', () => {
+  document.getElementById('importFile').click();
+});
+
+document.getElementById('importFile').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (Array.isArray(data)) {
+        rows = data.map(normalizeRow);
+      } else if (data && typeof data === 'object') {
+        if (Array.isArray(data.rows)) rows = data.rows.map(normalizeRow);
+        if (Array.isArray(data.essays)) essays = data.essays.map(normalizeEssay);
+        if (Array.isArray(data.todos)) todos = data.todos.map(normalizeTodo);
+        if (Array.isArray(data.photos)) photos = data.photos.map(normalizePhoto);
+        if (Array.isArray(data.sketches)) sketches = data.sketches.map(normalizeSketch);
+        if (Array.isArray(data.bookmarks)) bookmarks = data.bookmarks.map(normalizeBookmark);
+      } else {
+        throw new Error('格式无法识别');
+      }
+      requestSave();
+      renderAll();
+      flashStatus('已导入 JSON');
+    } catch (err) {
+      alert('导入失败：' + err.message);
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
+document.getElementById('restoreBackup').addEventListener('click', () => {
+  const raw = localStorage.getItem(BACKUP_KEY);
+  if (!raw) return alert('还没有自动备份。');
+  if (!confirm('用上次自动备份覆盖当前全部内容？')) return;
+  try {
+    const data = JSON.parse(raw);
+    applyState(data);
+    requestSave();
+    renderAll();
+    flashStatus('已恢复备份');
+  } catch (e) {
+    alert('备份损坏：' + e.message);
+  }
+});
+
+/* ============================================================
+   检查更新
+   ============================================================ */
+async function checkUpdate(manual = false) {
+  try {
+    const res = await fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) throw new Error('网络错误 ' + res.status);
+    const html = await res.text();
+    const m = html.match(/<meta\s+name=["']app-version["']\s+content=["']([^"']+)["']/i);
+    if (m && m[1] !== APP_VERSION) {
+      document.getElementById('updateBanner').hidden = false;
+      if (manual) flashStatus('发现新版本：' + m[1]);
+    } else if (manual) {
+      flashStatus('当前已是最新版本');
+    }
+  } catch (e) {
+    if (manual) alert('检查更新失败：' + e.message);
+  }
+}
+document.getElementById('checkUpdate').addEventListener('click', () => checkUpdate(true));
+document.getElementById('dismissUpdate').addEventListener('click', () => {
+  document.getElementById('updateBanner').hidden = true;
+});
+document.getElementById('doUpdate').addEventListener('click', async () => {
+  try {
+    if ('caches' in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map(k => caches.delete(k)));
+    }
+  } catch (e) {}
+  const u = new URL(location.href);
+  u.searchParams.set('v', Date.now().toString());
+  location.replace(u.toString());
+});
+
+/* ============================================================
+   云端同步（GitHub API）
+   ============================================================ */
+function b64EncodeUnicode(str) {
+  const bytes = new TextEncoder().encode(str);
+  let binary = '';
+  for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+  return btoa(binary);
+}
+function b64DecodeUnicode(str) {
+  const binary = atob(String(str || '').replace(/\s/g, ''));
+  const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+function authHeaders() {
+  const h = { 'Accept': 'application/vnd.github+json' };
+  if (cloud.token) h['Authorization'] = 'Bearer ' + cloud.token;
+  return h;
+}
+function translateGhError(status, apiMsg) {
+  if (status === 401) return 'Token 无效或已过期，请重新生成并粘贴';
+  if (status === 403) return '没有权限或触发限制：' + (apiMsg || '请确认 Token 勾选了 repo 权限');
+  if (status === 404) return '找不到仓库或分支，请检查 owner/repo 和 Token 权限';
+  if (status === 409) return '云端文件已被修改，请重试';
+  if (status === 422) return '请求无法处理：' + (apiMsg || '请检查仓库分支');
+  return apiMsg ? apiMsg + ' (HTTP ' + status + ')' : 'GitHub API 错误 HTTP ' + status;
+}
+
+function loadCloudConfig() {
+  try {
+    const raw = localStorage.getItem(CLOUD_KEY);
+    if (raw) {
+      const c = JSON.parse(raw);
+      cloud = {
+        token: c.token || '',
+        owner: c.owner || '',
+        repo: c.repo || '',
+        branch: c.branch || 'data'
+      };
+    }
+  } catch (e) {}
+  branchReadyFor = '';
+}
+function saveCloudConfig() {
+  try { localStorage.setItem(CLOUD_KEY, JSON.stringify(cloud)); } catch (e) {}
+}
+function setCloudIndicator(state, msg) {
+  const el = document.getElementById('cloudIndicator');
+  if (!el) return;
+  el.classList.remove('ok', 'err');
+  if (state === 'synced') {
+    el.classList.add('ok');
+    el.textContent = '已同步' + (msg ? ' ' + msg : '');
+  } else if (state === 'syncing') {
+    el.textContent = '同步中…';
+  } else if (state === 'pending') {
+    el.textContent = '等待同步…';
+  } else if (state === 'err') {
+    el.classList.add('err');
+    el.textContent = '同步失败' + (msg ? '：' + msg : '');
+  } else {
+    el.textContent = '未连接云端';
+  }
+}
+
+async function ensureBranch() {
+  if (!cloud.token) throw new Error('未配置 Token');
+  if (cloud.branch === 'main' || cloud.branch === 'master') return;
+  const key = `${cloud.owner}/${cloud.repo}/${cloud.branch}`;
+  if (branchReadyFor === key) return;
+
+  const refUrl = `https://api.github.com/repos/${cloud.owner}/${cloud.repo}/git/ref/heads/${encodeURIComponent(cloud.branch)}`;
+  const checkRes = await fetch(refUrl, { headers: authHeaders(), cache: 'no-store' });
+  if (checkRes.ok) {
+    branchReadyFor = key;
+    return;
+  }
+  if (checkRes.status !== 404) {
+    const repoRes = await fetch(`https://api.github.com/repos/${cloud.owner}/${cloud.repo}`, {
+      headers: authHeaders(), cache: 'no-store'
+    });
+    if (!repoRes.ok) {
+      let msg = '';
+      try { const j = await repoRes.json(); msg = j.message || ''; } catch (e) {}
+      throw new Error(translateGhError(repoRes.status, msg));
+    }
+  }
+
+  let baseSha = '';
+  for (const base of ['main', 'master']) {
+    const r = await fetch(
+      `https://api.github.com/repos/${cloud.owner}/${cloud.repo}/git/ref/heads/${base}`,
+      { headers: authHeaders(), cache: 'no-store' }
+    );
+    if (r.ok) {
+      const j = await r.json();
+      baseSha = j.object?.sha || '';
+      if (baseSha) break;
+    }
+  }
+  if (!baseSha) throw new Error('找不到 main 分支，无法创建数据分支');
+
+  const createRes = await fetch(`https://api.github.com/repos/${cloud.owner}/${cloud.repo}/git/refs`, {
+    method: 'POST',
+    headers: { ...authHeaders(), 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ref: `refs/heads/${cloud.branch}`, sha: baseSha }),
+    cache: 'no-store'
+  });
+  if (!createRes.ok && createRes.status !== 422) {
+    const txt = await createRes.text().catch(() => '');
+    throw new Error('创建数据分支失败：HTTP ' + createRes.status + ' ' + txt.slice(0, 120));
+  }
+  branchReadyFor = key;
+}
+
+async function getCloudFile() {
+  await ensureBranch();
+  const metaUrl = `https://api.github.com/repos/${cloud.owner}/${cloud.repo}/contents/data.json?ref=${encodeURIComponent(cloud.branch)}&t=${Date.now()}`;
+  const metaRes = await fetch(metaUrl, { headers: authHeaders(), cache: 'no-store' });
+  if (metaRes.status === 404) return { exists: false };
+  if (!metaRes.ok) {
+    let msg = '';
+    try { const j = await metaRes.json(); msg = j.message || ''; } catch (e) {}
+    const err = new Error(translateGhError(metaRes.status, msg));
+    err.status = metaRes.status;
+    throw err;
+  }
+  const meta = await metaRes.json();
+  let text = '';
+  if (meta.content && meta.encoding === 'base64') {
+    text = b64DecodeUnicode(meta.content);
+  } else {
+    const rawRes = await fetch(metaUrl, {
+      headers: { ...authHeaders(), 'Accept': 'application/vnd.github.raw+json' },
+      cache: 'no-store'
+    });
+    if (!rawRes.ok) throw new Error('读取云端数据失败：HTTP ' + rawRes.status);
+    text = await rawRes.text();
+  }
+  let data = {};
+  try { data = JSON.parse(text); } catch (e) { throw new Error('云端数据不是有效 JSON'); }
+  return { exists: true, sha: meta.sha, data, size: meta.size };
+}
+
+async function putCloudFile(dataObj, retry = true) {
+  await ensureBranch();
+  let existing = null;
+  try {
+    existing = await getCloudFile();
+  } catch (e) {
+    if (e.status !== 404) throw e;
+  }
+
+  const body = {
+    message: '更新 Осока的笔记本数据 ' + new Date().toLocaleString('zh-CN', { hour12: false }),
+    content: b64EncodeUnicode(JSON.stringify(dataObj)),
+    branch: cloud.branch
+  };
+  if (existing && existing.sha) body.sha = existing.sha;
+
+  const res = await fetch(
+    `https://api.github.com/repos/${cloud.owner}/${cloud.repo}/contents/data.json`,
+    {
+      method: 'PUT',
+      headers: { ...authHeaders(), 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      cache: 'no-store'
+    }
+  );
+
+  if ((res.status === 409 || res.status === 422) && retry) {
+    return putCloudFile(dataObj, false);
+  }
+  if (!res.ok) {
+    let msg = '';
+    try { const j = await res.json(); msg = j.message || ''; } catch (e) {}
+    const err = new Error(translateGhError(res.status, msg));
+    err.status = res.status;
+    throw err;
+  }
+  return res.json();
+}
+
+function queueCloudPush(delay = 1500) {
+  if (!cloud.token) return;
+  cloudDirty = true;
+  clearTimeout(cloudTimer);
+  cloudTimer = setTimeout(() => { cloudTimer = null; runCloudPush(); }, delay);
+  setCloudIndicator('pending');
+}
+
+async function runCloudPush() {
+  if (!cloud.token || !cloudDirty) return;
+  if (cloudSyncing) return;
+  cloudSyncing = true;
+  cloudDirty = false;
+  clearTimeout(cloudTimer);
+  cloudTimer = null;
+  setCloudIndicator('syncing');
+
+  try {
+    const updatedAt = Date.now();
+    const state = {
+      app: 'osoka-notebook',
+      schema: 2,
+      version: APP_VERSION,
+      updatedAt,
+      ...getState()
+    };
+    await putCloudFile(state);
+
+    try {
+      const meta = JSON.parse(localStorage.getItem(META_KEY) || '{}');
+      meta.updatedAt = updatedAt;
+      localStorage.setItem(META_KEY, JSON.stringify(meta));
+    } catch (e) {}
+
+    setCloudIndicator('synced', new Date().toLocaleTimeString('zh-CN', { hour12: false }));
+    flashStatus('已同步到云端');
+  } catch (e) {
+    cloudDirty = true;
+    setCloudIndicator('err', e.message);
+    setTimeout(() => { if (cloudDirty && !cloudSyncing) runCloudPush(); }, 5000);
+  } finally {
+    cloudSyncing = false;
+    if (cloudDirty) {
+      clearTimeout(cloudTimer);
+      cloudTimer = setTimeout(() => { cloudTimer = null; runCloudPush(); }, 1200);
+    }
+  }
+}
+
+async function pullFromCloud({ manual = false, silent = false } = {}) {
+  if (!cloud.token) {
+    if (manual) alert('请先连接云端同步。');
+    return false;
+  }
+  setCloudIndicator('syncing');
+  try {
+    const file = await getCloudFile();
+    if (!file.exists) {
+      if (manual) flashStatus('云端还没有数据，正在上传当前内容');
+      cloudDirty = true;
+      await runCloudPush();
+      return true;
+    }
+
+    const cloudData = file.data || {};
+    const cloudUpdated = cloudData.updatedAt || 0;
+
+    let localUpdated = 0;
+    try { localUpdated = JSON.parse(localStorage.getItem(META_KEY) || '{}').updatedAt || 0; } catch (e) {}
+
+    const localEmpty = rows.length === 0 && essays.length === 0 && todos.length === 0 &&
+      photos.length === 0 && sketches.length === 0;
+
+    if (!manual && !localEmpty && cloudUpdated <= localUpdated + 500) {
+      setCloudIndicator('synced', '本地最新');
+      if (localUpdated > cloudUpdated + 500) queueCloudPush(500);
+      return true;
+    }
+
+    applyState(cloudData);
+    persistLocal({ updatedAt: cloudUpdated || Date.now(), skipBackup: true, skipCloud: true });
+    renderAll();
+    setCloudIndicator('synced', '已从云端同步');
+    if (manual && !silent) flashStatus('已从云端拉取');
+    return true;
+  } catch (e) {
+    setCloudIndicator('err', e.message);
+    if (manual) alert('拉取失败：' + e.message);
+    return false;
+  }
+}
+
+function defaultRepoValue() {
+  const host = location.hostname;
+  const owner = host.endsWith('.github.io') ? host.replace('.github.io', '') : '';
+  const repo = location.pathname.split('/').filter(Boolean)[0] || '';
+  if (owner && repo) return `${owner}/${repo}`;
+  return 'cccp1922ypa-ctrl/voctrans';
+}
+
+function updateCloudUI() {
+  const hasToken = !!cloud.token;
+  document.getElementById('cloudConnectBtn').textContent = hasToken ? '更新并同步' : '连接并同步';
+  document.getElementById('cloudDisconnect').hidden = !hasToken;
+  document.getElementById('cloudPushBtn').hidden = !hasToken;
+  document.getElementById('cloudPullBtn').hidden = !hasToken;
+  if (cloud.token && cloud.owner && cloud.repo) {
+    setCloudIndicator('synced', '已连接');
+  } else {
+    setCloudIndicator('none');
+  }
+}
+
+function openCloudModal() {
+  document.getElementById('cloudRepo').value = cloud.owner && cloud.repo
+    ? `${cloud.owner}/${cloud.repo}`
+    : defaultRepoValue();
+  document.getElementById('cloudBranch').value = cloud.branch || 'data';
+  document.getElementById('cloudToken').value = cloud.token || '';
+  document.getElementById('cloudMsg').textContent = cloud.token ? '已连接，可重新粘贴 Token 更换' : '';
+  updateCloudUI();
+  document.getElementById('cloudModal').hidden = false;
+}
+function closeCloudModal() {
+  document.getElementById('cloudModal').hidden = true;
+}
+
+document.getElementById('cloudBtn').addEventListener('click', openCloudModal);
+document.getElementById('cloudClose').addEventListener('click', closeCloudModal);
+
+document.getElementById('cloudConnectBtn').addEventListener('click', async () => {
+  const repoVal = document.getElementById('cloudRepo').value.trim();
+  const branchVal = document.getElementById('cloudBranch').value.trim() || 'data';
+  const tokenVal = document.getElementById('cloudToken').value.trim();
+  const msgEl = document.getElementById('cloudMsg');
+
+  if (!/^[^/\s]+\/[^/\s]+$/.test(repoVal)) return alert('仓库格式应为：用户名/仓库名');
+  if (!tokenVal) return alert('请先粘贴 GitHub Token');
+
+  const [owner, repo] = repoVal.split('/').map(s => s.trim());
+  const prev = { ...cloud };
+  cloud = { token: tokenVal, owner, repo, branch: branchVal };
+  branchReadyFor = '';
+  msgEl.textContent = '连接中…';
+
+  try {
+    const repoRes = await fetch(`https://api.github.com/repos/${owner}/${repo}`, {
+      headers: authHeaders(), cache: 'no-store'
+    });
+    if (!repoRes.ok) {
+      let m = '';
+      try { const j = await repoRes.json(); m = j.message || ''; } catch (e) {}
+      throw new Error(translateGhError(repoRes.status, m));
+    }
+
+    await ensureBranch();
+    const file = await getCloudFile();
+    saveCloudConfig();
+
+    const localHas = rows.length > 0 || essays.length > 0 || todos.length > 0 ||
+      photos.length > 0 || sketches.length > 0;
+    let localUpdated = 0;
+    try { localUpdated = JSON.parse(localStorage.getItem(META_KEY) || '{}').updatedAt || 0; } catch (e) {}
+
+    if (!file.exists) {
+      updateCloudUI();
+      cloudDirty = true;
+      await runCloudPush();
+      alert('连接成功，已把当前内容上传到云端。以后每次修改都会自动保存。');
+    } else if (!localHas) {
+      updateCloudUI();
+      await pullFromCloud({ manual: false, silent: true });
+      alert('连接成功，已从云端恢复数据。');
+    } else {
+      const cloudUpdated = file.data?.updatedAt || 0;
+      const cloudNewer = cloudUpdated > localUpdated + 500;
+      const useCloud = confirm(
+        cloudNewer
+          ? '云端数据比本机新。\n\n点“确定”用云端覆盖本机；\n点“取消”用本机覆盖云端。'
+          : '云端已有数据。\n\n点“确定”用本机当前内容覆盖云端；\n点“取消”用云端覆盖本机。'
+      );
+      updateCloudUI();
+      if (useCloud) {
+        await pullFromCloud({ manual: true, silent: true });
+        alert('已使用云端数据。');
+      } else {
+        cloudDirty = true;
+        await runCloudPush();
+        alert('已用本机内容覆盖云端。');
+      }
+    }
+
+    updateCloudUI();
+    closeCloudModal();
+  } catch (e) {
+    cloud = prev;
+    branchReadyFor = '';
+    msgEl.textContent = '连接失败：' + e.message;
+    alert('连接失败：' + e.message);
+  }
+});
+
+document.getElementById('cloudDisconnect').addEventListener('click', () => {
+  if (!confirm('断开云同步？本机数据不会删除，但不再自动上传。')) return;
+  cloud = { token: '', owner: '', repo: '', branch: 'data' };
+  branchReadyFor = '';
+  localStorage.removeItem(CLOUD_KEY);
+  clearTimeout(cloudTimer);
+  cloudDirty = false;
+  updateCloudUI();
+  document.getElementById('cloudMsg').textContent = '已断开';
+  document.getElementById('cloudToken').value = '';
+});
+
+document.getElementById('cloudPushBtn').addEventListener('click', async () => {
+  if (!cloud.token) return;
+  cloudDirty = true;
+  document.getElementById('cloudMsg').textContent = '正在上传…';
+  await runCloudPush();
+  document.getElementById('cloudMsg').textContent = cloudDirty ? '上传失败，请查看顶部状态' : '已上传到云端';
+});
+
+document.getElementById('cloudPullBtn').addEventListener('click', async () => {
+  if (!cloud.token) return;
+  if (!confirm('从云端拉取会覆盖本机当前数据，继续？')) return;
+  document.getElementById('cloudMsg').textContent = '正在拉取…';
+  const ok = await pullFromCloud({ manual: true, silent: true });
+  document.getElementById('cloudMsg').textContent = ok ? '已从云端拉取' : '拉取失败';
+});
+
+/* ============================================================
+   初始化
+   ============================================================ */
+loadCloudConfig();
+loadLocal();
+renderAll();
 updateEssayEditorState();
+renderComposerImages();
+updateDrawTools();
+updateSketchTools();
+hydrateFromIDB();
+updateCloudUI();
+
+if (cloud.token) {
+  setCloudIndicator('synced', '已连接');
+  setTimeout(() => pullFromCloud({ manual: false, silent: true }), 800);
+}
+
+if (navigator.storage && navigator.storage.persist) {
+  navigator.storage.persist().catch(() => {});
+}
+
+setTimeout(() => checkUpdate(false), 1500);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    setTimeout(() => checkUpdate(false), 800);
+    if (cloud.token && !cloudSyncing && !cloudDirty) {
+      pullFromCloud({ manual: false, silent: true });
+    }
+  }
+});
+window.addEventListener('online', () => {
+  setTimeout(() => checkUpdate(false), 800);
+  if (cloud.token && cloudDirty) runCloudPush();
+});
 </script>
 </body>
 </html>
