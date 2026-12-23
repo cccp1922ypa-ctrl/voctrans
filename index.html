@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Осока的笔记本">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0f1714">
-<meta name="app-version" content="2026-12-23-v17">
+<meta name="app-version" content="2026-12-23-v18">
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png">
 <title>Осока的笔记本</title>
@@ -676,12 +676,13 @@ td input[type="text"]:focus{background:var(--mint-focus);border-radius:4px}
 </section>
 
 <section id="view-ai" class="feature-view" hidden>
-  <div class="feature-bar"><span class="feature-title">AI 助手</span><span class="spacer"></span><span class="hint" id="aiHeaderHint">DeepSeek · 内嵌</span></div>
+  <div class="feature-bar"><span class="feature-title">AI 助手</span><span class="spacer"></span><span class="hint" id="aiHeaderHint">DeepSeek · 可改源码</span></div>
   <div class="panel-inner">
     <div class="form-card">
-      <div class="hint ai-top-hint">已接入 DeepSeek。聊天记录自动保存在本机并随云同步；每条 AI 回复都可以一键存为随笔。</div>
+      <div class="hint ai-top-hint">已接入 DeepSeek。聊天记录自动保存在本机并随云同步；每条 AI 回复都可以一键存为随笔。勾选「允许修改软件源码」后，也可以直接叫它新增或修复软件功能。</div>
       <div class="ai-options">
         <label><input type="checkbox" id="aiIncludeContext" checked> 携带笔记本摘要</label>
+        <label title="允许 AI 通过 GitHub 工具直接修改并提交 index.html"><input type="checkbox" id="aiDevMode" checked> 允许修改软件源码</label>
         <label>模型
           <select id="aiModel">
             <option value="deepseek-flash">deepseek-flash（快）</option>
@@ -695,7 +696,7 @@ td input[type="text"]:focus{background:var(--mint-focus);border-radius:4px}
         <button type="button" data-ai-prompt="根据我现有的待办，帮我整理出今天最重要的几件事。">整理待办</button>
         <button type="button" data-ai-prompt="看一下这个笔记本现有的功能，给我 3 条具体的改进建议。">改进建议</button>
       </div>
-      <div class="form-row ai-compose"><textarea id="aiInput" rows="3" placeholder="给 AI 发消息…例如：帮我起草一篇今天的随笔"></textarea></div>
+      <div class="form-row ai-compose"><textarea id="aiInput" rows="3" placeholder="给 AI 发消息…例如：帮我起草一篇随笔；或：给首页新增一个计算器功能"></textarea></div>
       <div class="ai-actions">
         <button class="primary" id="aiSend">发送</button>
         <button id="aiStop" hidden>停止</button>
@@ -790,7 +791,7 @@ td input[type="text"]:focus{background:var(--mint-focus);border-radius:4px}
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2026-12-23 · 13:17 (v17)</div>
+      <div>№ 2026-12-23 · 13:22 (v18)</div>
     </div>
   </div>
 </section>
@@ -2502,7 +2503,7 @@ document.getElementById('cloudPullBtn').addEventListener('click',async()=>{if(!c
 
 /* ================= AI 助手（DeepSeek） ================= */
 const AI_ENDPOINT='https://api.deepseek.com/chat/completions';
-const AI_MODEL_KEY='osoka-ai-model-v1',AI_CONTEXT_KEY='osoka-ai-context-v1';
+const AI_MODEL_KEY='osoka-ai-model-v1',AI_CONTEXT_KEY='osoka-ai-context-v1',AI_DEV_KEY='osoka-ai-dev-v1';
 const AI_SYSTEM_PROMPT='你是内嵌在「Осока的笔记本」里的 DeepSeek 助手。请用中文简洁、友善地回答，可使用 Markdown。你可以帮助用户总结字表和待办、整理或起草可发布为随笔的文本、分析当前笔记并给出具体建议。你只能通过文字回答，不能直接点击页面或写入笔记；如果用户要求修改，请直接给出修改后的文本或明确的操作步骤，不要声称已经替他修改了数据。';
 const _aiSealKey='Osoka-AI-DeepSeek-2026-12-23';
 const _aiSealParts=[
@@ -2517,11 +2518,12 @@ function _openDeepSeekKey(){
 let aiBusy=false,aiAbort=null,aiStatusText='已就绪，可以向 DeepSeek 提问。';
 let aiModel='deepseek-flash';
 let aiIncludeContext=true;
-try{const m=localStorage.getItem(AI_MODEL_KEY);if(m==='deepseek-flash'||m==='deepseek-v4-pro')aiModel=m;const c=localStorage.getItem(AI_CONTEXT_KEY);if(c==='0')aiIncludeContext=false}catch(e){}
+let aiDevMode=true;
+try{const m=localStorage.getItem(AI_MODEL_KEY);if(m==='deepseek-flash'||m==='deepseek-v4-pro')aiModel=m;const c=localStorage.getItem(AI_CONTEXT_KEY);if(c==='0')aiIncludeContext=false;const d=localStorage.getItem(AI_DEV_KEY);if(d==='0')aiDevMode=false}catch(e){}
 
 function normalizeAiMessage(m){
   m=m||{};
-  return{id:m.id||uid(),role:m.role==='assistant'?'assistant':'user',content:String(m.content||''),reasoning:String(m.reasoning||''),model:String(m.model||''),createdAt:m.createdAt||new Date().toISOString()};
+  return{id:m.id||uid(),role:m.role==='assistant'?'assistant':'user',content:String(m.content||''),reasoning:String(m.reasoning||''),model:String(m.model||''),codeChanged:m.codeChanged===true,createdAt:m.createdAt||new Date().toISOString()};
 }
 function buildAiNotebookSummary(){
   const L=[];
@@ -2552,7 +2554,7 @@ function renderAiMessages(){
   <div class="ai-msg-head"><span>${who}${m.role==='assistant'&&m.model?' · '+esc(m.model):''}</span><span>${esc(tm)}</span></div>
   ${m.role==='assistant'&&m.reasoning?`<details><summary>查看思考过程</summary><div class="ai-reasoning">${esc(m.reasoning)}</div></details>`:''}
   <div class="ai-msg-body">${esc(m.content)}</div>
-  <div class="ai-msg-actions">${m.role==='assistant'&&m.content?`<button type="button" data-ai-save="${esc(m.id)}">存为随笔</button>`:''}<button type="button" data-ai-del="${esc(m.id)}">删除</button></div>
+  <div class="ai-msg-actions">${m.role==='assistant'&&m.content?`<button type="button" data-ai-save="${esc(m.id)}">存为随笔</button>`:''}${m.codeChanged?'<button type="button" data-ai-reload="1">刷新页面</button>':''}<button type="button" data-ai-del="${esc(m.id)}">删除</button></div>
 </div>`;
   }).join('')+(aiBusy?'<div class="ai-pending">DeepSeek 正在思考…</div>':'');
   box.scrollTop=box.scrollHeight;
@@ -2564,44 +2566,132 @@ function updateAiControls(){
   if(input)input.disabled=false;
   setAiStatus(aiStatusText);
 }
+const AI_DEV_PROMPT='你是内嵌在「Осока的笔记本」里的代码助手，可以直接通过 GitHub 工具读取和修改当前网页源码 index.html（main 分支）。只有在用户明确要求新增、修复或修改软件功能、界面、文案时才改代码；普通聊天、总结、起草随笔不要调用修改工具。\r\n规则：\r\n1. 每次修改前必须先调用 read_index 读取最新完整源码，不要凭记忆写 old_text。\r\n2. 用 replace_in_index 做最小、精准的修改。old_text 必须与源码逐字符一致且只出现一次，包含足够上下文；new_text 是替换后的内容。需要多处修改就分多次调用。\r\n3. 不要重写整个文件，不要删除或破坏已有功能、云同步、内嵌凭据、学习页等；不要输出或写入任何明文密钥。\r\n4. 每次成功 replace_in_index 后，工具会自动递增 app-version 并更新设置页落款，你不需要手动改版本号和落款。\r\n5. 修改完成后，用中文简述改了什么、列出新版本号和提交 sha 前 7 位，并提醒用户等约 1 分钟后刷新页面生效。\r\n6. 如果用户要求的是笔记内容（字表、待办、随笔），不要改软件源码，直接给出建议或文本。';
+const AI_DEV_TOOLS=[
+  {type:'function',function:{name:'read_index',description:'读取 GitHub main 分支上当前 index.html 的完整源码。每次修改前先调用此工具。',parameters:{type:'object',properties:{}}}},
+  {type:'function',function:{name:'replace_in_index',description:'在 GitHub main 分支的 index.html 中，把恰好出现一次的 old_text 替换为 new_text 并提交。old_text 必须包含足够上下文且只出现一次；只做小范围修改。',parameters:{type:'object',properties:{old_text:{type:'string',description:'要和源码逐字符一致、且恰好出现一次的原文片段'},new_text:{type:'string',description:'替换后的新文本'},reason:{type:'string',description:'中文简述修改目的'}},required:['old_text','new_text','reason']}}}
+];
+function devBumpVersion(html){
+  let v='';
+  const m=html.match(/<meta name="app-version" content="([^"]+)">/);
+  if(m){const mm=m[1].match(/^(.*-v)(\d+)$/);if(mm){const n=Number(mm[2])+1;v='v'+n;html=html.replace(m[0],'<meta name="app-version" content="'+mm[1]+n+'">')}}
+  const d=new Date(),p=n=>String(n).padStart(2,'0');
+  const stamp=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' · '+p(d.getHours())+':'+p(d.getMinutes());
+  if(v)html=html.replace(/<div>№[^<]*<\/div>/,'<div>№ '+stamp+' ('+v+')</div>');
+  return html;
+}
+function devValidateHtml(html){
+  if(!/<\/html>\s*$/.test(html))throw new Error('修改后的文件缺少 </html> 结尾，已拒绝提交');
+  const m=html.match(/<script[^>]*>([\s\S]*?)<\/script>/);
+  if(!m)throw new Error('找不到主脚本，已拒绝提交');
+  new Function(m[1]);
+  if(/(?:ghp_|github_pat_|sk-)[A-Za-z0-9_]{20,}/.test(html))throw new Error('检测到疑似明文密钥，已拒绝提交');
+  return true;
+}
+async function devGetIndexSource(){
+  if(!cloud.token||!cloud.owner||!cloud.repo)throw new Error('未配置 GitHub 云同步凭据');
+  const url=`https://api.github.com/repos/${cloud.owner}/${cloud.repo}/contents/index.html?ref=main&t=${Date.now()}`;
+  const r=await fetch(url,{headers:authHeaders(),cache:'no-store'});
+  if(!r.ok){let m='';try{m=(await r.json()).message||''}catch(e){}throw new Error(translateGhError(r.status,m))}
+  const j=await r.json();
+  if(!j.content||j.encoding!=='base64')throw new Error('无法读取 index.html（返回格式异常）');
+  return {text:b64DecodeUnicode(j.content),sha:j.sha};
+}
+async function devReplaceInIndex(oldText,newText,reason){
+  if(typeof oldText!=='string'||oldText.length<8)throw new Error('old_text 太短，至少 8 个字符');
+  if(typeof newText!=='string')throw new Error('new_text 必须是字符串');
+  const {text,sha}=await devGetIndexSource();
+  const first=text.indexOf(oldText);
+  if(first<0)throw new Error('old_text 在 index.html 中找不到，请先重新调用 read_index 取最新源码');
+  if(text.indexOf(oldText,first+1)>=0)throw new Error('old_text 在 index.html 中出现多次，请增加上下文使其唯一');
+  let updated=text.slice(0,first)+newText+text.slice(first+oldText.length);
+  updated=devBumpVersion(updated);
+  devValidateHtml(updated);
+  const message='AI 修改：'+(reason||'更新功能');
+  const r=await fetch(`https://api.github.com/repos/${cloud.owner}/${cloud.repo}/contents/index.html`,{method:'PUT',headers:{...authHeaders(),'Content-Type':'application/json'},body:JSON.stringify({message,content:b64EncodeUnicode(updated),branch:'main',sha}),cache:'no-store'});
+  if(!r.ok){let m='';try{m=(await r.json()).message||''}catch(e){}throw new Error(translateGhError(r.status,m))}
+  const j=await r.json();
+  const vm=updated.match(/<meta name="app-version" content="([^"]+)">/);
+  return {ok:true,commit:(j.commit&&j.commit.sha)||'',version:vm?vm[1]:'',changed:true};
+}
+async function runDevTool(name,args){
+  if(name==='read_index'){const {text}=await devGetIndexSource();return {ok:true,path:'index.html',branch:'main',length:text.length,text}}
+  if(name==='replace_in_index'){return await devReplaceInIndex(args.old_text,args.new_text,args.reason)}
+  return {ok:false,error:'未知工具：'+name};
+}
+async function aiFetchCompletion(payload,signal){
+  const key=_openDeepSeekKey();
+  if(!key)throw new Error('未找到内置 DeepSeek Key');
+  const res=await fetch(AI_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify(payload),signal});
+  let data=null;const raw=await res.text();
+  try{data=JSON.parse(raw)}catch(e){}
+  if(!res.ok){let msg=(data&&data.error&&data.error.message)||raw.slice(0,300)||('HTTP '+res.status);if(res.status===401)msg='API Key 无效或已过期';if(res.status===402)msg='账户余额不足，请到 DeepSeek 开放平台充值';throw new Error(msg)}
+  return data;
+}
 async function sendAiMessage(preset){
   if(aiBusy)return;
   const input=document.getElementById('aiInput');
   const text=String(preset!==undefined?preset:(input?input.value:'')).trim();
   if(!text)return;
-  const key=_openDeepSeekKey();
-  if(!key){setAiStatus('未找到内置 DeepSeek Key');return}
+  if(!_openDeepSeekKey()){setAiStatus('未找到内置 DeepSeek Key');return}
   aiMessages.push(normalizeAiMessage({role:'user',content:text}));
   if(aiMessages.length>200)aiMessages=aiMessages.slice(-200);
   if(input&&preset===undefined)input.value='';
-  aiBusy=true;aiAbort=new AbortController();aiStatusText='正在等待 DeepSeek 回复…';
+  aiBusy=true;aiAbort=new AbortController();aiStatusText=aiDevMode?'DeepSeek 正在思考…':'正在等待 DeepSeek 回复…';
   updateAiControls();renderAiMessages();requestSave();
-  const started=Date.now();
-  const sys=AI_SYSTEM_PROMPT+(aiIncludeContext?'\n\n'+buildAiNotebookSummary():'');
-  const history=aiMessages.slice(-30).map(m=>({role:m.role,content:m.content}));
+  const started=Date.now();let changed=false;
+  const sys=(aiDevMode?AI_DEV_PROMPT:AI_SYSTEM_PROMPT)+(aiIncludeContext?'\n\n'+buildAiNotebookSummary():'');
   try{
-    const res=await fetch(AI_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model:aiModel,messages:[{role:'system',content:sys},...history],max_tokens:8192,stream:false}),signal:aiAbort.signal});
-    let data=null;const raw=await res.text();
-    try{data=JSON.parse(raw)}catch(e){}
-    if(!res.ok){let msg=(data&&data.error&&data.error.message)||raw.slice(0,300)||('HTTP '+res.status);if(res.status===401)msg='API Key 无效或已过期';if(res.status===402)msg='账户余额不足，请到 DeepSeek 开放平台充值';throw new Error(msg)}
-    const choice=data&&data.choices&&data.choices[0],msg=(choice&&choice.message)||{};
-    const answer=String(msg.content||'').trim(),reasoning=String(msg.reasoning_content||'').trim();
-    if(!answer)throw new Error('模型没有返回正文（可能输出被截断，请重试）');
-    aiMessages.push(normalizeAiMessage({role:'assistant',content:answer,reasoning,model:data.model||aiModel}));
-    if(aiMessages.length>200)aiMessages=aiMessages.slice(-200);
-    aiStatusText='回复完成，用时 '+((Date.now()-started)/1000).toFixed(1)+' 秒';
+    if(aiDevMode){
+      const convo=[{role:'system',content:sys},...aiMessages.slice(-24).map(m=>({role:m.role,content:m.content}))];
+      let finalMsg=null,lastReasoning='';
+      for(let round=0;round<8;round++){
+        if(round>0){aiStatusText='DeepSeek 正在处理工具结果…';updateAiControls()}
+        const data=await aiFetchCompletion({model:aiModel,messages:convo,tools:AI_DEV_TOOLS,tool_choice:'auto',max_tokens:16384,stream:false},aiAbort.signal);
+        const choice=data&&data.choices&&data.choices[0],msg=(choice&&choice.message)||{};
+        lastReasoning=String(msg.reasoning_content||'').trim();
+        if(msg.tool_calls&&msg.tool_calls.length){
+          const am={role:'assistant',content:msg.content||'',tool_calls:msg.tool_calls};if(lastReasoning)am.reasoning_content=lastReasoning;convo.push(am);
+          for(const tc of msg.tool_calls){
+            let args={};try{args=JSON.parse(tc.function.arguments||'{}')}catch(e){}
+            aiStatusText='正在调用工具：'+tc.function.name+'…';updateAiControls();
+            let result;try{result=await runDevTool(tc.function.name,args);if(result&&result.changed){changed=true;showTopNotice('AI 已修改源码并提交'+(result.commit?' '+result.commit.slice(0,7):'')+'，约 1 分钟后刷新页面生效','ok')}}catch(e){result={ok:false,error:(e&&e.message)||String(e)}}
+            convo.push({role:'tool',tool_call_id:tc.id,name:tc.function.name,content:JSON.stringify(result)});
+          }
+          continue;
+        }
+        const answer=String(msg.content||'').trim();
+        if(!answer)throw new Error('模型没有返回正文');
+        finalMsg={content:answer,reasoning:lastReasoning,model:data.model||aiModel,codeChanged:changed};break;
+      }
+      if(!finalMsg)throw new Error('工具调用轮次过多，已停止');
+      aiMessages.push(normalizeAiMessage({role:'assistant',...finalMsg}));
+      if(aiMessages.length>200)aiMessages=aiMessages.slice(-200);
+      aiStatusText=changed?'源码已更新并提交，约 1 分钟后刷新页面生效。':'回复完成，用时 '+((Date.now()-started)/1000).toFixed(1)+' 秒';
+    }else{
+      const history=aiMessages.slice(-30).map(m=>({role:m.role,content:m.content}));
+      const data=await aiFetchCompletion({model:aiModel,messages:[{role:'system',content:sys},...history],max_tokens:8192,stream:false},aiAbort.signal);
+      const choice=data&&data.choices&&data.choices[0],msg=(choice&&choice.message)||{};
+      const answer=String(msg.content||'').trim(),reasoning=String(msg.reasoning_content||'').trim();
+      if(!answer)throw new Error('模型没有返回正文（可能输出被截断，请重试）');
+      aiMessages.push(normalizeAiMessage({role:'assistant',content:answer,reasoning,model:data.model||aiModel}));
+      if(aiMessages.length>200)aiMessages=aiMessages.slice(-200);
+      aiStatusText='回复完成，用时 '+((Date.now()-started)/1000).toFixed(1)+' 秒';
+    }
   }catch(e){
-    if(e&&e.name==='AbortError'){aiStatusText='已停止等待回复'}
+    if(e&&e.name==='AbortError'){aiStatusText=changed?'已停止；此前的修改已提交':'已停止等待回复'}
     else{aiStatusText='发送失败：'+(e&&e.message?e.message:String(e));showTopNotice('AI 助手：'+(e&&e.message?e.message:String(e)),'error')}
   }finally{aiBusy=false;aiAbort=null;updateAiControls();renderAiMessages();requestSave()}
 }
 function initAiUI(){
-  const chat=document.getElementById('aiChat'),input=document.getElementById('aiInput'),send=document.getElementById('aiSend'),stop=document.getElementById('aiStop'),clear=document.getElementById('aiClear'),modelSel=document.getElementById('aiModel'),ctx=document.getElementById('aiIncludeContext'),presets=document.getElementById('aiPresets');
+  const chat=document.getElementById('aiChat'),input=document.getElementById('aiInput'),send=document.getElementById('aiSend'),stop=document.getElementById('aiStop'),clear=document.getElementById('aiClear'),modelSel=document.getElementById('aiModel'),ctx=document.getElementById('aiIncludeContext'),devToggle=document.getElementById('aiDevMode'),presets=document.getElementById('aiPresets');
   if(!chat||!input||!send)return;
   if(modelSel)modelSel.value=aiModel;
   if(ctx)ctx.checked=aiIncludeContext;
   if(modelSel)modelSel.addEventListener('change',()=>{aiModel=modelSel.value;try{localStorage.setItem(AI_MODEL_KEY,aiModel)}catch(e){};setAiStatus('已切换模型：'+aiModel)});
   if(ctx)ctx.addEventListener('change',()=>{aiIncludeContext=ctx.checked;try{localStorage.setItem(AI_CONTEXT_KEY,aiIncludeContext?'1':'0')}catch(e){}});
+  if(devToggle)devToggle.checked=aiDevMode;
+  if(devToggle)devToggle.addEventListener('change',()=>{aiDevMode=devToggle.checked;try{localStorage.setItem(AI_DEV_KEY,aiDevMode?'1':'0')}catch(e){};setAiStatus(aiDevMode?'源码修改已开启：可以直接让它改软件功能':'源码修改已关闭：仅聊天与建议')});
   send.addEventListener('click',()=>sendAiMessage());
   if(stop)stop.addEventListener('click',()=>{if(aiAbort)aiAbort.abort()});
   input.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='Enter'){e.preventDefault();sendAiMessage()}});
@@ -2614,6 +2704,8 @@ function initAiUI(){
       essays.unshift({id:uid(),title:'AI 回复 · '+formatTime(now),body:m.content,images:[],createdAt:now,updatedAt:now});
       requestSave();renderEssays();showTopNotice('已存为随笔','ok');return;
     }
+    const reload=e.target.closest('button[data-ai-reload]');
+    if(reload){location.reload();return}
     const del=e.target.closest('button[data-ai-del]');
     if(del){const id=del.dataset.aiDel;if(!confirm('删除这条对话？'))return;aiMessages=aiMessages.filter(x=>x.id!==id);requestSave();renderAiMessages()}
   });
