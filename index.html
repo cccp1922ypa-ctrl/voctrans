@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Осока的笔记本">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0f1714">
-<meta name="app-version" content="2026-12-23-v18">
+<meta name="app-version" content="2026-12-23-v19">
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png">
 <title>Осока的笔记本</title>
@@ -380,8 +380,49 @@ td input[type="text"]:focus{background:var(--mint-focus);border-radius:4px}
 .ai-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
 @media (max-width:760px){.ai-chat{max-height:52vh}.ai-msg{max-width:100%}}
 </style>
+<style>
+/* v19: mode gate / hidden unlock / fullscreen */
+body.gate-open{overflow:hidden}
+.gate-screen{position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 50% 30%,rgba(125,232,191,.16),transparent 55%),var(--bg)}
+.gate-card{width:min(460px,100%);padding:28px 22px;border-radius:18px;background:var(--surface);border:1px solid var(--border);box-shadow:0 20px 60px rgba(0,0,0,.45);text-align:center}
+.gate-card img{width:84px;height:84px;border-radius:20px;object-fit:cover;margin-bottom:10px}
+.gate-card h2{margin:0 0 6px;color:var(--mint);font-size:20px}
+.gate-card p{margin:0 0 16px;color:var(--muted);font-size:13px;line-height:1.7}
+.gate-accept{display:flex;align-items:flex-start;gap:9px;text-align:left;font-size:14px;line-height:1.65;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);cursor:pointer}
+.gate-accept input{margin-top:3px;width:18px;height:18px;flex:0 0 18px;accent-color:var(--mint)}
+.gate-enter{width:100%;margin-top:14px;padding:10px;font-size:15px}
+.settings-signature{cursor:pointer}
+body.guest-mode #cloudIndicator,body.guest-mode #cloudBtn{display:none!important}
+body.guest-mode #bottomNav{grid-template-columns:repeat(2,1fr)}
+body.guest-mode #bottomNav button[data-nav="profile"]{display:none!important}
+body.guest-mode .home-card .drag-handle{display:none!important}
+body.guest-mode #view-essays .form-card{display:none!important}
+body.guest-mode #view-essays .essay-card .actions{display:none!important}
+body.guest-mode #aiDevOption{display:none!important}
+body.guest-mode button[data-ai-save]{display:none!important}
+body.guest-mode #cloudModal{display:none!important}
+body.guest-mode #view-chars,body.guest-mode #view-todos,body.guest-mode #view-photos,body.guest-mode #view-sketches,body.guest-mode #view-files,body.guest-mode #view-camera,body.guest-mode #view-profile{display:none!important}
+.video-player-wrap:fullscreen{width:100vw!important;height:100vh!important;height:100dvh!important;aspect-ratio:auto!important;border:0!important;border-radius:0!important;background:#000!important;overflow:hidden}
+.video-player-wrap:fullscreen iframe{width:100%!important;height:100%!important}
+.video-player-wrap.pseudo-fullscreen{position:fixed!important;inset:0;z-index:500;width:100vw!important;height:100vh!important;height:100dvh!important;aspect-ratio:auto!important;border:0!important;border-radius:0!important;background:#000!important;overflow:hidden}
+.video-player-wrap.pseudo-fullscreen iframe{width:100%!important;height:100%!important}
+.video-fs-exit{position:absolute!important;top:calc(8px + env(safe-area-inset-top,0px));right:calc(8px + env(safe-area-inset-right,0px));z-index:6;padding:6px 10px!important;border-radius:8px!important;background:rgba(0,0,0,.68)!important;color:#fff!important;border:1px solid rgba(255,255,255,.35)!important;font-size:12px!important;backdrop-filter:blur(8px)}
+body.video-fs-open{overflow:hidden}
+.ru-stress-vowel{position:relative;display:inline-block;line-height:1.4}
+.ru-stress-vowel::after{content:'';position:absolute;left:52%;top:.02em;width:.42em;height:.18em;border-top:.095em solid currentColor;border-radius:50%;transform:translateX(-50%) rotate(-22deg);transform-origin:center;pointer-events:none}
+</style>
 </head>
 <body>
+
+<div id="gateScreen" class="gate-screen" hidden>
+  <div class="gate-card">
+    <img src="icon.png" alt="">
+    <h2>Осока的笔记本</h2>
+    <p>进入前请先阅读并确认：</p>
+    <label class="gate-accept"><input type="checkbox" id="gateAccept"><span>我接受杜逸暄是一个香香软软的小南娘</span></label>
+    <button id="gateEnter" class="primary gate-enter" disabled>进入软件</button>
+  </div>
+</div>
 
 <header class="app-header">
   <div>
@@ -612,7 +653,8 @@ td input[type="text"]:focus{background:var(--mint-focus);border-radius:4px}
   <div class="feature-bar"><span class="feature-title">视频（Bilibili）</span></div>
   <div class="video-layout">
     <div class="video-main">
-      <div class="video-player-wrap">
+      <div class="video-player-wrap" id="videoPlayerWrap">
+        <button id="videoExitFsBtn" class="video-fs-exit" hidden>退出全屏</button>
         <iframe id="videoFrame" src="about:blank"
           allowfullscreen webkitallowfullscreen mozallowfullscreen
           allow="autoplay; fullscreen; picture-in-picture; encrypted-media; gyroscope; accelerometer"
@@ -624,6 +666,7 @@ td input[type="text"]:focus{background:var(--mint-focus);border-radius:4px}
       <div class="form-row" style="margin-top:8px">
         <button id="videoReloadBtn">重载播放器</button>
         <button id="videoModeBtn">切换播放器模式</button>
+        <button id="videoFullscreenBtn">全屏</button>
       </div>
     </div>
     <aside class="video-side">
@@ -682,7 +725,7 @@ td input[type="text"]:focus{background:var(--mint-focus);border-radius:4px}
       <div class="hint ai-top-hint">已接入 DeepSeek。聊天记录自动保存在本机并随云同步；每条 AI 回复都可以一键存为随笔。勾选「允许修改软件源码」后，也可以直接叫它新增或修复软件功能。</div>
       <div class="ai-options">
         <label><input type="checkbox" id="aiIncludeContext" checked> 携带笔记本摘要</label>
-        <label title="允许 AI 通过 GitHub 工具直接修改并提交 index.html"><input type="checkbox" id="aiDevMode" checked> 允许修改软件源码</label>
+        <label id="aiDevOption" title="允许 AI 通过 GitHub 工具直接修改并提交 index.html"><input type="checkbox" id="aiDevMode" checked> 允许修改软件源码</label>
         <label>模型
           <select id="aiModel">
             <option value="deepseek-flash">deepseek-flash（快）</option>
@@ -784,14 +827,14 @@ td input[type="text"]:focus{background:var(--mint-focus);border-radius:4px}
           <span id="musicVolumeLabel" class="hint">60%</span>
         </div>
       </div>
-      <div class="hint">只支持一首背景音乐。已用 Web Audio 接管音量，iOS/iPadOS 上也能生效。</div>
+      <div class="hint">只支持一首背景音乐。已改用 HTTPS 音频源与 Web Audio 音量控制，iOS/iPadOS 上也能生效。</div>
     </div>
 
     <div class="settings-signature">
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2026-12-23 · 13:22 (v18)</div>
+      <div>№ 2026-12-23 · 13:42 (v19)</div>
     </div>
   </div>
 </section>
@@ -883,6 +926,14 @@ td input[type="text"]:focus{background:var(--mint-focus);border-radius:4px}
   </div>
 </div>
 
+<div id="unlockModal" class="modal" hidden>
+  <div class="modal-card" style="width:min(430px,100%)">
+    <div class="modal-head"><strong>解锁完整功能</strong><button id="unlockClose">✕</button></div>
+    <div class="form-row"><input type="password" id="unlockCode" inputmode="numeric" autocomplete="off" placeholder="输入访问密码" style="flex:1;min-width:180px"><button class="primary" id="unlockSubmit">解锁</button></div>
+    <div class="hint" id="unlockMsg"></div>
+  </div>
+</div>
+
 <script>
 const APP_VERSION=document.querySelector('meta[name="app-version"]')?.content||'unknown';
 const ROWS_KEY='hanconlang-rows-v1',ESSAYS_KEY='hanconlang-essays-v1',META_KEY='hanconlang-meta-v1',
@@ -947,6 +998,12 @@ let activeView='home';
 let filter='',editingEssayId=null,essayDraftImages=[],prevPersistedStr='',persistTimer=null;
 let photoQuery='',photoTagFilter='',editingPhotoId=null;
 let cloud={...DEFAULT_CLOUD},branchReadyFor='',cloudTimer=null,cloudSyncing=false,cloudDirty=false;
+const FULL_ACCESS_KEY='osoka-full-access-v1';
+const ACCESS_PASSWORD='279183';
+let guestMode=true;
+try{guestMode=localStorage.getItem(FULL_ACCESS_KEY)!=='1'}catch(e){}
+const GUEST_FEATURE_IDS=['essays','web','video','study','ai'];
+const GUEST_VIEW_IDS=['home','essays','web','video','study','settings','ai'];
 
 const uid=()=>Math.random().toString(36).slice(2,10);
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -1129,8 +1186,12 @@ function initWebAudioForBgm(){
   }catch(e){}
 }
 function getMusicSrc(){
-  if(settings.musicUrl)return settings.musicUrl;
-  if(settings.musicId)return `https://music.163.com/song/media/outer/url?id=${encodeURIComponent(settings.musicId)}.mp3`;
+  if(settings.musicUrl){
+    const m=String(settings.musicUrl).match(/music\.163\.com\/song\/media\/outer\/url\?.*\bid=(\d+)/);
+    if(m)return 'https://api.injahow.cn/meting/?type=url&id='+encodeURIComponent(m[1])+'&server=netease';
+    return settings.musicUrl;
+  }
+  if(settings.musicId)return 'https://api.injahow.cn/meting/?type=url&id='+encodeURIComponent(settings.musicId)+'&server=netease';
   return '';
 }
 function updateBgmButton(){
@@ -1180,10 +1241,10 @@ function applyAppearance(){
 
 function renderHome(){
   const grid=document.getElementById('homeGrid');
-  grid.innerHTML=featureOrder.map(id=>{
+  grid.innerHTML=featureOrder.filter(id=>!guestMode||GUEST_FEATURE_IDS.includes(id)).map(id=>{
     const f=FEATURES[id];if(!f)return '';
     return `<div class="home-card glass-card" data-feature="${id}">
-      <span class="drag-handle" title="拖动排序">⋮⋮</span>
+      ${guestMode?'':'<span class="drag-handle" title="拖动排序">⋮⋮</span>'}
       <span class="card-icon">${SVG_ICONS[id]||''}</span>
       <span class="card-name">${esc(f.name)}</span>
       <span class="card-desc">${esc(f.desc)}</span>
@@ -1191,6 +1252,8 @@ function renderHome(){
   }).join('');
 }
 function showView(name){
+  if(guestMode&&!GUEST_VIEW_IDS.includes(name))name='home';
+  if(name!=='video')exitVideoFullscreenIfNeeded();
   activeView=name;
   document.getElementById('homeView').hidden=name!=='home';
   document.querySelectorAll('.feature-view').forEach(v=>{v.hidden=v.id!=='view-'+name});
@@ -1257,6 +1320,7 @@ function endCardDrag(){
   if(newOrder.length){featureOrder=normalizeOrder(newOrder);requestSave()}
 }
 homeGrid.addEventListener('pointerdown',e=>{
+  if(guestMode)return;
   const handle=e.target.closest('.drag-handle');if(!handle)return;
   e.preventDefault();const card=handle.closest('.home-card');if(card)startCardDrag(card,e);
 });
@@ -1545,6 +1609,7 @@ function updateEssayEditorState(){
   else{hint.textContent='';cancel.hidden=true;pub.textContent='发布'}
 }
 document.getElementById('essayPublish').addEventListener('click',()=>{
+  if(guestMode)return;
   const title=document.getElementById('essayTitle').value.trim(),body=document.getElementById('essayBody').value.trim();
   if(!title&&!body&&!essayDraftImages.length)return alert('标题、正文或图片至少填一个。');
   const now=new Date().toISOString();
@@ -1563,6 +1628,7 @@ document.getElementById('essayList').addEventListener('click',e=>{
   const zoom=e.target.closest('img[data-zoom]');if(zoom){openLightbox(zoom.dataset.zoom);return}
   const editBtn=e.target.closest('button[data-edit]');
   if(editBtn){
+    if(guestMode)return;
     const essay=essays.find(x=>x.id===editBtn.dataset.edit);if(!essay)return;
     editingEssayId=essay.id;essayDraftImages=(essay.images||[]).slice();
     document.getElementById('essayTitle').value=essay.title;document.getElementById('essayBody').value=essay.body;
@@ -1571,6 +1637,7 @@ document.getElementById('essayList').addEventListener('click',e=>{
   }
   const delBtn=e.target.closest('button[data-del-essay]');
   if(delBtn){
+    if(guestMode)return;
     const eid=delBtn.dataset.delEssay;if(!confirm('删除这篇随笔？'))return;
     essays=essays.filter(x=>x.id!==eid);
     if(editingEssayId===eid){editingEssayId=null;essayDraftImages=[];document.getElementById('essayTitle').value='';document.getElementById('essayBody').value='';renderComposerImages();updateEssayEditorState()}
@@ -1945,6 +2012,7 @@ function buildPlayerUrl(v,mode=0){
   return 'https://player.bilibili.com/player.html?'+p.toString();
 }
 function resetVideoPlayer(){
+  exitVideoFullscreenIfNeeded();
   currentVideoId='';const frame=document.getElementById('videoFrame');frame.src='about:blank';
   document.getElementById('videoEmpty').hidden=false;document.getElementById('videoCurrent').textContent='';
   renderVideoList();
@@ -2032,6 +2100,46 @@ document.getElementById('videoModeBtn').addEventListener('click',()=>{
   showTopNotice('已切换为播放器模式 '+(videoMode===0?'标准 player.bilibili.com':'HTML5 移动播放器')+'。','info');
   if(currentVideoId)playVideo(currentVideoId);
 });
+
+function videoFsElement(){return document.fullscreenElement||document.webkitFullscreenElement||null}
+function syncVideoFsUi(){
+  const wrap=document.getElementById('videoPlayerWrap');if(!wrap)return;
+  const active=(videoFsElement()===wrap)||wrap.classList.contains('pseudo-fullscreen');
+  const btn=document.getElementById('videoFullscreenBtn');if(btn)btn.textContent=active?'退出全屏':'全屏';
+  const x=document.getElementById('videoExitFsBtn');if(x)x.hidden=!active;
+  document.body.classList.toggle('video-fs-open',!!(active&&wrap.classList.contains('pseudo-fullscreen')));
+}
+function exitVideoFullscreenIfNeeded(){
+  const wrap=document.getElementById('videoPlayerWrap');if(!wrap)return;
+  if(wrap.classList.contains('pseudo-fullscreen')){wrap.classList.remove('pseudo-fullscreen');document.body.classList.remove('video-fs-open')}
+  const fsEl=videoFsElement();
+  if(fsEl===wrap){try{if(document.exitFullscreen)document.exitFullscreen();else if(document.webkitExitFullscreen)document.webkitExitFullscreen()}catch(e){}}
+  syncVideoFsUi();
+}
+async function toggleVideoFullscreen(){
+  const wrap=document.getElementById('videoPlayerWrap');if(!wrap)return;
+  const fsEl=videoFsElement();
+  if(fsEl===wrap||wrap.classList.contains('pseudo-fullscreen')){exitVideoFullscreenIfNeeded();return}
+  if(!currentVideoId){showTopNotice('请先选择一个视频再全屏。','warn');return}
+  const req=wrap.requestFullscreen||wrap.webkitRequestFullscreen;
+  if(req){try{const ret=req.call(wrap);if(ret&&ret.then)await ret}catch(e){}}
+  if(videoFsElement()===wrap||document.webkitFullscreenElement===wrap){syncVideoFsUi();return}
+  wrap.classList.add('pseudo-fullscreen');document.body.classList.add('video-fs-open');syncVideoFsUi();
+}
+document.getElementById('videoFullscreenBtn').addEventListener('click',toggleVideoFullscreen);
+document.getElementById('videoExitFsBtn').addEventListener('click',exitVideoFullscreenIfNeeded);
+document.addEventListener('fullscreenchange',syncVideoFsUi);
+document.addEventListener('webkitfullscreenchange',syncVideoFsUi);
+function stressWordToHtml(word){
+  let out='',i=0;
+  while(i<word.length){
+    const ch=word[i];
+    if(word[i+1]==='\u0301'){out+='<span class="ru-stress-vowel">'+esc(ch)+'</span>';i+=2;continue}
+    if(ch==='\u0301'){i++;continue}
+    out+=esc(ch);i++;
+  }
+  return out;
+}
 
 /* 学习：标明出处和来源 */
 const STUDY_BUILTIN=[
@@ -2275,7 +2383,7 @@ function updateWordBanner(){
   let idx;do{idx=Math.floor(Math.random()*WORD_LIST.length)}while(WORD_LIST.length>1&&idx===lastWordIdx);
   lastWordIdx=idx;const w=WORD_LIST[idx];
   document.getElementById('wordLang').textContent=w.lang==='ru'?'🇷🇺':'🇬🇧';
-  document.getElementById('wordText').textContent=w.word+' — '+w.meaning;
+  document.getElementById('wordText').innerHTML=(w.lang==='ru'?stressWordToHtml(w.word):esc(w.word))+' — '+esc(w.meaning);
   updateBannerHeight();
 }
 function updateBannerHeight(){
@@ -2352,6 +2460,7 @@ function translateGhError(status,apiMsg){
   return apiMsg?apiMsg+' (HTTP '+status+')':'GitHub API 错误 HTTP '+status;
 }
 function loadCloudConfig(){
+  if(guestMode){cloud={token:'',owner:'',repo:'',branch:'data'};branchReadyFor='';return}
   // 内嵌凭据模式：所有设备统一使用程序内置的解码结果，并覆盖旧版保存在本机的 Token。
   cloud={...DEFAULT_CLOUD};branchReadyFor='';
   try{localStorage.setItem(CLOUD_KEY,JSON.stringify(cloud))}catch(e){}
@@ -2413,11 +2522,11 @@ async function putCloudFile(dataObj,retry=3){
   return res.json();
 }
 function queueCloudPush(delay=1200){
-  if(!cloud.token)return;cloudDirty=true;clearTimeout(cloudTimer);
+  if(guestMode||!cloud.token)return;cloudDirty=true;clearTimeout(cloudTimer);
   cloudTimer=setTimeout(()=>{cloudTimer=null;runCloudPush()},delay);setCloudIndicator('pending');
 }
 async function runCloudPush(){
-  if(!cloud.token||!cloudDirty||cloudSyncing)return;
+  if(guestMode||!cloud.token||!cloudDirty||cloudSyncing)return;
   cloudSyncing=true;cloudDirty=false;clearTimeout(cloudTimer);cloudTimer=null;setCloudIndicator('syncing');
   try{
     const updatedAt=Date.now();
@@ -2429,6 +2538,7 @@ async function runCloudPush(){
   finally{cloudSyncing=false;if(cloudDirty){clearTimeout(cloudTimer);cloudTimer=setTimeout(()=>{cloudTimer=null;runCloudPush()},1200)}}
 }
 async function pullFromCloud({manual=false,silent=false,force=false}={}){
+  if(guestMode)return false;
   if(!cloud.token){if(manual)alert('未配置 Token。');return false}
   if(cloudSyncing)return false;
   setCloudIndicator('syncing');
@@ -2457,6 +2567,7 @@ async function pullFromCloud({manual=false,silent=false,force=false}={}){
   }catch(e){setCloudIndicator('err',e.message);if(manual)showTopNotice('拉取失败：'+e.message,'error');return false}
 }
 async function syncTick(){
+  if(guestMode)return;
   if(document.visibilityState!=='visible'||!navigator.onLine)return;
   if(!cloud.token||cloudSyncing)return;
   if(cloudDirty||cloudTimer)await runCloudPush();
@@ -2469,6 +2580,7 @@ function updateCloudUI(){
   if(cloud.token&&cloud.owner&&cloud.repo)setCloudIndicator('synced','已连接');else setCloudIndicator('none');
 }
 function openCloudModal(){
+  if(guestMode)return;
   document.getElementById('cloudRepo').value=cloud.owner&&cloud.repo?`${cloud.owner}/${cloud.repo}`:'cccp1922ypa-ctrl/voctrans';
   document.getElementById('cloudBranch').value=cloud.branch||'data';
   document.getElementById('cloudToken').value=cloud.token||'';
@@ -2520,6 +2632,7 @@ let aiModel='deepseek-flash';
 let aiIncludeContext=true;
 let aiDevMode=true;
 try{const m=localStorage.getItem(AI_MODEL_KEY);if(m==='deepseek-flash'||m==='deepseek-v4-pro')aiModel=m;const c=localStorage.getItem(AI_CONTEXT_KEY);if(c==='0')aiIncludeContext=false;const d=localStorage.getItem(AI_DEV_KEY);if(d==='0')aiDevMode=false}catch(e){}
+if(guestMode)aiDevMode=false;
 
 function normalizeAiMessage(m){
   m=m||{};
@@ -2554,7 +2667,7 @@ function renderAiMessages(){
   <div class="ai-msg-head"><span>${who}${m.role==='assistant'&&m.model?' · '+esc(m.model):''}</span><span>${esc(tm)}</span></div>
   ${m.role==='assistant'&&m.reasoning?`<details><summary>查看思考过程</summary><div class="ai-reasoning">${esc(m.reasoning)}</div></details>`:''}
   <div class="ai-msg-body">${esc(m.content)}</div>
-  <div class="ai-msg-actions">${m.role==='assistant'&&m.content?`<button type="button" data-ai-save="${esc(m.id)}">存为随笔</button>`:''}${m.codeChanged?'<button type="button" data-ai-reload="1">刷新页面</button>':''}<button type="button" data-ai-del="${esc(m.id)}">删除</button></div>
+  <div class="ai-msg-actions">${m.role==='assistant'&&m.content&&!guestMode?`<button type="button" data-ai-save="${esc(m.id)}">存为随笔</button>`:''}${m.codeChanged?'<button type="button" data-ai-reload="1">刷新页面</button>':''}<button type="button" data-ai-del="${esc(m.id)}">删除</button></div>
 </div>`;
   }).join('')+(aiBusy?'<div class="ai-pending">DeepSeek 正在思考…</div>':'');
   box.scrollTop=box.scrollHeight;
@@ -2637,12 +2750,12 @@ async function sendAiMessage(preset){
   aiMessages.push(normalizeAiMessage({role:'user',content:text}));
   if(aiMessages.length>200)aiMessages=aiMessages.slice(-200);
   if(input&&preset===undefined)input.value='';
-  aiBusy=true;aiAbort=new AbortController();aiStatusText=aiDevMode?'DeepSeek 正在思考…':'正在等待 DeepSeek 回复…';
+  aiBusy=true;aiAbort=new AbortController();aiStatusText=(aiDevMode&&!guestMode)?'DeepSeek 正在思考…':'正在等待 DeepSeek 回复…';
   updateAiControls();renderAiMessages();requestSave();
   const started=Date.now();let changed=false;
-  const sys=(aiDevMode?AI_DEV_PROMPT:AI_SYSTEM_PROMPT)+(aiIncludeContext?'\n\n'+buildAiNotebookSummary():'');
+  const sys=((aiDevMode&&!guestMode)?AI_DEV_PROMPT:AI_SYSTEM_PROMPT)+(aiIncludeContext?'\n\n'+buildAiNotebookSummary():'');
   try{
-    if(aiDevMode){
+    if(aiDevMode&&!guestMode){
       const convo=[{role:'system',content:sys},...aiMessages.slice(-24).map(m=>({role:m.role,content:m.content}))];
       let finalMsg=null,lastReasoning='';
       for(let round=0;round<8;round++){
@@ -2691,7 +2804,7 @@ function initAiUI(){
   if(modelSel)modelSel.addEventListener('change',()=>{aiModel=modelSel.value;try{localStorage.setItem(AI_MODEL_KEY,aiModel)}catch(e){};setAiStatus('已切换模型：'+aiModel)});
   if(ctx)ctx.addEventListener('change',()=>{aiIncludeContext=ctx.checked;try{localStorage.setItem(AI_CONTEXT_KEY,aiIncludeContext?'1':'0')}catch(e){}});
   if(devToggle)devToggle.checked=aiDevMode;
-  if(devToggle)devToggle.addEventListener('change',()=>{aiDevMode=devToggle.checked;try{localStorage.setItem(AI_DEV_KEY,aiDevMode?'1':'0')}catch(e){};setAiStatus(aiDevMode?'源码修改已开启：可以直接让它改软件功能':'源码修改已关闭：仅聊天与建议')});
+  if(devToggle)devToggle.addEventListener('change',()=>{if(guestMode){devToggle.checked=false;aiDevMode=false;return}aiDevMode=devToggle.checked;try{localStorage.setItem(AI_DEV_KEY,aiDevMode?'1':'0')}catch(e){};setAiStatus(aiDevMode?'源码修改已开启：可以直接让它改软件功能':'源码修改已关闭：仅聊天与建议')});
   send.addEventListener('click',()=>sendAiMessage());
   if(stop)stop.addEventListener('click',()=>{if(aiAbort)aiAbort.abort()});
   input.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='Enter'){e.preventDefault();sendAiMessage()}});
@@ -2699,6 +2812,7 @@ function initAiUI(){
   chat.addEventListener('click',e=>{
     const save=e.target.closest('button[data-ai-save]');
     if(save){
+      if(guestMode)return;
       const m=aiMessages.find(x=>x.id===save.dataset.aiSave);if(!m||!m.content)return;
       const now=new Date().toISOString();
       essays.unshift({id:uid(),title:'AI 回复 · '+formatTime(now),body:m.content,images:[],createdAt:now,updatedAt:now});
@@ -2713,6 +2827,50 @@ function initAiUI(){
   renderAiMessages();updateAiControls();
 }
 initAiUI();
+function applyAccessMode(){
+  const body=document.body;
+  body.classList.toggle('guest-mode',guestMode);
+  const gate=document.getElementById('gateScreen');
+  if(guestMode){
+    if(gate)gate.hidden=false;
+    body.classList.add('gate-open');
+    const sub=document.querySelector('header.app-header p');if(sub)sub.textContent='主页 · 随笔 · 浏览器 · 视频 · 学习 · 设置 · AI 助手';
+    const hh=document.querySelector('.home-header .hint');if(hh)hh.textContent='点卡片进入允许的功能；底部栏可回主页与设置。';
+    const dt=document.getElementById('aiDevMode');if(dt&&dt.parentElement){dt.checked=false;dt.parentElement.hidden=true}
+    const hint=document.querySelector('.ai-top-hint');if(hint)hint.textContent='已接入 DeepSeek。当前为受限模式：聊天记录仅保存在本机，不上传云端；源码修改已禁用。';
+    document.getElementById('cloudIndicator').hidden=true;
+    document.getElementById('cloudBtn').hidden=true;
+    const pb=document.querySelector('#bottomNav button[data-nav="profile"]');if(pb)pb.hidden=true;
+    document.querySelectorAll('.feature-view').forEach(v=>{const id=v.id.replace('view-','');if(!GUEST_VIEW_IDS.includes(id))v.hidden=true});
+  }else{
+    if(gate)gate.hidden=true;
+    body.classList.remove('gate-open');
+  }
+}
+function initAccessMode(){
+  const gate=document.getElementById('gateScreen'),accept=document.getElementById('gateAccept'),enter=document.getElementById('gateEnter');
+  if(gate&&accept&&enter){
+    const sync=()=>{enter.disabled=!accept.checked};
+    accept.addEventListener('change',sync);sync();
+    enter.addEventListener('click',()=>{if(!accept.checked)return;gate.hidden=true;document.body.classList.remove('gate-open')});
+  }
+  const sig=document.querySelector('.settings-signature');
+  const modal=document.getElementById('unlockModal'),input=document.getElementById('unlockCode'),msg=document.getElementById('unlockMsg'),submit=document.getElementById('unlockSubmit'),close=document.getElementById('unlockClose');
+  if(!sig||!modal||!input||!msg||!submit||!close)return;
+  const shut=()=>{modal.hidden=true;input.value='';msg.textContent=''};
+  const trial=()=>{
+    if(input.value.trim()!==ACCESS_PASSWORD){msg.textContent='密码不正确，请重试';input.select();return}
+    try{localStorage.setItem(FULL_ACCESS_KEY,'1')}catch(e){}
+    msg.textContent='密码正确，正在解锁完整功能…';
+    setTimeout(()=>location.reload(),350);
+  };
+  sig.addEventListener('click',()=>{if(!guestMode)return;input.value='';msg.textContent='';modal.hidden=false;setTimeout(()=>input.focus(),50)});
+  submit.addEventListener('click',trial);
+  input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();trial()}});
+  close.addEventListener('click',shut);
+  modal.addEventListener('click',e=>{if(e.target===modal)shut()});
+}
+applyAccessMode();initAccessMode();
 
 loadCloudConfig();
 loadLocal();
@@ -2728,7 +2886,7 @@ initWordBanner();
 initStudy();
 showView('home');
 
-if(cloud.token){
+if(cloud.token&&!guestMode){
   setCloudIndicator('synced','已连接');
   setTimeout(async()=>{
     const localEmpty=rows.length===0&&essays.length===0&&todos.length===0&&photos.length===0&&sketches.length===0&&files.length===0&&aiMessages.length===0;
