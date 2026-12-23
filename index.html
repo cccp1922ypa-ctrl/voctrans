@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Осока的笔记本">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0f1714">
-<meta name="app-version" content="2026-12-23-v16">
+<meta name="app-version" content="2026-12-23-v17">
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png">
 <title>Осока的笔记本</title>
@@ -355,6 +355,31 @@ td input[type="text"]:focus{background:var(--mint-focus);border-radius:4px}
   .video-layout{margin-top:8px}
 }
 </style>
+<style>
+.ai-panel .form-card{padding:14px}
+.ai-top-hint{margin-bottom:10px}
+.ai-options{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:8px 0 10px;font-size:13px;color:var(--muted)}
+.ai-options label{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ai-options select{padding:4px 8px;font-size:13px}
+.ai-chat{display:flex;flex-direction:column;gap:10px;max-height:56vh;overflow-y:auto;padding:8px 2px;margin:8px 0;scroll-behavior:smooth}
+.ai-chat .empty-tip{padding:18px 10px}
+.ai-msg{max-width:94%;padding:9px 12px;border-radius:12px;border:1px solid var(--border);font-size:14px;line-height:1.65;word-break:break-word}
+.ai-msg.user{align-self:flex-end;background:var(--mint-focus);border-color:var(--mint-strong)}
+.ai-msg.assistant{align-self:flex-start;background:var(--surface);border-color:var(--border)}
+.ai-msg-head{display:flex;justify-content:space-between;gap:12px;font-size:11px;color:var(--muted);margin-bottom:4px}
+.ai-msg-body{white-space:pre-wrap;word-break:break-word}
+.ai-msg details{margin:0 0 6px;font-size:12px;color:var(--muted)}
+.ai-msg details summary{cursor:pointer}
+.ai-reasoning{white-space:pre-wrap;line-height:1.55;margin-top:4px;max-height:240px;overflow:auto;padding:6px 8px;border-radius:6px;background:var(--surface-2)}
+.ai-msg-actions{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;margin-top:6px}
+.ai-msg-actions button{padding:2px 7px;font-size:11px;border-radius:5px;color:var(--muted)}
+.ai-pending{align-self:flex-start;color:var(--muted);font-size:13px;padding:6px 10px}
+.ai-prompt-row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.ai-prompt-row button{padding:4px 9px;font-size:12px;border-radius:999px;color:var(--mint);border-color:var(--mint-strong);background:var(--mint-focus)}
+.ai-compose textarea{width:100%;min-height:74px;resize:vertical;line-height:1.55}
+.ai-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+@media (max-width:760px){.ai-chat{max-height:52vh}.ai-msg{max-width:100%}}
+</style>
 </head>
 <body>
 
@@ -650,6 +675,38 @@ td input[type="text"]:focus{background:var(--mint-focus);border-radius:4px}
   </div>
 </section>
 
+<section id="view-ai" class="feature-view" hidden>
+  <div class="feature-bar"><span class="feature-title">AI 助手</span><span class="spacer"></span><span class="hint" id="aiHeaderHint">DeepSeek · 内嵌</span></div>
+  <div class="panel-inner">
+    <div class="form-card">
+      <div class="hint ai-top-hint">已接入 DeepSeek。聊天记录自动保存在本机并随云同步；每条 AI 回复都可以一键存为随笔。</div>
+      <div class="ai-options">
+        <label><input type="checkbox" id="aiIncludeContext" checked> 携带笔记本摘要</label>
+        <label>模型
+          <select id="aiModel">
+            <option value="deepseek-flash">deepseek-flash（快）</option>
+            <option value="deepseek-v4-pro">deepseek-v4-pro（强推理）</option>
+          </select>
+        </label>
+      </div>
+      <div class="ai-chat" id="aiChat"></div>
+      <div class="ai-prompt-row" id="aiPresets">
+        <button type="button" data-ai-prompt="帮我总结一下现在的字表、待办和随笔。">总结笔记本</button>
+        <button type="button" data-ai-prompt="根据我现有的待办，帮我整理出今天最重要的几件事。">整理待办</button>
+        <button type="button" data-ai-prompt="看一下这个笔记本现有的功能，给我 3 条具体的改进建议。">改进建议</button>
+      </div>
+      <div class="form-row ai-compose"><textarea id="aiInput" rows="3" placeholder="给 AI 发消息…例如：帮我起草一篇今天的随笔"></textarea></div>
+      <div class="ai-actions">
+        <button class="primary" id="aiSend">发送</button>
+        <button id="aiStop" hidden>停止</button>
+        <span class="spacer"></span>
+        <span class="hint" id="aiStatus"></span>
+        <button id="aiClear">清空对话</button>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section id="view-profile" class="feature-view" hidden>
   <div class="feature-bar"><span class="feature-title">个人</span></div>
   <div class="profile-empty">
@@ -733,7 +790,7 @@ td input[type="text"]:focus{background:var(--mint-focus);border-radius:4px}
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2026-12-23 · 13:00 (v16)</div>
+      <div>№ 2026-12-23 · 13:17 (v17)</div>
     </div>
   </div>
 </section>
@@ -860,7 +917,8 @@ const SVG_ICONS={
   files:'<svg viewBox="0 0 24 24"><path d="M4 7h6l2 2h8v10H4z"/></svg>',
   camera:'<svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="12" rx="2"/><circle cx="12" cy="13" r="3"/><path d="M8 7l1.5-2h5L16 7"/></svg>',
   video:'<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M10 9l5 3-5 3V9z"/></svg>',
-  study:'<svg viewBox="0 0 24 24"><path d="M5 5h6v14H5zM13 5h6v14h-6"/><path d="M8 9h1M16 9h1"/></svg>'
+  study:'<svg viewBox="0 0 24 24"><path d="M5 5h6v14H5zM13 5h6v14h-6"/><path d="M8 9h1M16 9h1"/></svg>',
+  ai:'<svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="13" rx="3"/><path d="M12 3v3M8 12h.01M16 12h.01M8 16h8"/></svg>'
 };
 
 const FEATURES={
@@ -873,11 +931,13 @@ const FEATURES={
   files:{name:'存储',desc:'任意格式文件'},
   camera:{name:'相机',desc:'拍照 / 扫码'},
   video:{name:'视频',desc:'仅名单内 UP 主'},
-  study:{name:'学习',desc:'重要论述摘抄'}
+  study:{name:'学习',desc:'重要论述摘抄'},
+  ai:{name:'AI 助手',desc:'DeepSeek 聊天与修改建议'}
 };
-const DEFAULT_ORDER=['chars','todos','essays','photos','sketches','web','files','camera','video','study'];
+const DEFAULT_ORDER=['chars','todos','essays','photos','sketches','web','files','camera','video','study','ai'];
 
 let rows=[],essays=[],todos=[],photos=[],sketches=[],bookmarks=[],files=[];
+let aiMessages=[];
 let featureOrder=DEFAULT_ORDER.slice();
 let allowedUps=[],videos=[],currentVideoId='',videoMode=0;
 let studyState={month:'',quotes:[],lastCheck:'',index:0,lastChannel:''};
@@ -963,7 +1023,7 @@ function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open
 async function idbSet(key,value){try{const db=await openDB();return new Promise((res,rej)=>{const tx=db.transaction(IDB_STORE,'readwrite');tx.objectStore(IDB_STORE).put(value,key);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)})}catch(e){}}
 async function idbGet(key){try{const db=await openDB();return new Promise((res,rej)=>{const tx=db.transaction(IDB_STORE,'readonly');const req=tx.objectStore(IDB_STORE).get(key);req.onsuccess=()=>res(req.result);req.onerror=()=>rej(req.error)})}catch(e){}}
 
-function getState(){return{rows,essays,todos,photos,sketches,bookmarks,files,featureOrder,allowedUps,videos,settings,studyState}}
+function getState(){return{rows,essays,todos,photos,sketches,bookmarks,files,featureOrder,allowedUps,videos,settings,studyState,aiMessages}}
 function applyState(s){
   s=s||{};
   rows=Array.isArray(s.rows)?s.rows.map(normalizeRow):[];
@@ -978,6 +1038,7 @@ function applyState(s){
   videos=Array.isArray(s.videos)?s.videos.map(normalizeVideo):[];
   settings=normalizeSettings(s.settings);
   studyState=normalizeStudy(s.studyState);
+  aiMessages=Array.isArray(s.aiMessages)?s.aiMessages.map(normalizeAiMessage):[];
   if(currentVideoId&&!videos.some(v=>v.id===currentVideoId))currentVideoId='';
 }
 function loadLocal(){
@@ -989,7 +1050,7 @@ function loadLocal(){
       essays=re?JSON.parse(re).map(normalizeEssay):[];
     }catch(e){rows=[];essays=[]}
     todos=[];photos=[];sketches=[];bookmarks=[];files=[];allowedUps=[];videos=[];
-    featureOrder=DEFAULT_ORDER.slice();settings=defaultSettings();studyState=normalizeStudy({});
+    featureOrder=DEFAULT_ORDER.slice();settings=defaultSettings();studyState=normalizeStudy({});aiMessages=[];
   }
   try{const raw=localStorage.getItem(STUDY_KEY);if(raw&&(!studyState.quotes.length))studyState=normalizeStudy(JSON.parse(raw))}catch(e){}
   prevPersistedStr=JSON.stringify(getState());
@@ -998,7 +1059,7 @@ async function hydrateFromIDB(){
   const state=await idbGet('state');if(!state||!Array.isArray(state.rows))return;
   let localUpdated=0;try{localUpdated=JSON.parse(localStorage.getItem(META_KEY)||'{}').updatedAt||0}catch(e){}
   const idbUpdated=state.updatedAt||0;
-  const localEmpty=rows.length===0&&essays.length===0&&todos.length===0&&photos.length===0&&sketches.length===0&&files.length===0;
+  const localEmpty=rows.length===0&&essays.length===0&&todos.length===0&&photos.length===0&&sketches.length===0&&files.length===0&&aiMessages.length===0;
   if(localEmpty||idbUpdated>localUpdated+1000){
     applyState(state);persistLocal({updatedAt:idbUpdated,skipBackup:true,skipCloud:true});
     applyAppearance();renderAll();renderStudy();
@@ -1136,6 +1197,7 @@ function showView(name){
   if(name==='video')renderVideoAll();
   if(name==='settings')renderSettingsUI();
   if(name==='study')renderStudy();
+  if(name==='ai')renderAiMessages();
   document.querySelectorAll('#bottomNav button').forEach(b=>{
     const n=b.dataset.nav;
     b.classList.toggle('active',n===name||(n==='home'&&name==='home'));
@@ -1200,7 +1262,7 @@ homeGrid.addEventListener('pointerdown',e=>{
 
 function renderAll(){
   renderHome();renderRows();renderTodos();renderEssays();renderPhotos();
-  renderSketches();renderBookmarks();renderFiles();renderVideoAll();renderSettingsUI();renderStudy();
+  renderSketches();renderBookmarks();renderFiles();renderVideoAll();renderSettingsUI();renderStudy();renderAiMessages();
 }
 
 function makeCanvasController(canvasId,viewportId,transformId,zoomLabelId){
@@ -2378,7 +2440,7 @@ async function pullFromCloud({manual=false,silent=false,force=false}={}){
     }
     const cloudData=file.data||{},cloudUpdated=cloudData.updatedAt||0;
     let localUpdated=0;try{localUpdated=JSON.parse(localStorage.getItem(META_KEY)||'{}').updatedAt||0}catch(e){}
-    const localEmpty=rows.length===0&&essays.length===0&&todos.length===0&&photos.length===0&&sketches.length===0&&files.length===0;
+    const localEmpty=rows.length===0&&essays.length===0&&todos.length===0&&photos.length===0&&sketches.length===0&&files.length===0&&aiMessages.length===0;
     if(!force&&!localEmpty&&cloudUpdated<=localUpdated+500){
       setCloudIndicator('synced','本地最新');
       if(localUpdated>cloudUpdated+500)queueCloudPush(300);
@@ -2438,6 +2500,128 @@ document.getElementById('cloudDisconnect').addEventListener('click',()=>{
 document.getElementById('cloudPushBtn').addEventListener('click',async()=>{if(!cloud.token)return;cloudDirty=true;await runCloudPush();document.getElementById('cloudMsg').textContent='已上传/重试完成'});
 document.getElementById('cloudPullBtn').addEventListener('click',async()=>{if(!cloud.token)return;const ok=await pullFromCloud({manual:true,silent:true,force:true});document.getElementById('cloudMsg').textContent=ok?'已从云端拉取':'拉取失败'});
 
+/* ================= AI 助手（DeepSeek） ================= */
+const AI_ENDPOINT='https://api.deepseek.com/chat/completions';
+const AI_MODEL_KEY='osoka-ai-model-v1',AI_CONTEXT_KEY='osoka-ai-context-v1';
+const AI_SYSTEM_PROMPT='你是内嵌在「Осока的笔记本」里的 DeepSeek 助手。请用中文简洁、友善地回答，可使用 Markdown。你可以帮助用户总结字表和待办、整理或起草可发布为随笔的文本、分析当前笔记并给出具体建议。你只能通过文字回答，不能直接点击页面或写入笔记；如果用户要求修改，请直接给出修改后的文本或明确的操作步骤，不要声称已经替他修改了数据。';
+const _aiSealKey='Osoka-AI-DeepSeek-2026-12-23';
+const _aiSealParts=[
+  'kGUH1AWQ4FGng=',
+  'PBhCUwJJdXoaIlRWFmAEUQgVAwlRUksECk'
+];
+function _openDeepSeekKey(){
+  const bin=atob(_aiSealParts.slice().reverse().join(''));
+  let out='';for(let i=0;i<bin.length;i++)out+=String.fromCharCode(bin.charCodeAt(i)^_aiSealKey.charCodeAt(i%_aiSealKey.length));
+  return out;
+}
+let aiBusy=false,aiAbort=null,aiStatusText='已就绪，可以向 DeepSeek 提问。';
+let aiModel='deepseek-flash';
+let aiIncludeContext=true;
+try{const m=localStorage.getItem(AI_MODEL_KEY);if(m==='deepseek-flash'||m==='deepseek-v4-pro')aiModel=m;const c=localStorage.getItem(AI_CONTEXT_KEY);if(c==='0')aiIncludeContext=false}catch(e){}
+
+function normalizeAiMessage(m){
+  m=m||{};
+  return{id:m.id||uid(),role:m.role==='assistant'?'assistant':'user',content:String(m.content||''),reasoning:String(m.reasoning||''),model:String(m.model||''),createdAt:m.createdAt||new Date().toISOString()};
+}
+function buildAiNotebookSummary(){
+  const L=[];
+  L.push('【笔记本当前摘要】');
+  L.push('应用：Осока的笔记本');
+  L.push('汉语改字：共 '+rows.length+' 条');
+  rows.slice(0,80).forEach(r=>L.push('- '+(r.meaning||'（未填释义）')+' ｜ 汉字转写:'+(r.trans||'')+' ｜ 拉丁:'+(r.latin||'')+(r.drawing?' ｜ 有新字图':'')));
+  if(rows.length>80)L.push('…其余 '+(rows.length-80)+' 条省略');
+  L.push('待办：共 '+todos.length+' 条');
+  todos.slice(0,80).forEach(t=>L.push('- ['+(t.done?'已完成':'未完成')+'] '+t.text+(t.due?'（'+t.due+'）':'')));
+  if(todos.length>80)L.push('…其余 '+(todos.length-80)+' 条省略');
+  L.push('随笔：共 '+essays.length+' 篇');
+  essays.slice(0,10).forEach(e=>{const body=(e.body||'').replace(/\s+/g,' ').slice(0,350);L.push('- 《'+(e.title||'无题')+'》 '+body+((e.body||'').length>350?'…':''))});
+  L.push('照片：'+photos.length+' 张；手写：'+sketches.length+' 份；文件：'+files.length+' 个');
+  if(videos.length)L.push('视频：'+videos.map(v=>v.title||v.bvid).slice(0,20).join('、'));
+  L.push('首页功能顺序：'+featureOrder.map(id=>FEATURES[id]?FEATURES[id].name:id).join(' → '));
+  L.push('当前页面：'+activeView);
+  return L.join('\n').slice(0,12000);
+}
+function setAiStatus(text){aiStatusText=text||'';const el=document.getElementById('aiStatus');if(el)el.textContent=aiStatusText}
+function renderAiMessages(){
+  const box=document.getElementById('aiChat');if(!box)return;
+  if(!aiMessages.length){box.innerHTML='<div class="empty-tip">还没有对话。直接输入问题，或点上面的快捷提问开始吧。</div>';return}
+  box.innerHTML=aiMessages.map(m=>{
+    const who=m.role==='user'?'你':'AI';
+    const tm=formatTime(m.createdAt);
+    return `<div class="ai-msg ${m.role}" data-ai-id="${esc(m.id)}">
+  <div class="ai-msg-head"><span>${who}${m.role==='assistant'&&m.model?' · '+esc(m.model):''}</span><span>${esc(tm)}</span></div>
+  ${m.role==='assistant'&&m.reasoning?`<details><summary>查看思考过程</summary><div class="ai-reasoning">${esc(m.reasoning)}</div></details>`:''}
+  <div class="ai-msg-body">${esc(m.content)}</div>
+  <div class="ai-msg-actions">${m.role==='assistant'&&m.content?`<button type="button" data-ai-save="${esc(m.id)}">存为随笔</button>`:''}<button type="button" data-ai-del="${esc(m.id)}">删除</button></div>
+</div>`;
+  }).join('')+(aiBusy?'<div class="ai-pending">DeepSeek 正在思考…</div>':'');
+  box.scrollTop=box.scrollHeight;
+}
+function updateAiControls(){
+  const send=document.getElementById('aiSend'),stop=document.getElementById('aiStop'),input=document.getElementById('aiInput');
+  if(send)send.disabled=aiBusy;
+  if(stop)stop.hidden=!aiBusy;
+  if(input)input.disabled=false;
+  setAiStatus(aiStatusText);
+}
+async function sendAiMessage(preset){
+  if(aiBusy)return;
+  const input=document.getElementById('aiInput');
+  const text=String(preset!==undefined?preset:(input?input.value:'')).trim();
+  if(!text)return;
+  const key=_openDeepSeekKey();
+  if(!key){setAiStatus('未找到内置 DeepSeek Key');return}
+  aiMessages.push(normalizeAiMessage({role:'user',content:text}));
+  if(aiMessages.length>200)aiMessages=aiMessages.slice(-200);
+  if(input&&preset===undefined)input.value='';
+  aiBusy=true;aiAbort=new AbortController();aiStatusText='正在等待 DeepSeek 回复…';
+  updateAiControls();renderAiMessages();requestSave();
+  const started=Date.now();
+  const sys=AI_SYSTEM_PROMPT+(aiIncludeContext?'\n\n'+buildAiNotebookSummary():'');
+  const history=aiMessages.slice(-30).map(m=>({role:m.role,content:m.content}));
+  try{
+    const res=await fetch(AI_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model:aiModel,messages:[{role:'system',content:sys},...history],max_tokens:8192,stream:false}),signal:aiAbort.signal});
+    let data=null;const raw=await res.text();
+    try{data=JSON.parse(raw)}catch(e){}
+    if(!res.ok){let msg=(data&&data.error&&data.error.message)||raw.slice(0,300)||('HTTP '+res.status);if(res.status===401)msg='API Key 无效或已过期';if(res.status===402)msg='账户余额不足，请到 DeepSeek 开放平台充值';throw new Error(msg)}
+    const choice=data&&data.choices&&data.choices[0],msg=(choice&&choice.message)||{};
+    const answer=String(msg.content||'').trim(),reasoning=String(msg.reasoning_content||'').trim();
+    if(!answer)throw new Error('模型没有返回正文（可能输出被截断，请重试）');
+    aiMessages.push(normalizeAiMessage({role:'assistant',content:answer,reasoning,model:data.model||aiModel}));
+    if(aiMessages.length>200)aiMessages=aiMessages.slice(-200);
+    aiStatusText='回复完成，用时 '+((Date.now()-started)/1000).toFixed(1)+' 秒';
+  }catch(e){
+    if(e&&e.name==='AbortError'){aiStatusText='已停止等待回复'}
+    else{aiStatusText='发送失败：'+(e&&e.message?e.message:String(e));showTopNotice('AI 助手：'+(e&&e.message?e.message:String(e)),'error')}
+  }finally{aiBusy=false;aiAbort=null;updateAiControls();renderAiMessages();requestSave()}
+}
+function initAiUI(){
+  const chat=document.getElementById('aiChat'),input=document.getElementById('aiInput'),send=document.getElementById('aiSend'),stop=document.getElementById('aiStop'),clear=document.getElementById('aiClear'),modelSel=document.getElementById('aiModel'),ctx=document.getElementById('aiIncludeContext'),presets=document.getElementById('aiPresets');
+  if(!chat||!input||!send)return;
+  if(modelSel)modelSel.value=aiModel;
+  if(ctx)ctx.checked=aiIncludeContext;
+  if(modelSel)modelSel.addEventListener('change',()=>{aiModel=modelSel.value;try{localStorage.setItem(AI_MODEL_KEY,aiModel)}catch(e){};setAiStatus('已切换模型：'+aiModel)});
+  if(ctx)ctx.addEventListener('change',()=>{aiIncludeContext=ctx.checked;try{localStorage.setItem(AI_CONTEXT_KEY,aiIncludeContext?'1':'0')}catch(e){}});
+  send.addEventListener('click',()=>sendAiMessage());
+  if(stop)stop.addEventListener('click',()=>{if(aiAbort)aiAbort.abort()});
+  input.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='Enter'){e.preventDefault();sendAiMessage()}});
+  if(clear)clear.addEventListener('click',()=>{if(!aiMessages.length)return;if(confirm('清空全部 AI 对话记录？')){aiMessages=[];aiStatusText='';requestSave();renderAiMessages();updateAiControls()}});
+  chat.addEventListener('click',e=>{
+    const save=e.target.closest('button[data-ai-save]');
+    if(save){
+      const m=aiMessages.find(x=>x.id===save.dataset.aiSave);if(!m||!m.content)return;
+      const now=new Date().toISOString();
+      essays.unshift({id:uid(),title:'AI 回复 · '+formatTime(now),body:m.content,images:[],createdAt:now,updatedAt:now});
+      requestSave();renderEssays();showTopNotice('已存为随笔','ok');return;
+    }
+    const del=e.target.closest('button[data-ai-del]');
+    if(del){const id=del.dataset.aiDel;if(!confirm('删除这条对话？'))return;aiMessages=aiMessages.filter(x=>x.id!==id);requestSave();renderAiMessages()}
+  });
+  if(presets)presets.addEventListener('click',e=>{const b=e.target.closest('button[data-ai-prompt]');if(b)sendAiMessage(b.dataset.aiPrompt||'')});
+  renderAiMessages();updateAiControls();
+}
+initAiUI();
+
 loadCloudConfig();
 loadLocal();
 applyAppearance();
@@ -2455,7 +2639,7 @@ showView('home');
 if(cloud.token){
   setCloudIndicator('synced','已连接');
   setTimeout(async()=>{
-    const localEmpty=rows.length===0&&essays.length===0&&todos.length===0&&photos.length===0&&sketches.length===0&&files.length===0;
+    const localEmpty=rows.length===0&&essays.length===0&&todos.length===0&&photos.length===0&&sketches.length===0&&files.length===0&&aiMessages.length===0;
     if(localEmpty)await pullFromCloud({manual:false,silent:true,force:true});
     else await pullFromCloud({manual:false,silent:true});
   },700);
