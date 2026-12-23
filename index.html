@@ -2944,7 +2944,7 @@ async function sendAiMessage(preset){
   aiBusy=true;aiAbort=new AbortController();aiStatusText=(aiDevMode&&!guestMode)?'DeepSeek 正在思考…':'正在等待 DeepSeek 回复…';
   updateAiControls();renderAiMessages();requestSave();
   const started=Date.now();let changed=false;
-  const sys=((aiDevMode&&!guestMode)?AI_DEV_PROMPT:AI_SYSTEM_PROMPT)+'\n\n'+AI_PERSONA_PROMPT+'\n\n'+AI_STYLE_PROMPT+(aiIncludeContext?'\n\n'+buildAiNotebookSummary():'');
+  const sys=((aiDevMode&&!guestMode)?AI_DEV_PROMPT:AI_SYSTEM_PROMPT)+'\n\n'+AI_PERSONA_PROMPT+(aiIncludeContext?'\n\n'+buildAiNotebookSummary():'')+'\n\n'+AI_STYLE_PROMPT;
   try{
     if(aiDevMode&&!guestMode){
       const convo=[{role:'system',content:sys},...aiMessages.map(m=>({role:m.role,content:m.content}))];
