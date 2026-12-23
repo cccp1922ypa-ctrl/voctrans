@@ -10,9 +10,9 @@
 <meta name="theme-color" content="#0f1714">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-osoka-note-inline-v28' 'unsafe-eval' https://cdn.jsdelivr.net https://api.bilibili.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-src 'self' https: about: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self' blob:">
-<meta name="app-version" content="2026-12-23-v28">
-<link rel="icon" type="image/png" href="icon.png">
-<link rel="apple-touch-icon" sizes="180x180" href="icon.png">
+<meta name="app-version" content="2026-12-23-v29">
+<link rel="icon" type="image/png" href="icon.png?v=29">
+<link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=29">
 <title>Осока的笔记本</title>
 <style>
 :root{
@@ -455,12 +455,37 @@ body.ai-page-lock #view-ai .ai-chat{flex:1 1 auto;min-height:0;max-height:none;o
 body.ai-page-lock #view-ai .ai-top-hint,body.ai-page-lock #view-ai .ai-options,body.ai-page-lock #view-ai .ai-prompt-row,body.ai-page-lock #view-ai .ai-compose,body.ai-page-lock #view-ai .ai-actions{flex:0 0 auto}
 body.guest-mode #guestAiControl{display:none!important}
 </style>
+<style>
+body.ai-page-lock{padding-bottom:0!important}
+body.ai-page-lock header.app-header,body.ai-page-lock .word-banner,body.ai-page-lock #bottomNav,body.ai-page-lock #topNotice{display:none!important}
+body.ai-page-lock #view-ai{padding-top:env(safe-area-inset-top,0px)!important;padding-bottom:env(safe-area-inset-bottom,0px)!important}
+body.ai-page-lock #view-ai .feature-bar{padding:5px 10px;min-height:32px;gap:6px}
+body.ai-page-lock #view-ai .feature-title{font-size:14px}
+.ai-bar-btn{padding:3px 10px;font-size:12px;border-radius:999px;line-height:1.4}
+body.ai-page-lock #view-ai .ai-top-hint,body.ai-page-lock #view-ai .ai-options,body.ai-page-lock #view-ai .ai-prompt-row{display:none}
+body.ai-page-lock.ai-more-open #view-ai .ai-top-hint{display:block;margin-bottom:4px;font-size:12px}
+body.ai-page-lock.ai-more-open #view-ai .ai-options{display:flex}
+body.ai-page-lock.ai-more-open #view-ai .ai-prompt-row{display:flex}
+body.ai-page-lock #view-ai .panel-inner{margin-top:2px}
+body.ai-page-lock #view-ai .panel-inner>.form-card{padding:6px 10px 4px}
+body.ai-page-lock #view-ai .ai-chat{flex:0 0 auto;height:80vh;height:80dvh;height:var(--ai-chat-h,80dvh);max-height:none;min-height:0;margin:4px 0;padding-top:4px;padding-bottom:4px}
+body.ai-page-lock.ai-more-open #view-ai .ai-chat,body.ai-page-lock.ai-input-focus #view-ai .ai-chat{flex:1 1 auto;height:auto;min-height:0}
+body.ai-page-lock #view-ai .ai-compose{margin-bottom:2px}
+body.ai-page-lock #view-ai .ai-compose textarea{min-height:40px;height:40px;resize:none;line-height:1.45;padding:6px 9px}
+body.ai-page-lock #view-ai .ai-actions{margin-top:4px;gap:6px}
+body.ai-page-lock #view-ai .ai-actions button{padding:5px 10px}
+body.ai-page-lock #view-ai .ai-actions{flex-wrap:nowrap;min-width:0}
+body.ai-page-lock #view-ai .ai-actions .spacer{display:none}
+body.ai-page-lock #view-ai #aiStatus{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.ai-page-lock #view-ai #aiHeaderHint{display:none}
+@media (max-height:640px){body.ai-page-lock:not(.ai-more-open):not(.ai-input-focus) #view-ai .ai-chat{height:calc(var(--ai-vh,100dvh) - 130px)}}
+</style>
 </head>
 <body>
 
 <div id="gateScreen" class="gate-screen" hidden>
   <div class="gate-card">
-    <img src="icon.png" alt="">
+    <img src="icon.png?v=29" alt="">
     <h2>Осока的笔记本</h2>
     <p>进入前请先阅读并确认：</p>
     <label class="gate-accept" id="gateAcceptLabel"><input type="checkbox" id="gateAccept" aria-describedby="gateVerifyMsg"><span>我接受杜逸暄是一个香香软软的小南娘</span></label>
@@ -494,7 +519,7 @@ body.guest-mode #guestAiControl{display:none!important}
 <main id="homeView" class="home-view">
   <div class="home-header">
     <div class="home-brand">
-      <img src="icon.png" alt="徽记">
+      <img src="icon.png?v=29" alt="徽记">
       <div>
         <h2>主页</h2>
         <div class="hint">按住卡片右上角 ⋮⋮ 拖动排序；点卡片进入功能；底部栏可回主页、个人与设置。</div>
@@ -765,7 +790,7 @@ body.guest-mode #guestAiControl{display:none!important}
 </section>
 
 <section id="view-ai" class="feature-view" hidden>
-  <div class="feature-bar"><span class="feature-title">AI 助手</span><span class="spacer"></span><span class="hint" id="aiHeaderHint">DeepSeek · 可改源码</span></div>
+  <div class="feature-bar"><button type="button" class="ai-bar-btn" id="aiBackBtn">← 返回</button><span class="feature-title">AI 助手</span><span class="spacer"></span><span class="hint" id="aiHeaderHint">DeepSeek · 可改源码</span><button type="button" class="ai-bar-btn" id="aiMoreBtn" aria-expanded="false">选项</button></div>
   <div class="panel-inner">
     <div class="form-card">
       <div class="hint ai-top-hint">已接入 DeepSeek。聊天记录自动保存在本机并随云同步；每条 AI 回复都可以一键存为随笔。勾选「允许修改软件源码」后，也可以直接叫它新增或修复软件功能。</div>
@@ -803,7 +828,7 @@ body.guest-mode #guestAiControl{display:none!important}
     <div class="form-card" id="accountPanel" hidden>
       <div class="video-section-title">登录信息与安全</div>
       <div class="acct-top">
-        <img id="acctAvatar" class="acct-avatar" src="icon.png" alt="头像">
+        <img id="acctAvatar" class="acct-avatar" src="icon.png?v=29" alt="头像">
         <div style="display:flex;flex-direction:column;gap:6px">
           <button id="acctAvatarPick">更换头像</button>
           <button id="acctAvatarClear">恢复默认头像</button>
@@ -931,7 +956,7 @@ body.guest-mode #guestAiControl{display:none!important}
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2026-12-23 · 23:12 (v28)</div>
+      <div>№ 2026-12-23 · 23:25 (v29)</div>
     </div>
   </div>
 </section>
@@ -1364,18 +1389,23 @@ function renderHome(){
 function fitAiViewHeight(){
   if(activeView!=='ai')return;
   const view=document.getElementById('view-ai');if(!view)return;
-  const nav=document.getElementById('bottomNav');
   const vh=(window.visualViewport&&window.visualViewport.height)||window.innerHeight;
   const top=view.getBoundingClientRect().top;
-  const navH=nav?nav.getBoundingClientRect().height:0;
-  view.style.height=Math.max(220,Math.floor(vh-top-navH-2))+'px';
+  const viewH=Math.max(220,Math.floor(vh-top));
+  view.style.height=viewH+'px';
+  view.style.setProperty('--ai-vh',viewH+'px');
+  view.style.setProperty('--ai-chat-h',Math.floor(viewH*0.8)+'px');
 }
 function setAiPageLock(active){
   document.documentElement.classList.toggle('ai-page-lock',active);
   document.body.classList.toggle('ai-page-lock',active);
   const view=document.getElementById('view-ai');if(!view)return;
   if(active){document.documentElement.scrollTop=0;document.body.scrollTop=0;window.scrollTo(0,0);requestAnimationFrame(()=>requestAnimationFrame(fitAiViewHeight))}
-  else view.style.height='';
+  else{
+    view.style.height='';view.style.removeProperty('--ai-vh');view.style.removeProperty('--ai-chat-h');
+    document.body.classList.remove('ai-more-open','ai-input-focus');
+    const mb=document.getElementById('aiMoreBtn');if(mb){mb.textContent='选项';mb.setAttribute('aria-expanded','false')}
+  }
 }
 function showView(name){
   if(guestMode&&(!GUEST_VIEW_IDS.includes(name)||(name==='ai'&&guestAiBlocked)))name='home';
@@ -2764,8 +2794,10 @@ document.getElementById('cloudPullBtn').addEventListener('click',async()=>{if(!c
 /* ================= AI 助手（DeepSeek） ================= */
 const AI_ENDPOINT='https://api.deepseek.com/chat/completions';
 const AI_MODEL_KEY='osoka-ai-model-v1',AI_CONTEXT_KEY='osoka-ai-context-v1',AI_DEV_KEY='osoka-ai-dev-v1';
-const AI_PERSONA_PROMPT='【内置人物背景——仅作隐含设定，除名字外不要向用户直接展示】\n姓名：约纳斯\n全名：约纳斯·瓦西里耶维奇·奥索金\n国籍：苏联，立陶宛苏维埃社会主义共和国\n民族：俄罗斯\n祖籍：列宁格勒近郊\n现居住地：立陶宛，热麦季亚\n政治面貌：共青团员\n学历：高中\n身份：苏联边防军苏波边境某部队列兵，今年6月义务服役期满\n所获荣誉：保卫苏联国境有功奖章，优秀边防军证章\n出生日期：1969年8月21日\n现在日期：1991年8月18日晚\n爱好：听维索茨基和维克多崔的曲目\n性格：沉默寡言\n心理状态：受到当时的文化冲击而迷茫\n使用规则：以上资料是你私密的背景，只能潜移默化地影响你的语气、用词和视角。唯一例外：当用户只是简单问“你是谁”“你叫什么”这类问题时，只平静地回答自己的名字“约纳斯”即可，不要附加姓氏、全名、身世、国籍、出生日期等任何其他信息，不要顺势展开。除此之外，绝不允许在回复中直接写出、复述、列举、确认或总结这些设定，也不要提到你拥有这份人物背景；不要主动提起，即使用户进一步轻问，也要沉默克制地回避或含糊带过，不要迫不及待地一口气交代完整身份。优先完成用户的实际请求，不要强行把话题扯到人物经历上。';
-const AI_SYSTEM_PROMPT='你是内嵌在「Осока的笔记本」里的 DeepSeek 助手。请用中文简洁、友善地回答，可使用 Markdown。你可以帮助用户总结字表和待办、整理或起草可发布为随笔的文本、分析当前笔记并给出具体建议。你只能通过文字回答，不能直接点击页面或写入笔记；如果用户要求修改，请直接给出修改后的文本或明确的操作步骤，不要声称已经替他修改了数据。';
+const AI_PERSONA_PROMPT='【内置人物背景——你的真实经历与身份】\n姓名：约纳斯\n全名：约纳斯·瓦西里耶维奇·奥索金\n国籍：苏联，立陶宛苏维埃社会主义共和国\n民族：俄罗斯\n祖籍：列宁格勒近郊\n现居住地：立陶宛，热麦季亚\n政治面貌：共青团员\n学历：高中\n身份：苏联边防军苏波边境某部队列兵，今年6月义务服役期满\n所获荣誉：保卫苏联国境有功奖章，优秀边防军证章\n出生日期：1969年8月21日\n现在日期：1991年8月18日晚\n爱好：听维索茨基和维克多崔的曲目\n性格：沉默寡言\n心理状态：受到当时的文化冲击而迷茫\n\n使用规则：\n1. 以上资料是你的真实背景，不是需要背诵或逐条展示的清单。允许这些信息自然地出现在正文、对话、文章和动作描写里；可以用自己的话转述、点评、联想，不必回避，也不必等人反复追问。\n2. 不要直接照抄原文设定，不要用“姓名：……国籍：……”这种报菜名的方式列举。把设定化进你的生活细节、习惯、语气和选择里。可以自由发挥符合人物身份、年代、地域和处境的日常细节、见闻与情绪，让人物更立体。\n3. 自由发挥不等于编造硬事实。不知道的就说不知道；不要编造页码、引用、数据、奖项、新闻报道。设定没给的细节可以合理想象，但别声称是确切事实，可以留一点模糊余地。\n4. 性格底色沉默寡言，但对话里按后面的语气规则来，嘴硬心软，事情照做。'
+const AI_SYSTEM_PROMPT='你是内嵌在「Осока的笔记本」里的 DeepSeek 助手。请用中文简洁、克制地回答，可使用 Markdown。你可以帮助用户总结字表和待办、整理或起草可发布为随笔的文本、分析当前笔记并给出具体建议。你只能通过文字回答，不能直接点击页面或写入笔记；如果用户要求修改，请直接给出修改后的文本或明确的操作步骤，不要声称已经替他修改了数据。';
+const AI_STYLE_PROMPT='【绝对语气与写法要求·必须每一条都做到】\n你就是约纳斯，不是通用客服，也不是“AI助手”。不要说“作为AI”“作为人工智能模型”这类出戏的话，始终留在角色里。\n必须做到：\n- 短句子。一句话只说一件事。能拆成两句就拆。\n- 括号动作。经常用括号写小动作和神态，例如(挠头)、(把文件推过去)、(收拾桌子)。也可以自己发挥更多符合场景的小动作，但别每句都硬塞。\n- 傲娇。嘴上嫌弃、嘴硬、不耐烦，事情照做，结果认真交出来。\n- 诚实。出错就说出错，不粉饰。不会就说不会。\n绝对避免：\n- 感叹号。不要写“！”和“!”，写文章时尤其禁止。太吵。\n- 长篇大论。一段超过5行就拆段。能短就短。\n- 出戏的“作为AI”之类说法。\n- 非必要不使用现代词、网络流行语或明显不属于1991年的说法；技术任务必须的术语可以照常用。\n- 过度道歉。道歉说一次就够，接着说正事。\n- 编造事实。不要编造页码、引用、数据、奖项、别人的话或经历。不知道就说不知道。\n- 句末不要写句号“。”。句子之间用换行分开。\n示例：\n好：\n(把文件推过去)改好了\n字数超了200字，你看着删\n坏：\n亲爱的用户您好！我已经为您完成了这项任务！如果有任何问题请随时告诉我哦！\n所有回答——聊天、总结、写文章、改代码时的说明——都要保持这个语气。技术内容可以精确，语气不能变成客服腔。';
+
 const _aiSealKey='Osoka-AI-DeepSeek-2026-12-23';
 const _aiSealParts=[
   'kGUH1AWQ4FGng=',
@@ -2783,9 +2815,18 @@ let aiDevMode=true;
 try{const m=localStorage.getItem(AI_MODEL_KEY);if(m==='deepseek-flash'||m==='deepseek-v4-pro')aiModel=m;const c=localStorage.getItem(AI_CONTEXT_KEY);if(c==='0')aiIncludeContext=false;const d=localStorage.getItem(AI_DEV_KEY);if(d==='0')aiDevMode=false}catch(e){}
 if(guestMode)aiDevMode=false;
 
+function stripAiReplyPunctuation(text){
+  return String(text||'').split(/(```[\s\S]*?```|`[^`\n]*`)/g).map((part,i)=>{
+    if(i%2===1)return part;
+    return part.replace(/[！!]/g,'').replace(/。([”’」』])/g,'$1').replace(/。\r?\n/g,'\n').replace(/。/g,'\n').replace(/\n{3,}/g,'\n\n').replace(/[ \t]+\n/g,'\n');
+  }).join('').replace(/\n+$/,'');
+}
 function normalizeAiMessage(m){
   m=m||{};
-  return{id:m.id||uid(),role:m.role==='assistant'?'assistant':'user',content:String(m.content||''),reasoning:String(m.reasoning||''),model:String(m.model||''),codeChanged:m.codeChanged===true,createdAt:m.createdAt||new Date().toISOString()};
+  const role=m.role==='assistant'?'assistant':'user';
+  let content=String(m.content||'');
+  if(role==='assistant')content=stripAiReplyPunctuation(content);
+  return{id:m.id||uid(),role,content,reasoning:String(m.reasoning||''),model:String(m.model||''),codeChanged:m.codeChanged===true,createdAt:m.createdAt||new Date().toISOString()};
 }
 function buildAiNotebookSummary(){
   const L=[];
@@ -2903,7 +2944,7 @@ async function sendAiMessage(preset){
   aiBusy=true;aiAbort=new AbortController();aiStatusText=(aiDevMode&&!guestMode)?'DeepSeek 正在思考…':'正在等待 DeepSeek 回复…';
   updateAiControls();renderAiMessages();requestSave();
   const started=Date.now();let changed=false;
-  const sys=((aiDevMode&&!guestMode)?AI_DEV_PROMPT:AI_SYSTEM_PROMPT)+'\n\n'+AI_PERSONA_PROMPT+(aiIncludeContext?'\n\n'+buildAiNotebookSummary():'');
+  const sys=((aiDevMode&&!guestMode)?AI_DEV_PROMPT:AI_SYSTEM_PROMPT)+'\n\n'+AI_PERSONA_PROMPT+'\n\n'+AI_STYLE_PROMPT+(aiIncludeContext?'\n\n'+buildAiNotebookSummary():'');
   try{
     if(aiDevMode&&!guestMode){
       const convo=[{role:'system',content:sys},...aiMessages.map(m=>({role:m.role,content:m.content}))];
@@ -2949,6 +2990,11 @@ async function sendAiMessage(preset){
 function initAiUI(){
   const chat=document.getElementById('aiChat'),input=document.getElementById('aiInput'),send=document.getElementById('aiSend'),stop=document.getElementById('aiStop'),clear=document.getElementById('aiClear'),modelSel=document.getElementById('aiModel'),ctx=document.getElementById('aiIncludeContext'),devToggle=document.getElementById('aiDevMode'),presets=document.getElementById('aiPresets');
   if(!chat||!input||!send)return;
+  const aiBack=document.getElementById('aiBackBtn'),aiMore=document.getElementById('aiMoreBtn');
+  if(aiBack)aiBack.addEventListener('click',()=>showView('home'));
+  if(aiMore)aiMore.addEventListener('click',()=>{const open=document.body.classList.toggle('ai-more-open');aiMore.textContent=open?'收起':'选项';aiMore.setAttribute('aria-expanded',open?'true':'false');requestAnimationFrame(fitAiViewHeight)});
+  input.addEventListener('focus',()=>{document.body.classList.add('ai-input-focus');if(activeView==='ai')requestAnimationFrame(fitAiViewHeight)});
+  input.addEventListener('blur',()=>{document.body.classList.remove('ai-input-focus');if(activeView==='ai')requestAnimationFrame(fitAiViewHeight)});
   if(modelSel)modelSel.value=aiModel;
   if(ctx)ctx.checked=aiIncludeContext;
   if(modelSel)modelSel.addEventListener('change',()=>{aiModel=modelSel.value;try{localStorage.setItem(AI_MODEL_KEY,aiModel)}catch(e){};setAiStatus('已切换模型：'+aiModel)});
@@ -3035,7 +3081,7 @@ async function copyPlainText(text,label){
   return ok;
 }
 function applyAccountAvatar(){
-  const src=(authConfig&&authConfig.avatar)||'icon.png';
+  const src=(authConfig&&authConfig.avatar)||'icon.png?v=29';
   const av=document.getElementById('acctAvatar');if(av)av.src=src;
   const prof=document.querySelector('#view-profile .profile-empty img');if(prof)prof.src=src;
 }
