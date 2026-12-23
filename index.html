@@ -1421,9 +1421,13 @@ function fitAiViewHeight(){
   if(document.body.classList.contains('ai-more-open')||document.body.classList.contains('ai-input-focus')){view.style.removeProperty('--ai-chat-h');return}
   let target=Math.floor(usable*0.8);
   view.style.setProperty('--ai-chat-h',target+'px');
-  const card=view.querySelector('.panel-inner>.form-card');
-  if(card){
-    const overflow=Math.max(card.scrollHeight-card.clientHeight,view.scrollHeight-view.clientHeight);
+  const card=view.querySelector('.panel-inner>.form-card'),actions=view.querySelector('.ai-actions');
+  if(card&&actions){
+    const cr=card.getBoundingClientRect(),ar=actions.getBoundingClientRect(),cc=getComputedStyle(card),vr=view.getBoundingClientRect();
+    const overflow=Math.max(
+      Math.ceil(ar.bottom+(parseFloat(cc.paddingBottom)||0)+(parseFloat(cc.borderBottomWidth)||0)-cr.bottom),
+      Math.ceil(ar.bottom+(parseFloat(cs.paddingBottom)||0)-vr.bottom)
+    );
     if(overflow>0)view.style.setProperty('--ai-chat-h',Math.max(80,target-overflow-2)+'px');
   }
 }
