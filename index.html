@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Осока的笔记本">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0f1714">
-<meta name="app-version" content="2026-12-23-v23">
+<meta name="app-version" content="2026-12-23-v24">
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png">
 <title>Осока的笔记本</title>
@@ -391,6 +391,8 @@ body.gate-open{overflow:hidden}
 .gate-accept{display:flex;align-items:flex-start;gap:9px;text-align:left;font-size:14px;line-height:1.65;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);cursor:pointer}
 .gate-accept input{margin-top:3px;width:18px;height:18px;flex:0 0 18px;accent-color:var(--mint)}
 .gate-enter{width:100%;margin-top:14px;padding:10px;font-size:15px}
+ .gate-verify{margin-top:10px;min-height:20px;line-height:1.6}
+.gate-accept.verified{border-color:var(--mint-strong);box-shadow:0 0 0 2px var(--mint-focus)}
 .settings-signature{cursor:pointer}
 body.guest-mode #cloudIndicator,body.guest-mode #cloudBtn{display:none!important}
 body.guest-mode #bottomNav{grid-template-columns:repeat(2,1fr)}
@@ -442,7 +444,8 @@ body[data-theme="light"] .login-msg.good{color:#12864a!important}
     <img src="icon.png" alt="">
     <h2>Осока的笔记本</h2>
     <p>进入前请先阅读并确认：</p>
-    <label class="gate-accept"><input type="checkbox" id="gateAccept"><span>我接受杜逸暄是一个香香软软的小南娘</span></label>
+    <label class="gate-accept" id="gateAcceptLabel"><input type="checkbox" id="gateAccept" aria-describedby="gateVerifyMsg"><span>我接受杜逸暄是一个香香软软的小南娘</span></label>
+    <div class="gate-verify hint login-msg" id="gateVerifyMsg" role="status" aria-live="polite">人机验证：请自然点击上方确认项 3 次</div>
     <button id="gateEnter" class="primary gate-enter" disabled>进入软件</button>
   </div>
 </div>
@@ -899,7 +902,7 @@ body[data-theme="light"] .login-msg.good{color:#12864a!important}
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2026-12-23 · 14:24 (v23)</div>
+      <div>№ 2026-12-23 · 14:28 (v24)</div>
     </div>
   </div>
 </section>
@@ -3079,11 +3082,50 @@ async function submitLoginStep(){
   finally{setLoginBusy(false)}
 }
 function initAccessMode(){
-  const gate=document.getElementById('gateScreen'),accept=document.getElementById('gateAccept'),enter=document.getElementById('gateEnter');
-  if(gate&&accept&&enter){
-    const sync=()=>{enter.disabled=!accept.checked};
-    accept.addEventListener('change',sync);sync();
-    enter.addEventListener('click',()=>{if(!accept.checked)return;gate.hidden=true;document.body.classList.remove('gate-open')});
+  const gate=document.getElementById('gateScreen'),accept=document.getElementById('gateAccept'),enter=document.getElementById('gateEnter'),gateLabel=document.getElementById('gateAcceptLabel'),gateVerifyMsg=document.getElementById('gateVerifyMsg');
+  if(gate&&accept&&enter&&gateLabel&&gateVerifyMsg){
+    const gh={taps:[],verified:false,down:null,moveCount:0,lastMoveAt:0};
+    const showGateMsg=(text,kind)=>{gateVerifyMsg.textContent=text;gateVerifyMsg.className='gate-verify hint login-msg'+(kind?' '+kind:'')};
+    const resetGateTaps=(text)=>{gh.taps=[];accept.checked=false;enter.disabled=true;gateLabel.classList.remove('verified');showGateMsg(text,'bad')};
+    document.addEventListener('pointermove',e=>{
+      if(!guestMode||gh.verified||!e.isTrusted)return;
+      const now=performance.now();
+      if(now-(gh.lastMoveAt||0)>500)gh.moveCount=0;
+      gh.lastMoveAt=now;gh.moveCount++;
+    },{passive:true});
+    gateLabel.addEventListener('pointerdown',e=>{
+      if(!guestMode||gh.verified)return;
+      if(!e.isTrusted){gh.down=null;return}
+      gh.down={t:performance.now(),type:e.pointerType||'mouse',id:e.pointerId,moves:gh.moveCount,duration:undefined};
+      gh.moveCount=0;
+    });
+    window.addEventListener('pointerup',e=>{if(gh.down&&gh.down.id===e.pointerId)gh.down.duration=performance.now()-gh.down.t},{passive:true});
+    window.addEventListener('pointercancel',e=>{if(gh.down&&gh.down.id===e.pointerId)gh.down=null},{passive:true});
+    gateLabel.addEventListener('click',e=>{
+      e.preventDefault();
+      if(!guestMode||gate.hidden||gh.verified)return;
+      if(!e.isTrusted){resetGateTaps('点击无效：请使用真实触摸或鼠标。');return}
+      const d=gh.down;
+      if(!d||d.duration===undefined){resetGateTaps('请用鼠标或手指点击确认项。');return}
+      gh.down=null;
+      if(d.duration<25||d.duration>1500){resetGateTaps('点击节奏异常，请自然点击确认项。');return}
+      if(d.type==='mouse'&&d.moves<1){resetGateTaps('请自然移动鼠标后再点击确认项。');return}
+      const now=performance.now();
+      if(gh.taps.length){
+        const gap=now-gh.taps[gh.taps.length-1].at;
+        if(gap<140||gap>3500)gh.taps=[];
+      }
+      gh.taps.push({at:now,duration:d.duration});
+      if(gh.taps.length<3){showGateMsg('人机验证进行中（'+gh.taps.length+'/3）：请继续自然点击上方确认项','');return}
+      const gaps=[gh.taps[1].at-gh.taps[0].at,gh.taps[2].at-gh.taps[1].at];
+      const holds=gh.taps.map(t=>t.duration);
+      if(Math.abs(gaps[0]-gaps[1])<8||(Math.max.apply(null,holds)-Math.min.apply(null,holds))<2){resetGateTaps('点击太机械了，已重置。请按自然节奏重新点击确认项 3 次。');return}
+      gh.verified=true;accept.checked=true;enter.disabled=false;gateLabel.classList.add('verified');
+      showGateMsg('人机验证通过，可点击「进入软件」。','good');
+    });
+    accept.addEventListener('change',()=>{if(!gh.verified)accept.checked=false});
+    enter.addEventListener('click',()=>{if(!gh.verified||!accept.checked)return;gate.hidden=true;document.body.classList.remove('gate-open')});
+    enter.disabled=true;
   }
   const sig=document.querySelector('.settings-signature');
   const modal=document.getElementById('unlockModal'),input=document.getElementById('unlockCode'),submit=document.getElementById('unlockSubmit'),close=document.getElementById('unlockClose'),p2=document.getElementById('loginPassword2'),un=document.getElementById('loginUsername');
