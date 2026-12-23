@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Осока的笔记本">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0f1714">
-<meta name="app-version" content="2026-12-23-v19">
+<meta name="app-version" content="2026-12-23-v20">
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png">
 <title>Осока的笔记本</title>
@@ -410,6 +410,25 @@ body.guest-mode #view-chars,body.guest-mode #view-todos,body.guest-mode #view-ph
 body.video-fs-open{overflow:hidden}
 .ru-stress-vowel{position:relative;display:inline-block;line-height:1.4}
 .ru-stress-vowel::after{content:'';position:absolute;left:52%;top:.02em;width:.42em;height:.18em;border-top:.095em solid currentColor;border-radius:50%;transform:translateX(-50%) rotate(-22deg);transform-origin:center;pointer-events:none}
+</style>
+<style>
+.login-msg.bad{color:#ff4d4f!important;font-weight:600}
+.login-msg.good{color:#23c777!important;font-weight:600}
+body[data-theme="light"] .login-msg.bad{color:#c62828!important}
+body[data-theme="light"] .login-msg.good{color:#12864a!important}
+.login-form label{margin-top:10px}
+#loginSecondWrap label{margin-top:10px}
+.acct-top{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.acct-avatar{width:76px;height:76px;border-radius:18px;object-fit:cover;border:1px solid var(--border);background:var(--surface-2)}
+.acct-field{display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap}
+.acct-field .settings-label{min-width:110px;margin:0}
+.acct-field input{flex:1;min-width:180px;font-size:13px;font-family:ui-monospace,Menlo,Consolas,monospace}
+.acct-field button{padding:5px 10px;font-size:12px}
+.acct-device-row,.acct-safe-row{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;padding:6px 8px;border:1px solid var(--border);border-radius:7px;margin-bottom:6px;background:var(--surface-2);word-break:break-all}
+.acct-device-row code,.acct-safe-row code{font-size:12px;color:var(--mint)}
+.acct-device-list{margin-bottom:6px}
+#acctSafeAddRow{margin-top:6px}
+#acctSafeInput{flex:1;min-width:200px}
 </style>
 </head>
 <body>
@@ -830,11 +849,41 @@ body.video-fs-open{overflow:hidden}
       <div class="hint">只支持一首背景音乐。已改用 HTTPS 音频源与 Web Audio 音量控制，iOS/iPadOS 上也能生效。</div>
     </div>
 
+    <div class="form-card" id="accountPanel" hidden>
+      <div class="video-section-title">登录信息与安全</div>
+      <div class="acct-top">
+        <img id="acctAvatar" class="acct-avatar" src="icon.png" alt="头像">
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <button id="acctAvatarPick">更换头像</button>
+          <button id="acctAvatarClear">恢复默认头像</button>
+          <input type="file" id="acctAvatarInput" accept="image/*" hidden>
+        </div>
+      </div>
+      <div class="acct-field"><span class="settings-label">账号名</span><input type="text" id="acctUsername" autocomplete="off"><button type="button" data-acct-copy="username">复制</button></div>
+      <div class="acct-field"><span class="settings-label">密码</span><input type="text" id="acctPassword" autocomplete="off"><button type="button" data-acct-copy="password">复制</button></div>
+      <div class="acct-field"><span class="settings-label">GitHub Token</span><input type="text" id="acctGithubToken" readonly><button type="button" data-acct-copy="github">复制</button></div>
+      <div class="acct-field"><span class="settings-label">DeepSeek API Key</span><input type="text" id="acctDeepseekKey" readonly><button type="button" data-acct-copy="deepseek">复制</button></div>
+      <div class="form-row" style="margin-top:8px"><button class="primary" id="acctSaveBtn">保存登录信息</button><span class="hint" id="acctSaveMsg"></span></div>
+      <div class="acct-devices">
+        <div class="video-section-title" style="margin-top:12px">已登录设备 <span id="acctDeviceCount"></span></div>
+        <div class="acct-device-list" id="acctDeviceList"></div>
+        <div class="hint" id="acctThisDevice"></div>
+        <div class="video-section-title" style="margin-top:12px">安全设备（最多一个）</div>
+        <div id="acctSafeInfo"></div>
+        <div class="form-row" id="acctSafeAddRow">
+          <input type="text" id="acctSafeInput" style="flex:1;min-width:200px">
+          <button id="acctSafeAddBtn">添加安全设备</button>
+          <button id="acctSafeRemoveBtn" hidden>解除安全设备</button>
+        </div>
+        <div class="hint" id="acctSafeMsg"></div>
+      </div>
+    </div>
+
     <div class="settings-signature">
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2026-12-23 · 13:42 (v19)</div>
+      <div>№ 2026-12-23 · 14:00 (v20)</div>
     </div>
   </div>
 </section>
@@ -927,10 +976,18 @@ body.video-fs-open{overflow:hidden}
 </div>
 
 <div id="unlockModal" class="modal" hidden>
-  <div class="modal-card" style="width:min(430px,100%)">
-    <div class="modal-head"><strong>解锁完整功能</strong><button id="unlockClose">✕</button></div>
-    <div class="form-row"><input type="password" id="unlockCode" inputmode="numeric" autocomplete="off" placeholder="输入访问密码" style="flex:1;min-width:180px"><button class="primary" id="unlockSubmit">解锁</button></div>
-    <div class="hint" id="unlockMsg"></div>
+  <div class="modal-card" style="width:min(440px,100%)">
+    <div class="modal-head"><strong>登录以解锁完整功能</strong><button id="unlockClose">✕</button></div>
+    <div class="cloud-form login-form">
+      <label>用户名<input type="text" id="loginUsername" value="Osokin" autocomplete="username" placeholder="用户名"></label>
+      <label>密码<input type="password" id="unlockCode" autocomplete="off" placeholder="输入密码"></label>
+      <div id="loginSecondWrap" hidden>
+        <label>请再次输入密码<input type="password" id="loginPassword2" autocomplete="off" placeholder="再次输入密码"></label>
+      </div>
+      <div class="hint login-msg" id="unlockMsg" role="status"></div>
+      <div class="hint" id="loginDeviceHint" style="margin-top:8px;word-break:break-all"></div>
+      <div class="modal-foot"><span class="spacer"></span><button id="unlockSubmit" class="primary">下一步</button></div>
+    </div>
   </div>
 </div>
 
@@ -998,8 +1055,10 @@ let activeView='home';
 let filter='',editingEssayId=null,essayDraftImages=[],prevPersistedStr='',persistTimer=null;
 let photoQuery='',photoTagFilter='',editingPhotoId=null;
 let cloud={...DEFAULT_CLOUD},branchReadyFor='',cloudTimer=null,cloudSyncing=false,cloudDirty=false;
-const FULL_ACCESS_KEY='osoka-full-access-v1';
-const ACCESS_PASSWORD='279183';
+const FULL_ACCESS_KEY='osoka-full-access-v2';
+const DEVICE_ID_KEY='osoka-device-id-v1';
+const DEFAULT_USERNAME='Osokin';
+const DEFAULT_PASSWORD='279183';
 let guestMode=true;
 try{guestMode=localStorage.getItem(FULL_ACCESS_KEY)!=='1'}catch(e){}
 const GUEST_FEATURE_IDS=['essays','web','video','study','ai'];
@@ -2827,10 +2886,88 @@ function initAiUI(){
   renderAiMessages();updateAiControls();
 }
 initAiUI();
+/* ================= 访问模式 / 登录 / 登录信息 ================= */
+const AUTH_FILE_NAME='auth.json';
+const LOGIN_DECOY='密码错误，请重新输入';
+let authConfig=null,authSha='',loginStage=1,loginBusy=false,loginAccount=null;
+function getDeviceId(){
+  let id='';try{id=localStorage.getItem(DEVICE_ID_KEY)||''}catch(e){}
+  if(!id){id='dev-'+Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4);try{localStorage.setItem(DEVICE_ID_KEY,id)}catch(e){}}
+  return id;
+}
+function getDeviceLabel(){
+  const ua=navigator.userAgent||'';let os='设备';
+  if(/iPad/i.test(ua)||(/Macintosh/i.test(ua)&&navigator.maxTouchPoints>1))os='iPad';
+  else if(/iPhone/i.test(ua))os='iPhone';
+  else if(/Android/i.test(ua))os='Android';
+  else if(/Windows/i.test(ua))os='Windows';
+  else if(/Macintosh|Mac OS X/i.test(ua))os='Mac';
+  else if(/Linux/i.test(ua))os='Linux';
+  let br='浏览器';if(/Edg\//.test(ua))br='Edge';else if(/CriOS|Chrome\//.test(ua))br='Chrome';else if(/FxiOS|Firefox\//.test(ua))br='Firefox';else if(/Safari\//.test(ua))br='Safari';
+  return os+' · '+br;
+}
+function defaultAuthConfig(){return{username:DEFAULT_USERNAME,password:DEFAULT_PASSWORD,devices:[],safeDevice:null,avatar:'',updatedAt:0}}
+function normalizeAuthConfig(a){
+  a=a||{};
+  const devices=Array.isArray(a.devices)?a.devices.filter(d=>d&&typeof d.id==='string'&&d.id).map(d=>({id:d.id,name:String(d.name||'设备'),addedAt:d.addedAt||d.firstLoginAt||new Date().toISOString(),lastLoginAt:d.lastLoginAt||d.addedAt||''})):[];
+  let safe=null;if(a.safeDevice&&a.safeDevice.id)safe={id:String(a.safeDevice.id),name:String(a.safeDevice.name||'安全设备'),addedAt:a.safeDevice.addedAt||new Date().toISOString(),lastLoginAt:a.safeDevice.lastLoginAt||''};
+  return{username:String(a.username||DEFAULT_USERNAME)||DEFAULT_USERNAME,password:(typeof a.password==='string'&&a.password.length)?a.password:DEFAULT_PASSWORD,devices:devices.slice(0,2),safeDevice:safe,avatar:typeof a.avatar==='string'?a.avatar:'',updatedAt:Number(a.updatedAt)||0};
+}
+function authGhHeaders(){return{'Accept':'application/vnd.github+json','Authorization':'Bearer '+_openCloudToken()}}
+function authFileApi(){return `https://api.github.com/repos/${DEFAULT_CLOUD.owner}/${DEFAULT_CLOUD.repo}/contents/${AUTH_FILE_NAME}`}
+async function authLoad(force=true){
+  if(authConfig&&!force)return authConfig;
+  const res=await fetch(authFileApi()+'?ref=data&t='+Date.now(),{headers:authGhHeaders(),cache:'no-store'});
+  if(res.status===404){authConfig=defaultAuthConfig();authSha='';return authConfig}
+  if(!res.ok){let m='';try{m=(await res.json()).message||''}catch(e){}throw new Error(translateGhError(res.status,m))}
+  const j=await res.json();let raw={};try{raw=JSON.parse(b64DecodeUnicode(j.content||''))}catch(e){}
+  authConfig=normalizeAuthConfig(raw);authSha=j.sha||'';return authConfig;
+}
+async function authSave(message){
+  const cfg=normalizeAuthConfig(authConfig);cfg.updatedAt=Date.now();authConfig=cfg;
+  const body={message:message||'更新登录信息',content:b64EncodeUnicode(JSON.stringify(cfg)),branch:'data'};if(authSha)body.sha=authSha;
+  const res=await fetch(authFileApi(),{method:'PUT',headers:{...authGhHeaders(),'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store'});
+  if(!res.ok){let m='';try{m=(await res.json()).message||''}catch(e){}throw new Error(translateGhError(res.status,m))}
+  const j=await res.json();authSha=(j.content&&j.content.sha)||authSha;return j;
+}
+async function copyPlainText(text,label){
+  let ok=false;try{await navigator.clipboard.writeText(text);ok=true}catch(e){try{const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove()}catch(e2){ok=false}}
+  if(ok)showTopNotice('已复制'+label,'ok');else alert('复制失败，请长按输入框手动复制。');
+  return ok;
+}
+function applyAccountAvatar(){
+  const src=(authConfig&&authConfig.avatar)||'icon.png';
+  const av=document.getElementById('acctAvatar');if(av)av.src=src;
+  const prof=document.querySelector('#view-profile .profile-empty img');if(prof)prof.src=src;
+}
+function renderAccountUI(){
+  if(guestMode||!authConfig)return;
+  const panel=document.getElementById('accountPanel');if(!panel)return;panel.hidden=false;
+  applyAccountAvatar();
+  const setVal=(id,v)=>{const el=document.getElementById(id);if(el&&document.activeElement!==el)el.value=v};
+  setVal('acctUsername',authConfig.username);setVal('acctPassword',authConfig.password);
+  const gt=document.getElementById('acctGithubToken');if(gt)gt.value=_openCloudToken();
+  const dk=document.getElementById('acctDeepseekKey');if(dk)dk.value=_openDeepSeekKey();
+  const thisId=getDeviceId(),devs=authConfig.devices||[];
+  const dc=document.getElementById('acctDeviceCount');if(dc)dc.textContent=devs.length+'/2';
+  const dl=document.getElementById('acctDeviceList');
+  if(dl)dl.innerHTML=devs.length?devs.map(d=>`<div class="acct-device-row"><span>${esc(d.name||'设备')} · <code>${esc(d.id)}</code>${d.id===thisId?'（本机）':''}</span><span class="hint">${esc(d.lastLoginAt?formatTime(d.lastLoginAt):'')}</span></div>`).join(''):'<div class="hint">还没有已登录设备记录。</div>';
+  const td=document.getElementById('acctThisDevice');if(td)td.textContent='本机设备标识：'+thisId+' · '+getDeviceLabel();
+  const si=document.getElementById('acctSafeInfo');
+  if(si)si.innerHTML=authConfig.safeDevice?`<div class="acct-safe-row">已添加：${esc(authConfig.safeDevice.name||'安全设备')} · <code>${esc(authConfig.safeDevice.id)}</code></div>`:'<div class="hint">尚未添加安全设备。最多可添加 1 个，作为两台普通设备之外的额外可信设备。</div>';
+  const addRow=document.getElementById('acctSafeAddRow');if(addRow)addRow.hidden=!!authConfig.safeDevice;
+  const rem=document.getElementById('acctSafeRemoveBtn');if(rem)rem.hidden=!authConfig.safeDevice;
+  const inp=document.getElementById('acctSafeInput');if(inp){inp.value='';inp.placeholder='输入安全设备的设备标识（留空则为本机：'+thisId+'）'}
+}
+async function loadAuthForAccount(){
+  if(guestMode)return;
+  try{await authLoad(true);renderAccountUI()}catch(e){const m=document.getElementById('acctSaveMsg');if(m)m.textContent='读取登录信息失败：'+e.message}
+}
 function applyAccessMode(){
   const body=document.body;
   body.classList.toggle('guest-mode',guestMode);
   const gate=document.getElementById('gateScreen');
+  const acct=document.getElementById('accountPanel');if(acct)acct.hidden=guestMode;
   if(guestMode){
     if(gate)gate.hidden=false;
     body.classList.add('gate-open');
@@ -2847,6 +2984,62 @@ function applyAccessMode(){
     body.classList.remove('gate-open');
   }
 }
+function loginMsg(text,kind){const el=document.getElementById('unlockMsg');if(!el)return;el.textContent=text||'';el.className='hint login-msg'+(kind==='good'?' good':kind==='bad'?' bad':'')}
+function setLoginStage(stage){
+  loginStage=stage;
+  const u=document.getElementById('loginUsername'),p1=document.getElementById('unlockCode'),p2=document.getElementById('loginPassword2'),w2=document.getElementById('loginSecondWrap'),btn=document.getElementById('unlockSubmit');
+  if(!u||!p1||!p2||!w2||!btn)return;
+  if(stage===1){u.disabled=false;p1.disabled=false;p1.value='';p2.value='';w2.hidden=true;btn.textContent='下一步'}
+  else{u.disabled=true;p1.disabled=true;p2.value='';w2.hidden=false;btn.textContent='登录'}
+}
+function resetLogin(stage){loginAccount=null;setLoginStage(stage||1)}
+function setLoginBusy(busy){loginBusy=busy;const btn=document.getElementById('unlockSubmit');if(btn)btn.disabled=busy}
+function updateLoginDeviceHint(extra){const el=document.getElementById('loginDeviceHint');if(el)el.textContent=(extra?extra+' ':'')+'本机设备标识：'+getDeviceId()}
+async function openLoginModal(){
+  if(!guestMode)return;
+  const modal=document.getElementById('unlockModal');if(!modal)return;
+  resetLogin(1);loginMsg('');updateLoginDeviceHint('');
+  const un=document.getElementById('loginUsername');if(un)un.value=(authConfig&&authConfig.username)||DEFAULT_USERNAME;
+  modal.hidden=false;setTimeout(()=>{if(un)un.focus()},80);
+  try{const cfg=await authLoad(true);if(un&&document.activeElement!==un)un.value=cfg.username}catch(e){loginMsg('读取登录信息失败：'+e.message,'bad')}
+  updateLoginDeviceHint('');
+}
+async function submitLoginStep(){
+  if(loginBusy)return;
+  if(loginStage===1){
+    const un=document.getElementById('loginUsername').value.trim(),p=document.getElementById('unlockCode').value;
+    setLoginBusy(true);
+    try{
+      const cfg=await authLoad(true);
+      if(un!==cfg.username||p!==cfg.password){loginMsg(LOGIN_DECOY,'bad');document.getElementById('unlockCode').value='';document.getElementById('unlockCode').focus();return}
+      loginAccount={username:un};setLoginStage(2);loginMsg(LOGIN_DECOY,'good');setTimeout(()=>{const x=document.getElementById('loginPassword2');if(x)x.focus()},60);
+    }catch(e){loginMsg('读取登录信息失败：'+e.message,'bad')}
+    finally{setLoginBusy(false)}
+    return;
+  }
+  const p=document.getElementById('loginPassword2').value;
+  setLoginBusy(true);
+  try{
+    const cfg=await authLoad(true);
+    if(!loginAccount||loginAccount.username!==cfg.username||p!==cfg.password){setLoginStage(1);loginAccount=null;loginMsg(LOGIN_DECOY,'bad');return}
+    const did=getDeviceId(),now=new Date().toISOString(),label=getDeviceLabel();
+    const normal=cfg.devices.find(d=>d.id===did),isSafe=!!(cfg.safeDevice&&cfg.safeDevice.id===did);
+    if(!normal&&!isSafe&&cfg.devices.length>=2){
+      setLoginStage(1);loginAccount=null;
+      loginMsg('该账号已在两台设备登录，本机无法登录。','bad');
+      updateLoginDeviceHint('请把这台设备的标识交给已登录设备，在「设置 → 登录信息与安全 → 安全设备」里添加后重试。');
+      return;
+    }
+    if(normal){normal.lastLoginAt=now;normal.name=label||normal.name}
+    else if(isSafe){cfg.safeDevice.lastLoginAt=now}
+    else{cfg.devices.push({id:did,name:label,addedAt:now,lastLoginAt:now})}
+    await authSave(normal?'设备重新登录：'+label:isSafe?'安全设备登录：'+label:'新设备登录：'+label);
+    localStorage.setItem(FULL_ACCESS_KEY,'1');
+    loginMsg('登录成功，正在进入…','good');
+    setTimeout(()=>location.reload(),350);
+  }catch(e){loginMsg('登录失败：'+e.message,'bad')}
+  finally{setLoginBusy(false)}
+}
 function initAccessMode(){
   const gate=document.getElementById('gateScreen'),accept=document.getElementById('gateAccept'),enter=document.getElementById('gateEnter');
   if(gate&&accept&&enter){
@@ -2855,22 +3048,56 @@ function initAccessMode(){
     enter.addEventListener('click',()=>{if(!accept.checked)return;gate.hidden=true;document.body.classList.remove('gate-open')});
   }
   const sig=document.querySelector('.settings-signature');
-  const modal=document.getElementById('unlockModal'),input=document.getElementById('unlockCode'),msg=document.getElementById('unlockMsg'),submit=document.getElementById('unlockSubmit'),close=document.getElementById('unlockClose');
-  if(!sig||!modal||!input||!msg||!submit||!close)return;
-  const shut=()=>{modal.hidden=true;input.value='';msg.textContent=''};
-  const trial=()=>{
-    if(input.value.trim()!==ACCESS_PASSWORD){msg.textContent='密码不正确，请重试';input.select();return}
-    try{localStorage.setItem(FULL_ACCESS_KEY,'1')}catch(e){}
-    msg.textContent='密码正确，正在解锁完整功能…';
-    setTimeout(()=>location.reload(),350);
-  };
-  sig.addEventListener('click',()=>{if(!guestMode)return;input.value='';msg.textContent='';modal.hidden=false;setTimeout(()=>input.focus(),50)});
-  submit.addEventListener('click',trial);
-  input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();trial()}});
+  const modal=document.getElementById('unlockModal'),input=document.getElementById('unlockCode'),submit=document.getElementById('unlockSubmit'),close=document.getElementById('unlockClose'),p2=document.getElementById('loginPassword2'),un=document.getElementById('loginUsername');
+  if(!sig||!modal||!input||!submit||!close||!p2||!un)return;
+  const shut=()=>{modal.hidden=true;resetLogin(1);loginMsg('')};
+  sig.addEventListener('click',openLoginModal);
+  submit.addEventListener('click',submitLoginStep);
+  for(const el of [un,input,p2])el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submitLoginStep()}});
   close.addEventListener('click',shut);
   modal.addEventListener('click',e=>{if(e.target===modal)shut()});
+  // account settings controls
+  const byId=id=>document.getElementById(id);
+  byId('acctSaveBtn').addEventListener('click',async()=>{
+    if(guestMode)return;
+    const uname=byId('acctUsername').value.trim(),pwd=byId('acctPassword').value,msg=byId('acctSaveMsg');
+    if(!uname){msg.textContent='账号名不能为空。';return}
+    if(!pwd){msg.textContent='密码不能为空。';return}
+    try{msg.textContent='保存中…';await authLoad(true);authConfig.username=uname;authConfig.password=pwd;await authSave('编辑账号名 / 密码');renderAccountUI();msg.textContent='已保存';showTopNotice('登录信息已保存','ok')}
+    catch(e){msg.textContent='保存失败：'+e.message}
+  });
+  document.querySelectorAll('[data-acct-copy]').forEach(btn=>btn.addEventListener('click',()=>{
+    const k=btn.dataset.acctCopy;let v='',label='';
+    if(k==='username'){v=byId('acctUsername').value;label='账号名'}
+    else if(k==='password'){v=byId('acctPassword').value;label='密码'}
+    else if(k==='github'){v=_openCloudToken();label=' GitHub Token'}
+    else if(k==='deepseek'){v=_openDeepSeekKey();label=' DeepSeek API Key'}
+    copyPlainText(v,label);
+  }));
+  byId('acctAvatarPick').addEventListener('click',()=>byId('acctAvatarInput').click());
+  byId('acctAvatarInput').addEventListener('change',async e=>{
+    const f=(e.target.files||[])[0];e.target.value='';if(!f||guestMode)return;
+    try{const dataUrl=await compressImageFile(f,256,0.82);await authLoad(true);authConfig.avatar=dataUrl;await authSave('更新账户头像');renderAccountUI();showTopNotice('头像已更新','ok')}catch(err){alert('头像更新失败：'+err.message)}
+  });
+  byId('acctAvatarClear').addEventListener('click',async()=>{
+    if(guestMode)return;try{await authLoad(true);authConfig.avatar='';await authSave('恢复默认头像');renderAccountUI();showTopNotice('已恢复默认头像','ok')}catch(err){alert('操作失败：'+err.message)}
+  });
+  byId('acctSafeAddBtn').addEventListener('click',async()=>{
+    if(guestMode)return;const msg=byId('acctSafeMsg');const inputEl=byId('acctSafeInput');let id=inputEl.value.trim()||getDeviceId();
+    try{
+      await authLoad(true);if(authConfig.safeDevice){msg.textContent='安全设备最多一个，请先解除现有安全设备。';return}
+      const known=authConfig.devices.find(d=>d.id===id);
+      authConfig.safeDevice={id,name:known?known.name:(id===getDeviceId()?getDeviceLabel():'安全设备'),addedAt:new Date().toISOString(),lastLoginAt:''};
+      await authSave('添加安全设备');renderAccountUI();byId('acctSafeMsg').textContent='已添加安全设备。';showTopNotice('已添加安全设备','ok');
+    }catch(e){msg.textContent='添加失败：'+e.message}
+  });
+  byId('acctSafeRemoveBtn').addEventListener('click',async()=>{
+    if(guestMode)return;const msg=byId('acctSafeMsg');if(!confirm('解除安全设备？'))return;
+    try{await authLoad(true);authConfig.safeDevice=null;await authSave('解除安全设备');renderAccountUI();byId('acctSafeMsg').textContent='已解除安全设备。';showTopNotice('已解除安全设备','ok')}catch(e){msg.textContent='操作失败：'+e.message}
+  });
 }
 applyAccessMode();initAccessMode();
+if(!guestMode)setTimeout(loadAuthForAccount,0);
 
 loadCloudConfig();
 loadLocal();
