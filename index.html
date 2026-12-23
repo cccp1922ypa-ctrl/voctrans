@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Осока的笔记本">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0f1714">
-<meta name="app-version" content="2026-12-23-v22">
+<meta name="app-version" content="2026-12-23-v23">
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png">
 <title>Осока的笔记本</title>
@@ -788,6 +788,7 @@ body[data-theme="light"] .login-msg.good{color:#12864a!important}
         </div>
       </div>
       <div class="acct-field"><span class="settings-label">账号名</span><input type="text" id="acctUsername" autocomplete="off"><button type="button" data-acct-copy="username">复制</button></div>
+      <div class="acct-field"><span class="settings-label">Oid</span><input type="text" id="acctOid" readonly><button type="button" data-acct-copy="oid">复制</button></div>
       <div class="acct-field"><span class="settings-label">密码</span><input type="text" id="acctPassword" autocomplete="off"><button type="button" data-acct-copy="password">复制</button></div>
       <div class="acct-field"><span class="settings-label">网址</span><input type="text" id="acctWebsite" autocomplete="off" placeholder="https://"><button type="button" data-acct-copy="website">复制</button></div>
       <div class="acct-field"><span class="settings-label">GitHub Token</span><input type="text" id="acctGithubToken" readonly><button type="button" data-acct-copy="github">复制</button></div>
@@ -898,7 +899,7 @@ body[data-theme="light"] .login-msg.good{color:#12864a!important}
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2026-12-23 · 14:15 (v22)</div>
+      <div>№ 2026-12-23 · 14:24 (v23)</div>
     </div>
   </div>
 </section>
@@ -2912,6 +2913,8 @@ initAiUI();
 /* ================= 访问模式 / 登录 / 登录信息 ================= */
 const AUTH_FILE_NAME='auth.json';
 const LOGIN_DECOY='密码错误，请重新输入';
+function formatOid(n){n=Number(n);if(!Number.isFinite(n)||n<1)return '001';return String(Math.floor(n)).padStart(3,'0')}
+function normalizeOid(v){const raw=String(v??'').trim();if(!/^\d{1,5}$/.test(raw))return '';const n=Number(raw);if(!Number.isFinite(n)||n<1||n>99999)return '';return formatOid(n)}
 let authConfig=null,authSha='',loginStage=1,loginBusy=false,loginAccount=null;
 function getDeviceId(){
   let id='';try{id=localStorage.getItem(DEVICE_ID_KEY)||''}catch(e){}
@@ -2929,7 +2932,7 @@ function getDeviceLabel(){
   let br='浏览器';if(/Edg\//.test(ua))br='Edge';else if(/CriOS|Chrome\//.test(ua))br='Chrome';else if(/FxiOS|Firefox\//.test(ua))br='Firefox';else if(/Safari\//.test(ua))br='Safari';
   return os+' · '+br;
 }
-function defaultAuthConfig(){return{username:DEFAULT_USERNAME,password:DEFAULT_PASSWORD,website:DEFAULT_WEBSITE,devices:[],safeDevice:null,avatar:'',updatedAt:0}}
+function defaultAuthConfig(){return{oid:'001',registeredAt:Date.now(),username:DEFAULT_USERNAME,password:DEFAULT_PASSWORD,website:DEFAULT_WEBSITE,devices:[],safeDevice:null,avatar:'',updatedAt:0}}
 function normalizeAuthConfig(a){
   a=a||{};
   const devices=Array.isArray(a.devices)?a.devices.filter(d=>d&&typeof d.id==='string'&&d.id).map(d=>({id:d.id,name:String(d.name||'设备'),addedAt:d.addedAt||d.firstLoginAt||new Date().toISOString(),lastLoginAt:d.lastLoginAt||d.addedAt||''})).slice(0,2):[];
@@ -2938,7 +2941,9 @@ function normalizeAuthConfig(a){
     const owner=devices.find(d=>d.id===String(a.safeDevice.id));
     if(owner)safe={id:owner.id,name:owner.name,addedAt:a.safeDevice.addedAt||new Date().toISOString(),lastLoginAt:owner.lastLoginAt||a.safeDevice.lastLoginAt||''};
   }
-  return{username:String(a.username||DEFAULT_USERNAME)||DEFAULT_USERNAME,password:(typeof a.password==='string'&&a.password.length)?a.password:DEFAULT_PASSWORD,website:(typeof a.website==='string'&&a.website.trim())?a.website:DEFAULT_WEBSITE,devices,safeDevice:safe,avatar:typeof a.avatar==='string'?a.avatar:'',updatedAt:Number(a.updatedAt)||0};
+  const oid=normalizeOid(a.oid)||'001';
+  const registeredAt=Number(a.registeredAt)||Number(a.createdAt)||Number(a.updatedAt)||Date.now();
+  return{oid,registeredAt,username:String(a.username||DEFAULT_USERNAME)||DEFAULT_USERNAME,password:(typeof a.password==='string'&&a.password.length)?a.password:DEFAULT_PASSWORD,website:(typeof a.website==='string'&&a.website.trim())?a.website:DEFAULT_WEBSITE,devices,safeDevice:safe,avatar:typeof a.avatar==='string'?a.avatar:'',updatedAt:Number(a.updatedAt)||0};
 }
 function authGhHeaders(){return{'Accept':'application/vnd.github+json','Authorization':'Bearer '+_openCloudToken()}}
 function authFileApi(){return `https://api.github.com/repos/${DEFAULT_CLOUD.owner}/${DEFAULT_CLOUD.repo}/contents/${AUTH_FILE_NAME}`}
@@ -2972,7 +2977,7 @@ function renderAccountUI(){
   const panel=document.getElementById('accountPanel');if(!panel)return;panel.hidden=false;
   applyAccountAvatar();
   const setVal=(id,v)=>{const el=document.getElementById(id);if(el&&document.activeElement!==el)el.value=v};
-  setVal('acctUsername',authConfig.username);setVal('acctPassword',authConfig.password);setVal('acctWebsite',authConfig.website||DEFAULT_WEBSITE);
+  setVal('acctOid',authConfig.oid);setVal('acctUsername',authConfig.username);setVal('acctPassword',authConfig.password);setVal('acctWebsite',authConfig.website||DEFAULT_WEBSITE);
   const gt=document.getElementById('acctGithubToken');if(gt)gt.value=_openCloudToken();
   const dk=document.getElementById('acctDeepseekKey');if(dk)dk.value=_openDeepSeekKey();
   const thisId=getDeviceId(),devs=authConfig.devices||[];
@@ -3101,7 +3106,8 @@ function initAccessMode(){
   });
   document.querySelectorAll('[data-acct-copy]').forEach(btn=>btn.addEventListener('click',()=>{
     const k=btn.dataset.acctCopy;let v='',label='';
-    if(k==='username'){v=byId('acctUsername').value;label='账号名'}
+    if(k==='oid'){v=byId('acctOid').value;label=' Oid'}
+    else if(k==='username'){v=byId('acctUsername').value;label='账号名'}
     else if(k==='password'){v=byId('acctPassword').value;label='密码'}
     else if(k==='website'){v=byId('acctWebsite').value;label='网址'}
     else if(k==='github'){v=_openCloudToken();label=' GitHub Token'}
