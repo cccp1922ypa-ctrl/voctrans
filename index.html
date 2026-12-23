@@ -8,7 +8,9 @@
 <meta name="apple-mobile-web-app-title" content="Осока的笔记本">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0f1714">
-<meta name="app-version" content="2026-12-23-v27">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-osoka-note-inline-v28' 'unsafe-eval' https://cdn.jsdelivr.net https://api.bilibili.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-src 'self' https: about: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self' blob:">
+<meta name="app-version" content="2026-12-23-v28">
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png">
 <title>Осока的笔记本</title>
@@ -442,6 +444,17 @@ body[data-theme="light"] .login-msg.good{color:#12864a!important}
 .acct-field input[readonly]{border:none!important;background:transparent!important;padding-left:0!important;box-shadow:none!important;outline:none!important}
 .acct-field input[readonly]:focus{border:none!important;background:transparent!important}
 </style>
+<style>
+html.ai-page-lock,html.ai-page-lock body{overflow:hidden!important;height:100%!important;overscroll-behavior:none!important}
+html.ai-page-lock body{position:fixed;inset:0;width:100%;height:100dvh!important}
+body.ai-page-lock #view-ai{display:flex;flex-direction:column;overflow:hidden;padding-bottom:0!important;touch-action:none}
+body.ai-page-lock #view-ai .feature-bar{position:static;flex:0 0 auto}
+body.ai-page-lock #view-ai .panel-inner{flex:1 1 auto;min-height:0;width:100%;margin-top:8px;display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
+body.ai-page-lock #view-ai .panel-inner>.form-card{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden;margin-bottom:0}
+body.ai-page-lock #view-ai .ai-chat{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+body.ai-page-lock #view-ai .ai-top-hint,body.ai-page-lock #view-ai .ai-options,body.ai-page-lock #view-ai .ai-prompt-row,body.ai-page-lock #view-ai .ai-compose,body.ai-page-lock #view-ai .ai-actions{flex:0 0 auto}
+body.guest-mode #guestAiControl{display:none!important}
+</style>
 </head>
 <body>
 
@@ -617,7 +630,7 @@ body[data-theme="light"] .login-msg.good{color:#12864a!important}
   </div>
   <div class="panel-inner" style="margin-top:10px"><div class="bookmark-list" id="bookmarkList"></div></div>
   <div class="web-frame-wrap">
-    <iframe id="webFrame" src="about:blank" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer"></iframe>
+    <iframe id="webFrame" src="about:blank" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" referrerpolicy="no-referrer"></iframe>
     <div class="web-fallback">
       <span>如果页面空白，说明该网站禁止内嵌。</span><span class="spacer"></span>
       <button id="webOpenExternal2">在新窗口打开当前网址</button>
@@ -700,6 +713,7 @@ body[data-theme="light"] .login-msg.good{color:#12864a!important}
         <button id="videoModeBtn">切换播放器模式</button>
         <button id="videoFullscreenBtn">全屏</button>
       </div>
+      <div class="hint" style="margin-top:6px">播放器会请求更高清晰度（qn=80）；实际可用画质由视频源和 Bilibili 限制决定。</div>
     </div>
     <aside class="video-side">
       <div class="form-card">
@@ -904,11 +918,20 @@ body[data-theme="light"] .login-msg.good{color:#12864a!important}
       <div class="hint">只支持一首背景音乐。已改用 HTTPS 音频源与 Web Audio 音量控制，iOS/iPadOS 上也能生效；拖动音量滑块会实时生效。</div>
     </div>
 
+    <div class="form-card" id="guestAiControl">
+      <div class="video-section-title">访问控制</div>
+      <label class="settings-row" style="cursor:pointer">
+        <input type="checkbox" id="settingBlockGuestAi">
+        <span>禁止未登录用户使用 AI 助手</span>
+      </label>
+      <div class="hint">开启后，未解锁的访问者在首页看不到 AI 助手，也无法打开 AI 页面；仅完整登录后可修改。设置保存在账号云端配置中，跨设备生效。</div>
+    </div>
+
     <div class="settings-signature">
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2026-12-23 · 15:45 (v27)</div>
+      <div>№ 2026-12-23 · 23:12 (v28)</div>
     </div>
   </div>
 </section>
@@ -1016,7 +1039,8 @@ body[data-theme="light"] .login-msg.good{color:#12864a!important}
   </div>
 </div>
 
-<script>
+<script nonce="osoka-note-inline-v28">
+try{if(window.top!==window.self)window.top.location=window.location}catch(e){}
 const APP_VERSION=document.querySelector('meta[name="app-version"]')?.content||'unknown';
 const ROWS_KEY='hanconlang-rows-v1',ESSAYS_KEY='hanconlang-essays-v1',META_KEY='hanconlang-meta-v1',
       BACKUP_KEY='hanconlang-backup-v1',BACKUP_TIME_KEY='hanconlang-backup-time-v1',
@@ -1075,7 +1099,7 @@ let aiMessages=[];
 let featureOrder=DEFAULT_ORDER.slice();
 let allowedUps=[],videos=[],currentVideoId='',videoMode=0;
 let studyState={month:'',quotes:[],lastCheck:'',index:0,lastChannel:''};
-let settings=defaultSettings();
+let settings=defaultSettings();let guestAiBlocked=true;
 let activeView='home';
 let filter='',editingEssayId=null,essayDraftImages=[],prevPersistedStr='',persistTimer=null;
 let photoQuery='',photoTagFilter='',editingPhotoId=null;
@@ -1091,7 +1115,7 @@ const GUEST_FEATURE_IDS=['essays','web','video','study','ai'];
 const GUEST_VIEW_IDS=['home','essays','web','video','study','settings','ai'];
 
 const uid=()=>Math.random().toString(36).slice(2,10);
-const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 
 function defaultSettings(){
   return{theme:'dark',accent:'mint',fontScale:'medium',fontWeight:'normal',backgroundImage:'',musicId:'',musicUrl:'',musicVolume:0.6,lockZoom:true,wordScope:'both'};
@@ -1136,14 +1160,14 @@ function normalizeStudy(s){
   s=s||{};
   return{
     month:String(s.month||''),
-    quotes:Array.isArray(s.quotes)?s.quotes.filter(x=>x&&x.text).map(x=>({text:x.text,source:x.source||'官方公开报道',channel:x.channel||'官方公开渠道'})):[],
+    quotes:Array.isArray(s.quotes)?s.quotes.filter(x=>x&&x.text&&String(x.text).trim().length>=60).map(x=>({text:x.text,source:x.source||'官方公开报道',channel:x.channel||'官方公开渠道'})):[],
     lastCheck:String(s.lastCheck||''),
     lastChannel:String(s.lastChannel||''),
     index:Number.isInteger(s.index)?s.index:0
   };
 }
 
-function compressImageFile(file,maxDim=1000,quality=0.72){
+function compressImageFile(file,maxDim=1800,quality=0.9){
   return new Promise((resolve,reject)=>{
     const reader=new FileReader();
     reader.onerror=()=>reject(new Error('读取图片失败'));
@@ -1155,7 +1179,7 @@ function compressImageFile(file,maxDim=1000,quality=0.72){
         const scale=Math.min(1,maxDim/Math.max(w,h));
         w=Math.max(1,Math.round(w*scale));h=Math.max(1,Math.round(h*scale));
         const c=document.createElement('canvas');c.width=w;c.height=h;
-        const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0,w,h);
+        const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0,w,h);
         resolve(c.toDataURL('image/jpeg',quality));
       };
       img.src=reader.result;
@@ -1327,7 +1351,7 @@ function applyAppearance(){
 
 function renderHome(){
   const grid=document.getElementById('homeGrid');
-  grid.innerHTML=featureOrder.filter(id=>!guestMode||GUEST_FEATURE_IDS.includes(id)).map(id=>{
+  grid.innerHTML=featureOrder.filter(id=>!guestMode||(GUEST_FEATURE_IDS.includes(id)&&!(id==='ai'&&guestAiBlocked))).map(id=>{
     const f=FEATURES[id];if(!f)return '';
     return `<div class="home-card glass-card" data-feature="${id}">
       ${guestMode?'':'<span class="drag-handle" title="拖动排序">⋮⋮</span>'}
@@ -1337,8 +1361,24 @@ function renderHome(){
     </div>`;
   }).join('');
 }
+function fitAiViewHeight(){
+  if(activeView!=='ai')return;
+  const view=document.getElementById('view-ai');if(!view)return;
+  const nav=document.getElementById('bottomNav');
+  const vh=(window.visualViewport&&window.visualViewport.height)||window.innerHeight;
+  const top=view.getBoundingClientRect().top;
+  const navH=nav?nav.getBoundingClientRect().height:0;
+  view.style.height=Math.max(220,Math.floor(vh-top-navH-2))+'px';
+}
+function setAiPageLock(active){
+  document.documentElement.classList.toggle('ai-page-lock',active);
+  document.body.classList.toggle('ai-page-lock',active);
+  const view=document.getElementById('view-ai');if(!view)return;
+  if(active){document.documentElement.scrollTop=0;document.body.scrollTop=0;window.scrollTo(0,0);requestAnimationFrame(()=>requestAnimationFrame(fitAiViewHeight))}
+  else view.style.height='';
+}
 function showView(name){
-  if(guestMode&&!GUEST_VIEW_IDS.includes(name))name='home';
+  if(guestMode&&(!GUEST_VIEW_IDS.includes(name)||(name==='ai'&&guestAiBlocked)))name='home';
   if(name!=='video')exitVideoFullscreenIfNeeded();
   activeView=name;
   document.getElementById('homeView').hidden=name!=='home';
@@ -1352,8 +1392,12 @@ function showView(name){
     const n=b.dataset.nav;
     b.classList.toggle('active',n===name||(n==='home'&&name==='home'));
   });
+  setAiPageLock(name==='ai');
   window.scrollTo(0,0);
+  if(name==='ai')requestAnimationFrame(()=>requestAnimationFrame(fitAiViewHeight));
 }
+window.addEventListener('resize',()=>{if(activeView==='ai')requestAnimationFrame(fitAiViewHeight)});
+if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{if(activeView==='ai')fitAiViewHeight()});
 document.getElementById('bottomNav').addEventListener('click',e=>{
   const btn=e.target.closest('button[data-nav]');if(!btn)return;
   showView(btn.dataset.nav);
@@ -1422,7 +1466,7 @@ function makeCanvasController(canvasId,viewportId,transformId,zoomLabelId){
   const transform=document.getElementById(transformId);
   const zoomLabel=zoomLabelId?document.getElementById(zoomLabelId):null;
   const ctx=canvas.getContext('2d');
-  const DPR=Math.min(window.devicePixelRatio||1,2),LOGICAL=480;
+  const DPR=Math.min(window.devicePixelRatio||1,3),LOGICAL=640;
   canvas.width=LOGICAL*DPR;canvas.height=LOGICAL*DPR;ctx.scale(DPR,DPR);
   const ctrl={canvas,viewport,transform,ctx,DPR,LOGICAL,zoom:1,panX:0,panY:0,drawing:false,lastX:0,lastY:0,erasing:false,brushColor:'#e8f8f1',brushSize:4,undoStack:[],touchPoints:new Map(),pinchStartDist:0,pinchStartZoom:1,pinchStartCenter:null,panStart:null};
   function applyTransform(){
@@ -1431,7 +1475,7 @@ function makeCanvasController(canvasId,viewportId,transformId,zoomLabelId){
   }
   ctrl.applyTransform=applyTransform;
   ctrl.clear=function(){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.restore();ctrl.undoStack=[]};
-  ctrl.pushUndo=function(){try{ctrl.undoStack.push(ctx.getImageData(0,0,canvas.width,canvas.height));if(ctrl.undoStack.length>8)ctrl.undoStack.shift()}catch(e){}};
+  ctrl.pushUndo=function(){try{ctrl.undoStack.push(ctx.getImageData(0,0,canvas.width,canvas.height));if(ctrl.undoStack.length>6)ctrl.undoStack.shift()}catch(e){}};
   ctrl.undo=function(){if(!ctrl.undoStack.length)return;ctx.putImageData(ctrl.undoStack.pop(),0,0)};
   ctrl.resetView=function(){ctrl.zoom=1;ctrl.panX=0;ctrl.panY=0;applyTransform()};
   ctrl.zoomBy=function(f){ctrl.zoom=Math.max(0.5,Math.min(4,ctrl.zoom*f));applyTransform()};
@@ -1568,10 +1612,10 @@ function exportCroppedDrawing(canvas,ctx){
   if(maxX<minX)return '';
   const pad=Math.round(w*0.04);
   minX=Math.max(0,minX-pad);minY=Math.max(0,minY-pad);maxX=Math.min(w-1,maxX+pad);maxY=Math.min(h-1,maxY+pad);
-  const cw=maxX-minX+1,ch=maxY-minY+1,scale=Math.min(256/cw,256/ch);
+  const cw=maxX-minX+1,ch=maxY-minY+1,scale=Math.min(512/cw,512/ch);
   const ow=Math.max(1,Math.round(cw*scale)),oh=Math.max(1,Math.round(ch*scale));
-  const tmp=document.createElement('canvas');tmp.width=256;tmp.height=256;
-  tmp.getContext('2d').drawImage(canvas,minX,minY,cw,ch,Math.round((256-ow)/2),Math.round((256-oh)/2),ow,oh);
+  const tmp=document.createElement('canvas');tmp.width=512;tmp.height=512;
+  tmp.getContext('2d').drawImage(canvas,minX,minY,cw,ch,Math.round((512-ow)/2),Math.round((512-oh)/2),ow,oh);
   return tmp.toDataURL('image/png');
 }
 function updateDrawTools(){
@@ -1669,7 +1713,7 @@ function renderComposerImages(){
 document.getElementById('essayPickImage').addEventListener('click',()=>document.getElementById('essayImageInput').click());
 document.getElementById('essayImageInput').addEventListener('change',async e=>{
   const picked=Array.from(e.target.files||[]);e.target.value='';
-  for(const f of picked){try{essayDraftImages.push(await compressImageFile(f,1000,0.72))}catch(err){alert('图片处理失败：'+err.message)}}
+  for(const f of picked){try{essayDraftImages.push(await compressImageFile(f,1600,0.9))}catch(err){alert('图片处理失败：'+err.message)}}
   renderComposerImages();
 });
 document.getElementById('essayComposerImages').addEventListener('click',e=>{
@@ -1757,7 +1801,7 @@ document.getElementById('photoTagFilter').addEventListener('change',e=>{photoTag
 document.getElementById('photoPickBtn').addEventListener('click',()=>document.getElementById('photoInput').click());
 document.getElementById('photoInput').addEventListener('change',async e=>{
   const picked=Array.from(e.target.files||[]);e.target.value='';
-  for(const f of picked){try{const dataUrl=await compressImageFile(f,1200,0.74);photos.unshift({id:uid(),dataUrl,name:f.name||'',caption:'',note:'',tags:[],source:'upload',createdAt:new Date().toISOString()})}catch(err){alert('图片处理失败：'+err.message)}}
+  for(const f of picked){try{const dataUrl=await compressImageFile(f,1920,0.9);photos.unshift({id:uid(),dataUrl,name:f.name||'',caption:'',note:'',tags:[],source:'upload',createdAt:new Date().toISOString()})}catch(err){alert('图片处理失败：'+err.message)}}
   requestSave();renderPhotos();
 });
 document.getElementById('photoGrid').addEventListener('click',e=>{
@@ -1796,7 +1840,7 @@ document.getElementById('sketchClearSaved').addEventListener('click',()=>{sketch
 document.getElementById('sketchZoomIn').addEventListener('click',()=>sketchCtrl.zoomBy(1.2));
 document.getElementById('sketchZoomOut').addEventListener('click',()=>sketchCtrl.zoomBy(1/1.2));
 document.getElementById('sketchZoomReset').addEventListener('click',()=>sketchCtrl.resetView());
-function exportSketchPng(){const tmp=document.createElement('canvas');tmp.width=800;tmp.height=800;tmp.getContext('2d').drawImage(sketchCtrl.canvas,0,0,800,800);return tmp.toDataURL('image/png')}
+function exportSketchPng(){const src=sketchCtrl.canvas,tmp=document.createElement('canvas');tmp.width=src.width;tmp.height=src.height;tmp.getContext('2d').drawImage(src,0,0);return tmp.toDataURL('image/png')}
 document.getElementById('sketchSave').addEventListener('click',()=>{
   const data=sketchCtrl.ctx.getImageData(0,0,sketchCtrl.canvas.width,sketchCtrl.canvas.height).data;
   let hasInk=false;for(let i=3;i<data.length;i+=4)if(data[i]!==0){hasInk=true;break}
@@ -1833,7 +1877,7 @@ document.getElementById('sketchGrid').addEventListener('click',e=>{
 
 const webFrame=document.getElementById('webFrame'),webAddress=document.getElementById('webAddress');
 let webHistoryStack=[],webHistoryIndex=-1;
-function normalizeUrl(input){let s=String(input||'').trim();if(!s)return '';if(!/^https?:\/\//i.test(s))s='https://'+s;return s}
+function normalizeUrl(input){let s=String(input||'').trim();if(!s)return '';if(!/^[a-z][a-z0-9+.-]*:/i.test(s))s='https://'+s;try{const u=new URL(s);if(u.protocol!=='http:'&&u.protocol!=='https:')return '';return u.href}catch(e){return ''}}
 function navigateWeb(url,push=true){
   const target=normalizeUrl(url);if(!target)return;
   webAddress.value=target;webFrame.src=target;
@@ -1844,7 +1888,7 @@ webAddress.addEventListener('keydown',e=>{if(e.key==='Enter')navigateWeb(webAddr
 document.getElementById('webBack').addEventListener('click',()=>{if(webHistoryIndex>0){webHistoryIndex--;navigateWeb(webHistoryStack[webHistoryIndex],false)}});
 document.getElementById('webForward').addEventListener('click',()=>{if(webHistoryIndex<webHistoryStack.length-1){webHistoryIndex++;navigateWeb(webHistoryStack[webHistoryIndex],false)}});
 document.getElementById('webReload').addEventListener('click',()=>{if(webFrame.src&&webFrame.src!=='about:blank')webFrame.src=webFrame.src});
-function openExternal(){const url=normalizeUrl(webAddress.value||webFrame.src);if(!url||url==='about:blank')return alert('请先输入网址。');window.open(url,'_blank','noopener')}
+function openExternal(){const url=normalizeUrl(webAddress.value||webFrame.src);if(!url||url==='about:blank')return alert('请先输入有效的 http/https 网址。');window.open(url,'_blank','noopener,noreferrer')}
 document.getElementById('webOpenExternal').addEventListener('click',openExternal);
 document.getElementById('webOpenExternal2').addEventListener('click',openExternal);
 document.getElementById('webBookmarkBtn').addEventListener('click',()=>{
@@ -1855,7 +1899,7 @@ document.getElementById('webBookmarkBtn').addEventListener('click',()=>{
 function renderBookmarks(){
   const list=document.getElementById('bookmarkList');
   if(!bookmarks.length){list.innerHTML='<div class="hint">还没有书签。</div>';return}
-  list.innerHTML=bookmarks.map(b=>`<div class="bookmark-item" data-id="${esc(b.id)}"><a href="${esc(b.url)}" data-open-web="${esc(b.url)}">${esc(b.title||b.url)}</a><button class="danger" data-del-bookmark="${esc(b.id)}">✕</button></div>`).join('');
+  list.innerHTML=bookmarks.map(b=>{const safe=normalizeUrl(b.url)||'#';return `<div class="bookmark-item" data-id="${esc(b.id)}"><a href="${esc(safe)}" data-open-web="${esc(safe)}">${esc(b.title||b.url)}</a><button class="danger" data-del-bookmark="${esc(b.id)}">✕</button></div>`}).join('');
 }
 document.getElementById('bookmarkList').addEventListener('click',e=>{
   const open=e.target.closest('a[data-open-web]');
@@ -1933,7 +1977,7 @@ async function startCamera(){
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){alert('当前环境不支持直接开启相机。请用 Safari 打开 HTTPS 页面。');return}
   stopCamera();setCamStatus('正在请求相机权限…');
   try{
-    camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:camFacing},width:{ideal:1280},height:{ideal:960}},audio:false});
+    camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:camFacing},width:{ideal:1920},height:{ideal:1440}},audio:false});
     camVideo.srcObject=camStream;camVideo.classList.add('active');camPlaceholder.style.display='none';
     await camVideo.play().catch(()=>{});
     camStartBtn.hidden=true;camStopBtn.hidden=false;camCaptureBtn.disabled=false;
@@ -1989,11 +2033,11 @@ async function copyDataUrlToClipboard(dataUrl){
 }
 async function captureCamera(){
   if(!camStream||!camVideo.videoWidth)return;
-  const vw=camVideo.videoWidth,vh=camVideo.videoHeight,maxDim=1280,scale=Math.min(1,maxDim/Math.max(vw,vh));
+  const vw=camVideo.videoWidth,vh=camVideo.videoHeight,maxDim=2560,scale=Math.min(1,maxDim/Math.max(vw,vh));
   const w=Math.max(1,Math.round(vw*scale)),h=Math.max(1,Math.round(vh*scale));
   const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
-  canvas.getContext('2d').drawImage(camVideo,0,0,w,h);
-  const dataUrl=canvas.toDataURL('image/jpeg',0.82);
+  const cctx=canvas.getContext('2d');cctx.imageSmoothingEnabled=true;cctx.imageSmoothingQuality='high';cctx.drawImage(camVideo,0,0,w,h);
+  const dataUrl=canvas.toDataURL('image/jpeg',0.92);
   let copyPromise=null;
   if(navigator.clipboard&&window.ClipboardItem){
     try{const pngPromise=new Promise((res,rej)=>canvas.toBlob(b=>b?res(b):rej(new Error('生成PNG失败')),'image/png'));copyPromise=navigator.clipboard.write([new ClipboardItem({'image/png':pngPromise})])}
@@ -2013,7 +2057,7 @@ camSwitchBtn.addEventListener('click',async()=>{camFacing=camFacing==='environme
 camCaptureBtn.addEventListener('click',captureCamera);
 camScanCheck.addEventListener('change',()=>{document.getElementById('camScanHint').textContent=camScanCheck.checked?'已启用：画面中识别到码会自动显示':'未勾选：不会识别扫码'});
 camScanCopy.addEventListener('click',async()=>{const text=camScanText.textContent||'';if(!text)return;try{await navigator.clipboard.writeText(text);setCamStatus('扫码结果已复制到剪贴板。')}catch(e){alert('复制失败：'+e.message)}});
-camScanOpen.addEventListener('click',()=>{const url=camScanOpen.dataset.url;if(url)window.open(url,'_blank','noopener')});
+camScanOpen.addEventListener('click',()=>{const url=normalizeUrl(camScanOpen.dataset.url);if(url)window.open(url,'_blank','noopener,noreferrer')});
 camScanClear.addEventListener('click',()=>{camScanBox.hidden=true;camScanText.textContent='';lastScanText=''});
 camCopyLastBtn.addEventListener('click',async()=>{if(!lastCaptureDataUrl)return;try{await copyDataUrlToClipboard(lastCaptureDataUrl);setCamStatus('已再次复制到剪贴板。')}catch(e){setCamStatus('复制失败：'+e.message)}});
 camGoPhotosBtn.addEventListener('click',()=>{showView('photos')});
@@ -2093,7 +2137,7 @@ function buildPlayerUrl(v,mode=0){
   const p=new URLSearchParams();
   if(v.bvid)p.set('bvid',v.bvid);else if(v.aid)p.set('aid',v.aid);
   if(v.cid)p.set('cid',v.cid);
-  p.set('page','1');p.set('high_quality','1');p.set('danmaku','0');p.set('autoplay','0');
+  p.set('page','1');p.set('high_quality','1');p.set('qn','80');p.set('quality','80');p.set('danmaku','0');p.set('autoplay','0');
   if(mode===1)return 'https://www.bilibili.com/blackboard/html5mobileplayer.html?'+p.toString();
   return 'https://player.bilibili.com/player.html?'+p.toString();
 }
@@ -2229,28 +2273,23 @@ function stressWordToHtml(word){
 
 /* 学习：标明出处和来源 */
 const STUDY_BUILTIN=[
-  {text:'人民对美好生活的向往，就是我们的奋斗目标。',source:'十八届中央政治局常委同中外记者见面时的讲话（2012年11月15日）',channel:'人民网“习近平系列重要讲话数据库”（jhsjk.people.cn）'},
-  {text:'空谈误国，实干兴邦。',source:'十八届中央政治局常委同中外记者见面时的讲话（2012年11月15日）',channel:'人民网“习近平系列重要讲话数据库”（jhsjk.people.cn）'},
-  {text:'幸福都是奋斗出来的。',source:'二〇一八年新年贺词（2017年12月31日）',channel:'新华社 / 中国政府网'},
-  {text:'绿水青山就是金山银山。',source:'关于生态文明建设的重要论述',channel:'求是网 / 人民网'},
-  {text:'江山就是人民，人民就是江山。',source:'关于党的初心使命的重要论述',channel:'人民网“习近平系列重要讲话数据库”（jhsjk.people.cn）'},
-  {text:'文化自信是更基础、更广泛、更深厚的自信。',source:'关于文化自信的重要论述',channel:'求是网 / 人民网'},
-  {text:'科技兴则民族兴，科技强则国家强。',source:'关于科技创新的重要论述',channel:'人民网“习近平系列重要讲话数据库”（jhsjk.people.cn）'},
-  {text:'青年兴则国家兴，青年强则国家强。',source:'关于青年工作的重要论述',channel:'人民网“习近平系列重要讲话数据库”（jhsjk.people.cn）'},
-  {text:'不忘初心，牢记使命。',source:'关于党的初心和使命的重要论述',channel:'人民网“习近平系列重要讲话数据库”（jhsjk.people.cn）'},
-  {text:'发展是党执政兴国的第一要务。',source:'关于经济社会发展的重要论述',channel:'求是网 / 新华社'},
-  {text:'改革开放是决定当代中国命运的关键一招。',source:'关于全面深化改革的重要论述',channel:'人民网“习近平系列重要讲话数据库”（jhsjk.people.cn）'},
-  {text:'全面依法治国是国家治理的一场深刻革命。',source:'关于全面依法治国的重要论述',channel:'求是网 / 人民网'},
-  {text:'教育是国之大计、党之大计。',source:'关于教育的重要论述',channel:'新华社 / 中国政府网'},
-  {text:'创新是引领发展的第一动力。',source:'关于创新驱动发展的重要论述',channel:'求是网 / 人民网'},
-  {text:'实干方能兴邦，空谈必然误国。',source:'关于作风建设的重要论述',channel:'人民网“习近平系列重要讲话数据库”（jhsjk.people.cn）'}
+  {text:'习近平强调，新征程上，要以新时代中国特色社会主义思想为指导，进一步加强离退休干部党的建设工作，强化政治引领、管理监督、激励关怀，扎实做好服务保障，努力让广大老干部生活幸福、老有所为。老干部工作者要用心用情为老干部办实事、办好事，推动老干部工作创新发展。',source:'习近平对全国老干部工作作出重要指示',channel:'中国政府网（www.gov.cn）'},
+  {text:'蔡奇在讲话中指出，习近平总书记的重要指示高屋建瓴、内涵丰富、精辟深邃，具有很强的政治性、思想性、指导性，为新征程上做好老干部工作指明了方向。我们要深入学习领会，认真贯彻落实。',source:'习近平对全国老干部工作作出重要指示',channel:'中国政府网（www.gov.cn）'},
+  {text:'蔡奇强调，要全面贯彻习近平党建思想，深入学习贯彻党的二十届五中全会精神，认真落实党中央关于老干部工作的部署要求，以离退休干部党的建设为引领，加强思想政治建设，强化党组织政治功能和组织功能，从严从实抓好退休干部管理监督，组织引导离退休干部发挥优势作用，用心用情、精细精准做好对他们的服务保障，切实把党中央关于老干部工作的各项方针政策落到实处。要加强对老干部工作的组织领导，努力打造政治坚定、业务精通、作风优良的过硬队伍，以更高标准、更实举措做好新时代老干部工作，以实际行动迎接党的二十一大胜利召开。',source:'习近平对全国老干部工作作出重要指示',channel:'中国政府网（www.gov.cn）'},
+  {text:'中共中央总书记、国家主席、中央军委主席习近平对做好“三农”工作作出重要指示。习近平指出，做好2027年“三农”工作，要以新时代中国特色社会主义思想为指导，深入贯彻党的二十大和二十届历次全会精神，持续筑牢农业农村发展基础，扎实推进乡村全面振兴。要抓好粮食等重要农产品稳产保供，保证高标准农田建设质量，增强农业防灾减灾救灾能力。要持续巩固拓展脱贫攻坚成果，提高常态化帮扶质效。要落实强农惠农富农政策，多渠道促进农民稳定增收。要推进宜居宜业和美乡村建设，涵养文明乡风，有序提高农村现代生活水平。要建好建强农村基层党组织，深化党建引领乡村治理，保持农村社会和谐稳定。',source:'中央农村工作会议在京召开 习近平对做好“三农”工作作出重要指示',channel:'中国政府网（www.gov.cn）'},
+  {text:'习近平强调，要坚持和加强党对“三农”工作的全面领导，压实五级书记抓乡村振兴责任，强化重农意识、厚植爱农情怀、提高强农本领，不断推动农业农村现代化迈出坚实步伐。',source:'中央农村工作会议在京召开 习近平对做好“三农”工作作出重要指示',channel:'中国政府网（www.gov.cn）'},
+  {text:'会议强调，要落实持之以恒推进全面从严治党要求，牢固树立和践行正确政绩观，求真务实抓好“三农”各项工作。坚持守正创新，根据农业农村发展变化积极稳妥推进农村改革，促进更多人才、资金、技术等要素向乡村流动，持续激发“三农”发展动力活力。强化责任落实，注重因地制宜，发挥农民主体作用，提高强农惠农富农政策效能。',source:'中央农村工作会议在京召开 习近平对做好“三农”工作作出重要指示',channel:'中国政府网（www.gov.cn）'},
+  {text:'会议指出，这次甘肃会宁5.8级地震，发生在黄土高原丘陵沟壑区，造成重大人员伤亡。灾害发生后，党中央高度重视，正在美国出席二十国集团领导人第二十一次峰会的习近平总书记立即作出重要指示，对人员搜救、伤员救治等作出部署。根据习近平总书记重要指示和李强总理要求，中共中央政治局委员、国务院副总理刘国中率国务院工作组赶赴灾区指导抗震救灾工作。在党中央坚强领导下，有关地方和部门高效应对，广大党员干部群众团结奋战，国家综合性消防救援队伍、解放军和武警部队、中国安能等央企救援力量全力施救，抗震救灾工作取得阶段性成效。',source:'中共中央政治局常务委员会召开会议 研究部署甘肃会宁抗震救灾工作 中共中央总书记习近平主持会议',channel:'中国政府网（www.gov.cn）'},
+  {text:'会议强调，各级各有关方面要坚持人民至上、生命至上，发扬不怕疲劳、连续作战精神，把困难估计得更充分一些，把工作做得更细致一些，坚决打赢抗震救灾这场硬仗。要全力救治每一位伤员，保障好急需药品、医疗器械等医疗资源供应，千方百计减少因伤死亡、因伤致残。要用心用情做好受灾群众安置工作，调运充足的救灾物资，保障好基本生活，加强集中安置区用火用电安全管理，防止发生火灾和一氧化碳中毒等事故，同时加强垃圾污水处理和卫生防疫，加强对老年人和儿童等的关爱服务，确保受灾群众安全温暖过冬。要抓紧完成灾情核查和损失评估，加强地质评估和风险防范，科学制定恢复重建方案，帮助灾区群众建好家园。',source:'中共中央政治局常务委员会召开会议 研究部署甘肃会宁抗震救灾工作 中共中央总书记习近平主持会议',channel:'中国政府网（www.gov.cn）'},
+  {text:'会议要求，时值岁末年初，各级党委和政府要坚决扛起“促一方发展、保一方平安”的政治责任，聚焦重点领域、突出风险、薄弱环节，深入细致做好风险隐患排查整治等工作，切实维护人民群众生命财产安全和社会大局稳定。',source:'中共中央政治局常务委员会召开会议 研究部署甘肃会宁抗震救灾工作 中共中央总书记习近平主持会议',channel:'中国政府网（www.gov.cn）'}
 ];
+
 let studyTimer=null;
 function currentMonthStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
 function getStudyPool(){
   const extra=Array.isArray(studyState.quotes)?studyState.quotes:[];
   const merged=[];const seen=new Set();
-  [...extra,...STUDY_BUILTIN].forEach(q=>{if(q&&q.text&&!seen.has(q.text)){seen.add(q.text);merged.push(q)}});
+  [...extra,...STUDY_BUILTIN].forEach(q=>{if(q&&q.text&&String(q.text).trim().length>=60&&!seen.has(q.text)){seen.add(q.text);merged.push(q)}});
   return merged;
 }
 function renderStudy(){
@@ -2264,7 +2303,7 @@ function renderStudy(){
   document.getElementById('studyUpdateInfo').textContent='上次官方渠道检查：'+(studyState.lastCheck||'尚未检查')+'（每月 1 日自动更新）';
   const chEl=document.getElementById('studyChannel');
   if(chEl){
-    chEl.textContent='信息来源：'+(studyState.lastChannel||'人民网“习近平系列重要讲话数据库”（jhsjk.people.cn）、求是网、新华社/中国政府网等官方公开渠道')+'；每条均标注出处与来源，每月 1 日检查更新。';
+    chEl.textContent='信息来源：'+(studyState.lastChannel||'中国政府网（www.gov.cn）、人民网、求是网、新华社等官方公开渠道')+'；每条均标注出处与来源，每月 1 日检查更新。';
   }
 }
 function nextStudyQuote(){
@@ -2274,51 +2313,67 @@ function nextStudyQuote(){
 }
 document.getElementById('studyNextBtn').addEventListener('click',nextStudyQuote);
 document.getElementById('studyRefreshBtn').addEventListener('click',()=>checkStudyUpdate(true));
+async function fetchTimedText(url,ms=12000){
+  const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),ms);
+  try{const res=await fetch(url,{signal:ctrl.signal,cache:'no-store'});if(!res.ok)throw new Error('HTTP '+res.status);return await res.text()}finally{clearTimeout(timer)}
+}
 async function fetchOfficialStudyText(){
-  const sources=[
-    {url:'https://r.jina.ai/http://jhsjk.people.cn/',channel:'人民网“习近平系列重要讲话数据库”（jhsjk.people.cn）'},
-    {url:'https://r.jina.ai/http://www.qstheory.cn/',channel:'求是网（qstheory.cn）'},
-    {url:'https://api.allorigins.win/raw?url='+encodeURIComponent('http://jhsjk.people.cn/'),channel:'人民网“习近平系列重要讲话数据库”（jhsjk.people.cn）'}
-  ];
-  for(const src of sources){
-    try{
-      const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),5000);
-      const res=await fetch(src.url,{signal:ctrl.signal,cache:'no-store'});
-      clearTimeout(timer);
-      if(!res.ok)continue;
-      const text=await res.text();
-      const lines=text.split(/[\n。！？]/).map(s=>s.trim()).filter(s=>s.length>=18&&s.length<=100);
-      const found=[];
-      for(const line of lines){
-        if(/(习近平|强调|指出|必须|坚持|人民|发展|改革|创新|文化|生态|青年|教育)/.test(line)){
-          const clean=line.replace(/^\d+[\.、\s]*/,'').replace(/\[.*?\]/g,'').trim();
-          if(clean.length>=18&&clean.length<=100)found.push({text:clean,source:'官方渠道摘录（具体讲话/报道以原文为准）',channel:src.channel});
+  try{
+    const h=await fetchTimedText('https://www.gov.cn/',12000);
+    const doc=new DOMParser().parseFromString(h,'text/html');
+    const candidates=[],seenUrl=new Set();
+    doc.querySelectorAll('a[href]').forEach(a=>{
+      const title=(a.textContent||'').replace(/\s+/g,' ').trim();
+      let href=a.href||'';
+      if(title.length<10||!title.includes('习近平'))return;
+      if(!/^https:\/\/www\.gov\.cn\//.test(href)||!/content_\d+\.htm(?:[?#].*)?$/.test(href))return;
+      if(seenUrl.has(href))return;
+      seenUrl.add(href);candidates.push({url:href,title});
+    });
+    const found=[],seenText=new Set();
+    for(const c of candidates.slice(0,6)){
+      if(found.length>=8)break;
+      try{
+        const ah=await fetchTimedText(c.url,12000);
+        const ad=new DOMParser().parseFromString(ah,'text/html');
+        const h1=ad.querySelector('h1');
+        let title=((h1&&h1.textContent)||ad.title||c.title).replace(/\s+/g,' ').trim();
+        title=title.replace(/_+中国(?:政府网|新闻网)?.*$/,'').trim()||c.title;
+        for(const p of ad.querySelectorAll('p')){
+          const raw=(p.textContent||'').replace(/\s+/g,' ').trim();
+          if(raw.length<70||raw.length>380)continue;
+          if(!/[。；！？]/.test(raw))continue;
+          if(/新华社记者|摄$|图片|图片来源|责任编辑|编辑[:：]|来源[:：]|大会对|表彰|出席会议|主持会议|进行表彰|扫一扫|打印本页/.test(raw))continue;
+          if(!/(习近平|强调|指出|必须|要坚持|人民|发展|改革|创新|文化|生态|青年|教育|现代化|乡村|振兴)/.test(raw))continue;
+          if(seenText.has(raw))continue;
+          seenText.add(raw);found.push({text:raw,source:title,channel:'中国政府网（www.gov.cn）'});
+          if(found.length>=8)break;
         }
-        if(found.length>=6)break;
-      }
-      if(found.length)return{list:found,channel:src.channel};
-    }catch(e){}
-  }
+      }catch(e){}
+    }
+    if(found.length)return{list:found,channel:'中国政府网（www.gov.cn）'};
+  }catch(e){}
   return{list:[],channel:''};
 }
 async function checkStudyUpdate(manual=false){
   const now=new Date(),month=currentMonthStr(),statusEl=document.getElementById('studyStatus');
-  if(!manual&&now.getDate()!==1&&studyState.month===month)return;
+  if(!manual&&now.getDate()!==1&&studyState.month===month&&(studyState.quotes||[]).length>0)return;
   if(statusEl)statusEl.textContent='正在检查官方渠道…';
   const found=await fetchOfficialStudyText();
   const stamp=now.toLocaleString('zh-CN',{hour12:false});
-  studyState.month=month;studyState.lastCheck=stamp;
+  studyState.lastCheck=stamp;
   if(found.list.length){
+    studyState.month=month;
     const existing=new Set((studyState.quotes||[]).map(q=>q.text));
-    found.list.forEach(f=>{if(!existing.has(f.text))studyState.quotes.push(f)});
-    studyState.quotes=studyState.quotes.slice(-30);
+    found.list.forEach(f=>{if(!existing.has(f.text)){studyState.quotes.push(f);existing.add(f.text)}});
+    studyState.quotes=studyState.quotes.slice(-30).filter(q=>q&&q.text&&q.text.length>=60);
     studyState.lastChannel=found.channel;
     if(statusEl)statusEl.textContent='官方渠道更新成功（来源：'+found.channel+'）';
     showTopNotice('学习内容已从官方渠道更新，来源：'+found.channel,'ok');
   }else{
-    studyState.lastChannel='人民网“习近平系列重要讲话数据库”（jhsjk.people.cn）、求是网、新华社/中国政府网等官方公开渠道（当前使用内置摘抄池）';
+    studyState.lastChannel='中国政府网（www.gov.cn）、人民网、求是网、新华社等官方公开渠道（当前使用内置长摘抄池）';
     if(statusEl)statusEl.textContent='官方渠道暂时无法直连，继续使用内置摘抄池';
-    if(manual)showTopNotice('官方渠道暂时无法直连（跨域限制），已保留内置摘抄并记录检查时间。','warn');
+    if(manual)showTopNotice('官方渠道暂时无法直连，已保留内置长摘抄并记录检查时间。','warn');
   }
   localStorage.setItem(STUDY_KEY,JSON.stringify(studyState));
   requestSave();renderStudy();
@@ -2336,6 +2391,7 @@ function renderSettingsUI(){
   if(fs)fs.value=settings.fontScale;
   if(fw)fw.value=settings.fontWeight;
   if(lz)lz.checked=settings.lockZoom;
+  const bga=document.getElementById('settingBlockGuestAi');if(bga)bga.checked=!!(authConfig&&authConfig.blockGuestAi);
   const ws=document.getElementById('settingWordScope');if(ws)ws.value=settings.wordScope||'both';
   document.querySelectorAll('#accentSwatches .accent-swatch').forEach(btn=>btn.classList.toggle('active',btn.dataset.accent===settings.accent));
   const prev=document.getElementById('bgPreview');
@@ -2360,7 +2416,7 @@ document.getElementById('settingWordScope').addEventListener('change',e=>{settin
 document.getElementById('bgPickBtn').addEventListener('click',()=>document.getElementById('bgImageInput').click());
 document.getElementById('bgImageInput').addEventListener('change',async e=>{
   const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
-  try{const dataUrl=await compressImageFile(f,1600,0.75);settings.backgroundImage=dataUrl;applyAppearance();renderSettingsUI();requestSave();showTopNotice('背景图片已更新。','ok')}
+  try{const dataUrl=await compressImageFile(f,2048,0.9);settings.backgroundImage=dataUrl;applyAppearance();renderSettingsUI();requestSave();showTopNotice('背景图片已更新。','ok')}
   catch(err){alert('背景图片处理失败：'+err.message)}
 });
 document.getElementById('bgClearBtn').addEventListener('click',()=>{settings.backgroundImage='';applyAppearance();renderSettingsUI();requestSave()});
@@ -2836,6 +2892,7 @@ async function aiFetchCompletion(payload,signal){
 }
 async function sendAiMessage(preset){
   if(aiBusy)return;
+  if(guestMode&&guestAiBlocked){setAiStatus('未登录用户暂不可使用 AI 助手。');return}
   const input=document.getElementById('aiInput');
   const text=String(preset!==undefined?preset:(input?input.value:'')).trim();
   if(!text)return;
@@ -2942,7 +2999,7 @@ function getDeviceLabel(){
   let br='浏览器';if(/Edg\//.test(ua))br='Edge';else if(/CriOS|Chrome\//.test(ua))br='Chrome';else if(/FxiOS|Firefox\//.test(ua))br='Firefox';else if(/Safari\//.test(ua))br='Safari';
   return os+' · '+br;
 }
-function defaultAuthConfig(){return{oid:'001',registeredAt:Date.now(),username:DEFAULT_USERNAME,password:DEFAULT_PASSWORD,website:DEFAULT_WEBSITE,devices:[],safeDevice:null,avatar:'',updatedAt:0}}
+function defaultAuthConfig(){return{oid:'001',registeredAt:Date.now(),username:DEFAULT_USERNAME,password:DEFAULT_PASSWORD,website:DEFAULT_WEBSITE,blockGuestAi:false,devices:[],safeDevice:null,avatar:'',updatedAt:0}}
 function normalizeAuthConfig(a){
   a=a||{};
   const devices=Array.isArray(a.devices)?a.devices.filter(d=>d&&typeof d.id==='string'&&d.id).map(d=>({id:d.id,name:String(d.name||'设备'),addedAt:d.addedAt||d.firstLoginAt||new Date().toISOString(),lastLoginAt:d.lastLoginAt||d.addedAt||''})).slice(0,2):[];
@@ -2953,7 +3010,7 @@ function normalizeAuthConfig(a){
   }
   const oid=normalizeOid(a.oid)||'001';
   const registeredAt=Number(a.registeredAt)||Number(a.createdAt)||Number(a.updatedAt)||Date.now();
-  return{oid,registeredAt,username:String(a.username||DEFAULT_USERNAME)||DEFAULT_USERNAME,password:(typeof a.password==='string'&&a.password.length)?a.password:DEFAULT_PASSWORD,website:(typeof a.website==='string'&&a.website.trim())?a.website:DEFAULT_WEBSITE,devices,safeDevice:safe,avatar:typeof a.avatar==='string'?a.avatar:'',updatedAt:Number(a.updatedAt)||0};
+  return{oid,registeredAt,username:String(a.username||DEFAULT_USERNAME)||DEFAULT_USERNAME,password:(typeof a.password==='string'&&a.password.length)?a.password:DEFAULT_PASSWORD,website:(typeof a.website==='string'&&a.website.trim())?a.website:DEFAULT_WEBSITE,blockGuestAi:a.blockGuestAi===true,devices,safeDevice:safe,avatar:typeof a.avatar==='string'?a.avatar:'',updatedAt:Number(a.updatedAt)||0};
 }
 function authGhHeaders(){return{'Accept':'application/vnd.github+json','Authorization':'Bearer '+_openCloudToken()}}
 function authFileApi(){return `https://api.github.com/repos/${DEFAULT_CLOUD.owner}/${DEFAULT_CLOUD.repo}/contents/${AUTH_FILE_NAME}`}
@@ -3010,13 +3067,21 @@ async function loadAuthForAccount(){
       location.reload();return;
     }
     renderAccountUI();
+    const bga=document.getElementById('settingBlockGuestAi');if(bga)bga.checked=authConfig.blockGuestAi===true;
   }catch(e){const m=document.getElementById('acctSaveMsg');if(m)m.textContent='读取登录信息失败：'+e.message}
+}
+async function refreshGuestAiPolicy(){
+  if(!guestMode)return;
+  try{const cfg=await authLoad(true);guestAiBlocked=cfg.blockGuestAi===true}catch(e){guestAiBlocked=true}
+  if(activeView==='ai'&&guestAiBlocked)showView('home');
+  if(document.getElementById('homeGrid'))renderHome();
 }
 function applyAccessMode(){
   const body=document.body;
   body.classList.toggle('guest-mode',guestMode);
   const gate=document.getElementById('gateScreen');
   const acct=document.getElementById('accountPanel');if(acct)acct.hidden=guestMode;
+  const gac=document.getElementById('guestAiControl');if(gac)gac.hidden=guestMode;
   if(guestMode){
     if(gate)gate.hidden=false;
     body.classList.add('gate-open');
@@ -3090,72 +3155,33 @@ async function submitLoginStep(){
 function initAccessMode(){
   const gate=document.getElementById('gateScreen'),cb1=document.getElementById('gateAccept'),cb2=document.getElementById('gateAccept2'),enter=document.getElementById('gateEnter'),label1=document.getElementById('gateAcceptLabel'),label2=document.getElementById('gateAccept2Label'),gmsg=document.getElementById('gateVerifyMsg');
   if(gate&&cb1&&cb2&&enter&&label1&&label2&&gmsg){
-    const gh={actions:[],verified:false,down:null,moveCount:0,lastMoveAt:0};
+    const gh={actions:[],verified:false,down:null};
     const say=(text,kind)=>{gmsg.textContent=text;gmsg.className='gate-verify hint login-msg'+(kind?' '+kind:'')};
     const resetG=(text,kind)=>{gh.actions=[];gh.down=null;cb1.checked=false;cb2.checked=false;enter.disabled=true;label1.classList.remove('verified');label2.classList.remove('verified');say(text,kind||'')};
-    document.addEventListener('pointermove',e=>{
-      if(!guestMode||gh.verified||!e.isTrusted)return;
-      const now=performance.now();
-      if(now-(gh.lastMoveAt||0)>500)gh.moveCount=0;
-      gh.lastMoveAt=now;gh.moveCount++;
-    },{passive:true});
-    gate.addEventListener('pointerdown',e=>{
-      if(!guestMode||gh.verified)return;
-      if(!e.isTrusted){gh.down=null;return}
-      gh.down={t:performance.now(),type:e.pointerType||'mouse',id:e.pointerId,moves:gh.moveCount,duration:undefined};
-      gh.moveCount=0;
-    },{passive:true});
+    const syncLabels=()=>{label1.classList.toggle('verified',cb1.checked);label2.classList.toggle('verified',cb2.checked)};
+    gate.addEventListener('pointerdown',e=>{if(!guestMode||gh.verified)return;gh.down={t:performance.now(),id:e.pointerId,duration:undefined};},{passive:true});
     window.addEventListener('pointerup',e=>{if(gh.down&&gh.down.id===e.pointerId)gh.down.duration=performance.now()-gh.down.t},{passive:true});
     window.addEventListener('pointercancel',e=>{if(gh.down&&gh.down.id===e.pointerId)gh.down=null},{passive:true});
-    const takeGesture=(e,what)=>{
-      if(!e.isTrusted){resetG('点击未识别，请重新点击上方两项并进入。','bad');return null}
-      const d=gh.down;
-      if(!d||d.duration===undefined){resetG('请用触摸或鼠标点击'+what+'。','bad');return null}
-      gh.down=null;
-      if(d.duration<25||d.duration>1500){resetG('动作太快或太久，请重新点击上方两项并进入。','bad');return null}
-      if(d.type==='mouse'&&d.moves<1){resetG('请先自然移动鼠标，再重新点击上方两项并进入。','bad');return null}
-      return d;
-    };
-    const optionClick=(e,idx)=>{
-      e.preventDefault();
+    const onToggle=(idx,e)=>{
       if(!guestMode||gate.hidden||gh.verified)return;
-      const cb=idx===0?cb1:cb2,label=idx===0?label1:label2;
-      const existing=gh.actions.findIndex(a=>a.idx===idx);
-      if(existing>=0){
-        gh.actions.splice(existing,1);gh.down=null;
-        cb.checked=false;label.classList.remove('verified');enter.disabled=true;
-        if(gh.actions.length)say('已取消这一项，请继续点击另一项。','');
-        else say('已取消，请点击上方两项，再点击「进入软件」。','');
-        return;
-      }
-      if(!e.isTrusted){resetG('点击未识别，请重新点击上方两项并进入。','bad');return}
-      const d=takeGesture(e,'选项');
-      if(!d)return;
-      const now=performance.now();
-      if(gh.actions.length){
-        const gap=now-gh.actions[gh.actions.length-1].at;
-        if(gap<100||gap>6000){resetG('请重新点击上方两项，再点击「进入软件」。','bad');return}
-      }
-      gh.actions.push({at:now,duration:d.duration,idx});
-      cb.checked=true;label.classList.add('verified');
-      if(gh.actions.length===1){say('已确认一项，请继续点击另一项。','')}
-      else{enter.disabled=false;say('两项已确认，请点击「进入软件」。','good')}
+      const cb=idx===0?cb1:cb2;
+      if(!e.isTrusted){cb.checked=!cb.checked;say('点击没有被识别，请再试一次。','bad');return}
+      if(cb.checked){
+        if(!gh.actions.some(a=>a.idx===idx))gh.actions.push({idx,at:performance.now(),hold:gh.down&&gh.down.duration});
+      }else gh.actions=gh.actions.filter(a=>a.idx!==idx);
+      gh.down=null;syncLabels();
+      if(gh.actions.length===2){enter.disabled=false;say('两项已确认，请点击「进入软件」。','good')}
+      else if(gh.actions.length===1){enter.disabled=true;say('已确认一项，请继续点击另一项。','')}
+      else{enter.disabled=true;say('请点击上方两项，再点击「进入软件」。','')}
     };
-    label1.addEventListener('click',e=>optionClick(e,0));
-    label2.addEventListener('click',e=>optionClick(e,1));
-    cb1.addEventListener('change',()=>{if(!gh.verified)cb1.checked=false});
-    cb2.addEventListener('change',()=>{if(!gh.verified)cb2.checked=false});
+    cb1.addEventListener('change',e=>onToggle(0,e));
+    cb2.addEventListener('change',e=>onToggle(1,e));
     enter.addEventListener('click',e=>{
       if(!guestMode||gh.verified)return;
       if(gh.actions.length!==2||!cb1.checked||!cb2.checked){say('请先点击上方两项。','');return}
-      const d=takeGesture(e,'「进入软件」');
-      if(!d)return;
-      const now=performance.now(),gap=now-gh.actions[gh.actions.length-1].at;
-      if(gap<100||gap>6000){resetG('请重新点击上方两项，再点击「进入软件」。','bad');return}
-      gh.actions.push({at:now,duration:d.duration});
-      const gaps=[gh.actions[1].at-gh.actions[0].at,gh.actions[2].at-gh.actions[1].at];
-      const holds=gh.actions.map(x=>x.duration);
-      if(Math.abs(gaps[0]-gaps[1])<8||(Math.max.apply(null,holds)-Math.min.apply(null,holds))<2){resetG('点击太机械了，请自然一些，重新点击上方两项并进入。','bad');return}
+      if(!e.isTrusted){say('点击没有被识别，请再试一次。','bad');return}
+      const now=performance.now(),total=now-Math.min.apply(null,gh.actions.map(a=>a.at));
+      if(total<180){resetG('动作太快了，请放慢一点，重新点击上方两项并进入。','bad');return}
       gh.verified=true;gate.hidden=true;document.body.classList.remove('gate-open');
     });
     enter.disabled=true;
@@ -3200,7 +3226,7 @@ function initAccessMode(){
   byId('acctAvatarPick').addEventListener('click',()=>byId('acctAvatarInput').click());
   byId('acctAvatarInput').addEventListener('change',async e=>{
     const f=(e.target.files||[])[0];e.target.value='';if(!f||guestMode)return;
-    try{const dataUrl=await compressImageFile(f,256,0.82);if(!confirm('确认更换头像？'))return;await authLoad(true);authConfig.avatar=dataUrl;await authSave('更新账户头像');renderAccountUI();showTopNotice('头像已更新','ok')}catch(err){alert('头像更新失败：'+err.message)}
+    try{const dataUrl=await compressImageFile(f,512,0.9);if(!confirm('确认更换头像？'))return;await authLoad(true);authConfig.avatar=dataUrl;await authSave('更新账户头像');renderAccountUI();showTopNotice('头像已更新','ok')}catch(err){alert('头像更新失败：'+err.message)}
   });
   byId('acctAvatarClear').addEventListener('click',async()=>{
     if(guestMode)return;if(!confirm('确认恢复默认头像？'))return;try{await authLoad(true);authConfig.avatar='';await authSave('恢复默认头像');renderAccountUI();showTopNotice('已恢复默认头像','ok')}catch(err){alert('操作失败：'+err.message)}
@@ -3226,9 +3252,19 @@ function initAccessMode(){
     if(guestMode)return;const msg=byId('acctSafeMsg');if(!confirm('解除安全设备？'))return;
     try{await authLoad(true);authConfig.safeDevice=null;await authSave('解除安全设备');renderAccountUI();byId('acctSafeMsg').textContent='已解除安全设备。';showTopNotice('已解除安全设备','ok')}catch(e){msg.textContent='操作失败：'+e.message}
   });
+  byId('settingBlockGuestAi').addEventListener('change',async e=>{
+    if(guestMode){e.target.checked=false;return}
+    const val=!!e.target.checked;
+    try{
+      await authLoad(true);authConfig.blockGuestAi=val;
+      await authSave(val?'设置：禁止未登录用户使用 AI 助手':'设置：允许未登录用户使用 AI 助手');
+      guestAiBlocked=val;
+      showTopNotice(val?'已禁止未登录用户使用 AI 助手':'已允许未登录用户使用 AI 助手','ok');
+    }catch(err){e.target.checked=!val;alert('保存失败：'+err.message)}
+  });
 }
 applyAccessMode();initAccessMode();
-if(!guestMode)setTimeout(loadAuthForAccount,0);
+if(!guestMode)setTimeout(loadAuthForAccount,0);else setTimeout(refreshGuestAiPolicy,0);
 
 loadCloudConfig();
 loadLocal();
