@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Осока的笔记本">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0f1714">
-<meta name="app-version" content="2026-12-23-v20">
+<meta name="app-version" content="2026-12-23-v21">
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png">
 <title>Осока的笔记本</title>
@@ -430,6 +430,10 @@ body[data-theme="light"] .login-msg.good{color:#12864a!important}
 #acctSafeAddRow{margin-top:6px}
 #acctSafeInput{flex:1;min-width:200px}
 </style>
+<style>
+.acct-device-row .safe-mark{color:var(--mint);font-weight:600}
+.acct-device-row .acct-device-remove{padding:2px 7px;font-size:11px;margin-left:4px}
+</style>
 </head>
 <body>
 
@@ -772,9 +776,37 @@ body[data-theme="light"] .login-msg.good{color:#12864a!important}
 
 <section id="view-profile" class="feature-view" hidden>
   <div class="feature-bar"><span class="feature-title">个人</span></div>
-  <div class="profile-empty">
-    <img src="icon.png" alt="Осокин Монетный Двор">
-    <div>个人页面（空白，后续更新补充）</div>
+  <div class="panel-inner">
+    <div class="form-card" id="accountPanel" hidden>
+      <div class="video-section-title">登录信息与安全</div>
+      <div class="acct-top">
+        <img id="acctAvatar" class="acct-avatar" src="icon.png" alt="头像">
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <button id="acctAvatarPick">更换头像</button>
+          <button id="acctAvatarClear">恢复默认头像</button>
+          <input type="file" id="acctAvatarInput" accept="image/*" hidden>
+        </div>
+      </div>
+      <div class="acct-field"><span class="settings-label">账号名</span><input type="text" id="acctUsername" autocomplete="off"><button type="button" data-acct-copy="username">复制</button></div>
+      <div class="acct-field"><span class="settings-label">密码</span><input type="text" id="acctPassword" autocomplete="off"><button type="button" data-acct-copy="password">复制</button></div>
+      <div class="acct-field"><span class="settings-label">网址</span><input type="text" id="acctWebsite" autocomplete="off" placeholder="https://"><button type="button" data-acct-copy="website">复制</button></div>
+      <div class="acct-field"><span class="settings-label">GitHub Token</span><input type="text" id="acctGithubToken" readonly><button type="button" data-acct-copy="github">复制</button></div>
+      <div class="acct-field"><span class="settings-label">DeepSeek API Key</span><input type="text" id="acctDeepseekKey" readonly><button type="button" data-acct-copy="deepseek">复制</button></div>
+      <div class="form-row" style="margin-top:8px"><button class="primary" id="acctSaveBtn">保存登录信息</button><span class="hint" id="acctSaveMsg"></span></div>
+      <div class="acct-devices">
+        <div class="video-section-title" style="margin-top:12px">已登录设备 <span id="acctDeviceCount"></span></div>
+        <div class="acct-device-list" id="acctDeviceList"></div>
+        <div class="hint" id="acctThisDevice"></div>
+        <div class="video-section-title" style="margin-top:12px">安全设备（最多一个，属于两台已登录设备之一）</div>
+        <div id="acctSafeInfo"></div>
+        <div class="form-row" id="acctSafeAddRow">
+          <select id="acctSafeInput" style="flex:1;min-width:200px"></select>
+          <button id="acctSafeAddBtn">添加安全设备</button>
+          <button id="acctSafeRemoveBtn" hidden>解除安全设备</button>
+        </div>
+        <div class="hint" id="acctSafeMsg"></div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -849,41 +881,11 @@ body[data-theme="light"] .login-msg.good{color:#12864a!important}
       <div class="hint">只支持一首背景音乐。已改用 HTTPS 音频源与 Web Audio 音量控制，iOS/iPadOS 上也能生效。</div>
     </div>
 
-    <div class="form-card" id="accountPanel" hidden>
-      <div class="video-section-title">登录信息与安全</div>
-      <div class="acct-top">
-        <img id="acctAvatar" class="acct-avatar" src="icon.png" alt="头像">
-        <div style="display:flex;flex-direction:column;gap:6px">
-          <button id="acctAvatarPick">更换头像</button>
-          <button id="acctAvatarClear">恢复默认头像</button>
-          <input type="file" id="acctAvatarInput" accept="image/*" hidden>
-        </div>
-      </div>
-      <div class="acct-field"><span class="settings-label">账号名</span><input type="text" id="acctUsername" autocomplete="off"><button type="button" data-acct-copy="username">复制</button></div>
-      <div class="acct-field"><span class="settings-label">密码</span><input type="text" id="acctPassword" autocomplete="off"><button type="button" data-acct-copy="password">复制</button></div>
-      <div class="acct-field"><span class="settings-label">GitHub Token</span><input type="text" id="acctGithubToken" readonly><button type="button" data-acct-copy="github">复制</button></div>
-      <div class="acct-field"><span class="settings-label">DeepSeek API Key</span><input type="text" id="acctDeepseekKey" readonly><button type="button" data-acct-copy="deepseek">复制</button></div>
-      <div class="form-row" style="margin-top:8px"><button class="primary" id="acctSaveBtn">保存登录信息</button><span class="hint" id="acctSaveMsg"></span></div>
-      <div class="acct-devices">
-        <div class="video-section-title" style="margin-top:12px">已登录设备 <span id="acctDeviceCount"></span></div>
-        <div class="acct-device-list" id="acctDeviceList"></div>
-        <div class="hint" id="acctThisDevice"></div>
-        <div class="video-section-title" style="margin-top:12px">安全设备（最多一个）</div>
-        <div id="acctSafeInfo"></div>
-        <div class="form-row" id="acctSafeAddRow">
-          <input type="text" id="acctSafeInput" style="flex:1;min-width:200px">
-          <button id="acctSafeAddBtn">添加安全设备</button>
-          <button id="acctSafeRemoveBtn" hidden>解除安全设备</button>
-        </div>
-        <div class="hint" id="acctSafeMsg"></div>
-      </div>
-    </div>
-
     <div class="settings-signature">
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2026-12-23 · 14:00 (v20)</div>
+      <div>№ 2026-12-23 · 14:08 (v21)</div>
     </div>
   </div>
 </section>
@@ -1059,6 +1061,7 @@ const FULL_ACCESS_KEY='osoka-full-access-v2';
 const DEVICE_ID_KEY='osoka-device-id-v1';
 const DEFAULT_USERNAME='Osokin';
 const DEFAULT_PASSWORD='279183';
+const DEFAULT_WEBSITE='https://cccp1922ypa-ctrl.github.io/voctrans/';
 let guestMode=true;
 try{guestMode=localStorage.getItem(FULL_ACCESS_KEY)!=='1'}catch(e){}
 const GUEST_FEATURE_IDS=['essays','web','video','study','ai'];
@@ -2906,12 +2909,16 @@ function getDeviceLabel(){
   let br='浏览器';if(/Edg\//.test(ua))br='Edge';else if(/CriOS|Chrome\//.test(ua))br='Chrome';else if(/FxiOS|Firefox\//.test(ua))br='Firefox';else if(/Safari\//.test(ua))br='Safari';
   return os+' · '+br;
 }
-function defaultAuthConfig(){return{username:DEFAULT_USERNAME,password:DEFAULT_PASSWORD,devices:[],safeDevice:null,avatar:'',updatedAt:0}}
+function defaultAuthConfig(){return{username:DEFAULT_USERNAME,password:DEFAULT_PASSWORD,website:DEFAULT_WEBSITE,devices:[],safeDevice:null,avatar:'',updatedAt:0}}
 function normalizeAuthConfig(a){
   a=a||{};
-  const devices=Array.isArray(a.devices)?a.devices.filter(d=>d&&typeof d.id==='string'&&d.id).map(d=>({id:d.id,name:String(d.name||'设备'),addedAt:d.addedAt||d.firstLoginAt||new Date().toISOString(),lastLoginAt:d.lastLoginAt||d.addedAt||''})):[];
-  let safe=null;if(a.safeDevice&&a.safeDevice.id)safe={id:String(a.safeDevice.id),name:String(a.safeDevice.name||'安全设备'),addedAt:a.safeDevice.addedAt||new Date().toISOString(),lastLoginAt:a.safeDevice.lastLoginAt||''};
-  return{username:String(a.username||DEFAULT_USERNAME)||DEFAULT_USERNAME,password:(typeof a.password==='string'&&a.password.length)?a.password:DEFAULT_PASSWORD,devices:devices.slice(0,2),safeDevice:safe,avatar:typeof a.avatar==='string'?a.avatar:'',updatedAt:Number(a.updatedAt)||0};
+  const devices=Array.isArray(a.devices)?a.devices.filter(d=>d&&typeof d.id==='string'&&d.id).map(d=>({id:d.id,name:String(d.name||'设备'),addedAt:d.addedAt||d.firstLoginAt||new Date().toISOString(),lastLoginAt:d.lastLoginAt||d.addedAt||''})).slice(0,2):[];
+  let safe=null;
+  if(a.safeDevice&&a.safeDevice.id){
+    const owner=devices.find(d=>d.id===String(a.safeDevice.id));
+    if(owner)safe={id:owner.id,name:owner.name,addedAt:a.safeDevice.addedAt||new Date().toISOString(),lastLoginAt:owner.lastLoginAt||a.safeDevice.lastLoginAt||''};
+  }
+  return{username:String(a.username||DEFAULT_USERNAME)||DEFAULT_USERNAME,password:(typeof a.password==='string'&&a.password.length)?a.password:DEFAULT_PASSWORD,website:(typeof a.website==='string'&&a.website.trim())?a.website:DEFAULT_WEBSITE,devices,safeDevice:safe,avatar:typeof a.avatar==='string'?a.avatar:'',updatedAt:Number(a.updatedAt)||0};
 }
 function authGhHeaders(){return{'Accept':'application/vnd.github+json','Authorization':'Bearer '+_openCloudToken()}}
 function authFileApi(){return `https://api.github.com/repos/${DEFAULT_CLOUD.owner}/${DEFAULT_CLOUD.repo}/contents/${AUTH_FILE_NAME}`}
@@ -2945,23 +2952,30 @@ function renderAccountUI(){
   const panel=document.getElementById('accountPanel');if(!panel)return;panel.hidden=false;
   applyAccountAvatar();
   const setVal=(id,v)=>{const el=document.getElementById(id);if(el&&document.activeElement!==el)el.value=v};
-  setVal('acctUsername',authConfig.username);setVal('acctPassword',authConfig.password);
+  setVal('acctUsername',authConfig.username);setVal('acctPassword',authConfig.password);setVal('acctWebsite',authConfig.website||DEFAULT_WEBSITE);
   const gt=document.getElementById('acctGithubToken');if(gt)gt.value=_openCloudToken();
   const dk=document.getElementById('acctDeepseekKey');if(dk)dk.value=_openDeepSeekKey();
   const thisId=getDeviceId(),devs=authConfig.devices||[];
   const dc=document.getElementById('acctDeviceCount');if(dc)dc.textContent=devs.length+'/2';
   const dl=document.getElementById('acctDeviceList');
-  if(dl)dl.innerHTML=devs.length?devs.map(d=>`<div class="acct-device-row"><span>${esc(d.name||'设备')} · <code>${esc(d.id)}</code>${d.id===thisId?'（本机）':''}</span><span class="hint">${esc(d.lastLoginAt?formatTime(d.lastLoginAt):'')}</span></div>`).join(''):'<div class="hint">还没有已登录设备记录。</div>';
+  if(dl)dl.innerHTML=devs.length?devs.map(d=>`<div class="acct-device-row"><span>${esc(d.name||'设备')} · <code>${esc(d.id)}</code>${d.id===thisId?'（本机）':''}${authConfig.safeDevice&&authConfig.safeDevice.id===d.id?' · <strong class="safe-mark">安全设备</strong>':''}${d.id!==thisId?`<button type="button" class="acct-device-remove" data-remove-device="${esc(d.id)}">移除</button>`:''}</span><span class="hint">${esc(d.lastLoginAt?formatTime(d.lastLoginAt):'')}</span></div>`).join(''):'<div class="hint">还没有已登录设备记录。</div>';
   const td=document.getElementById('acctThisDevice');if(td)td.textContent='本机设备标识：'+thisId+' · '+getDeviceLabel();
   const si=document.getElementById('acctSafeInfo');
-  if(si)si.innerHTML=authConfig.safeDevice?`<div class="acct-safe-row">已添加：${esc(authConfig.safeDevice.name||'安全设备')} · <code>${esc(authConfig.safeDevice.id)}</code></div>`:'<div class="hint">尚未添加安全设备。最多可添加 1 个，作为两台普通设备之外的额外可信设备。</div>';
+  if(si)si.innerHTML=authConfig.safeDevice?`<div class="acct-safe-row">当前安全设备：${esc(authConfig.safeDevice.name||'安全设备')} · <code>${esc(authConfig.safeDevice.id)}</code></div>`:'<div class="hint">尚未设置安全设备。安全设备必须从上面的已登录设备中选择，最多 1 个，并占用两个登录名额之一。</div>';
   const addRow=document.getElementById('acctSafeAddRow');if(addRow)addRow.hidden=!!authConfig.safeDevice;
   const rem=document.getElementById('acctSafeRemoveBtn');if(rem)rem.hidden=!authConfig.safeDevice;
-  const inp=document.getElementById('acctSafeInput');if(inp){inp.value='';inp.placeholder='输入安全设备的设备标识（留空则为本机：'+thisId+'）'}
+  const inp=document.getElementById('acctSafeInput');if(inp){const cur=inp.value;inp.innerHTML=devs.map(d=>`<option value="${esc(d.id)}">${esc(d.name||'设备')} · ${esc(d.id)}${d.id===thisId?'（本机）':''}</option>`).join('');if(devs.some(d=>d.id===cur))inp.value=cur}
 }
 async function loadAuthForAccount(){
   if(guestMode)return;
-  try{await authLoad(true);renderAccountUI()}catch(e){const m=document.getElementById('acctSaveMsg');if(m)m.textContent='读取登录信息失败：'+e.message}
+  try{
+    await authLoad(true);
+    if(!authConfig.devices.some(d=>d.id===getDeviceId())){
+      try{localStorage.removeItem(FULL_ACCESS_KEY)}catch(e){}
+      location.reload();return;
+    }
+    renderAccountUI();
+  }catch(e){const m=document.getElementById('acctSaveMsg');if(m)m.textContent='读取登录信息失败：'+e.message}
 }
 function applyAccessMode(){
   const body=document.body;
@@ -3023,17 +3037,16 @@ async function submitLoginStep(){
     const cfg=await authLoad(true);
     if(!loginAccount||loginAccount.username!==cfg.username||p!==cfg.password){setLoginStage(1);loginAccount=null;loginMsg(LOGIN_DECOY,'bad');return}
     const did=getDeviceId(),now=new Date().toISOString(),label=getDeviceLabel();
-    const normal=cfg.devices.find(d=>d.id===did),isSafe=!!(cfg.safeDevice&&cfg.safeDevice.id===did);
-    if(!normal&&!isSafe&&cfg.devices.length>=2){
+    const normal=cfg.devices.find(d=>d.id===did);
+    if(!normal&&cfg.devices.length>=2){
       setLoginStage(1);loginAccount=null;
       loginMsg('该账号已在两台设备登录，本机无法登录。','bad');
-      updateLoginDeviceHint('请把这台设备的标识交给已登录设备，在「设置 → 登录信息与安全 → 安全设备」里添加后重试。');
+      updateLoginDeviceHint('两台设备名额已满；请先在已登录设备的「个人 → 登录信息与安全」中移除一台旧设备后再试。');
       return;
     }
-    if(normal){normal.lastLoginAt=now;normal.name=label||normal.name}
-    else if(isSafe){cfg.safeDevice.lastLoginAt=now}
+    if(normal){normal.lastLoginAt=now;normal.name=label||normal.name;if(cfg.safeDevice&&cfg.safeDevice.id===did)cfg.safeDevice.lastLoginAt=now}
     else{cfg.devices.push({id:did,name:label,addedAt:now,lastLoginAt:now})}
-    await authSave(normal?'设备重新登录：'+label:isSafe?'安全设备登录：'+label:'新设备登录：'+label);
+    await authSave(normal?'设备重新登录：'+label:'新设备登录：'+label);
     localStorage.setItem(FULL_ACCESS_KEY,'1');
     loginMsg('登录成功，正在进入…','good');
     setTimeout(()=>location.reload(),350);
@@ -3060,16 +3073,17 @@ function initAccessMode(){
   const byId=id=>document.getElementById(id);
   byId('acctSaveBtn').addEventListener('click',async()=>{
     if(guestMode)return;
-    const uname=byId('acctUsername').value.trim(),pwd=byId('acctPassword').value,msg=byId('acctSaveMsg');
+    const uname=byId('acctUsername').value.trim(),pwd=byId('acctPassword').value,website=byId('acctWebsite').value.trim(),msg=byId('acctSaveMsg');
     if(!uname){msg.textContent='账号名不能为空。';return}
     if(!pwd){msg.textContent='密码不能为空。';return}
-    try{msg.textContent='保存中…';await authLoad(true);authConfig.username=uname;authConfig.password=pwd;await authSave('编辑账号名 / 密码');renderAccountUI();msg.textContent='已保存';showTopNotice('登录信息已保存','ok')}
+    try{msg.textContent='保存中…';await authLoad(true);authConfig.username=uname;authConfig.password=pwd;authConfig.website=website;await authSave('编辑账号名 / 密码 / 网址');renderAccountUI();msg.textContent='已保存';showTopNotice('登录信息已保存','ok')}
     catch(e){msg.textContent='保存失败：'+e.message}
   });
   document.querySelectorAll('[data-acct-copy]').forEach(btn=>btn.addEventListener('click',()=>{
     const k=btn.dataset.acctCopy;let v='',label='';
     if(k==='username'){v=byId('acctUsername').value;label='账号名'}
     else if(k==='password'){v=byId('acctPassword').value;label='密码'}
+    else if(k==='website'){v=byId('acctWebsite').value;label='网址'}
     else if(k==='github'){v=_openCloudToken();label=' GitHub Token'}
     else if(k==='deepseek'){v=_openDeepSeekKey();label=' DeepSeek API Key'}
     copyPlainText(v,label);
@@ -3083,13 +3097,20 @@ function initAccessMode(){
     if(guestMode)return;try{await authLoad(true);authConfig.avatar='';await authSave('恢复默认头像');renderAccountUI();showTopNotice('已恢复默认头像','ok')}catch(err){alert('操作失败：'+err.message)}
   });
   byId('acctSafeAddBtn').addEventListener('click',async()=>{
-    if(guestMode)return;const msg=byId('acctSafeMsg');const inputEl=byId('acctSafeInput');let id=inputEl.value.trim()||getDeviceId();
+    if(guestMode)return;const msg=byId('acctSafeMsg');const id=byId('acctSafeInput').value;
     try{
       await authLoad(true);if(authConfig.safeDevice){msg.textContent='安全设备最多一个，请先解除现有安全设备。';return}
       const known=authConfig.devices.find(d=>d.id===id);
-      authConfig.safeDevice={id,name:known?known.name:(id===getDeviceId()?getDeviceLabel():'安全设备'),addedAt:new Date().toISOString(),lastLoginAt:''};
-      await authSave('添加安全设备');renderAccountUI();byId('acctSafeMsg').textContent='已添加安全设备。';showTopNotice('已添加安全设备','ok');
+      if(!known){msg.textContent='安全设备必须是两台已登录设备之一。';return}
+      authConfig.safeDevice={id:known.id,name:known.name,addedAt:new Date().toISOString(),lastLoginAt:known.lastLoginAt||''};
+      await authSave('添加安全设备：'+known.name);renderAccountUI();byId('acctSafeMsg').textContent='已把该设备设为安全设备。';showTopNotice('已添加安全设备','ok');
     }catch(e){msg.textContent='添加失败：'+e.message}
+  });
+  byId('acctDeviceList').addEventListener('click',async e=>{
+    const btn=e.target.closest('button[data-remove-device]');if(!btn||guestMode)return;
+    const id=btn.dataset.removeDevice;if(id===getDeviceId()){alert('不能移除当前正在使用的设备。');return}
+    if(!confirm('移除这台已登录设备？移除后它将需要重新登录。'))return;
+    try{await authLoad(true);const d=authConfig.devices.find(x=>x.id===id);if(!d)return;authConfig.devices=authConfig.devices.filter(x=>x.id!==id);if(authConfig.safeDevice&&authConfig.safeDevice.id===id)authConfig.safeDevice=null;await authSave('移除登录设备：'+(d.name||id));renderAccountUI();byId('acctSafeMsg').textContent='已移除设备。';showTopNotice('已移除该设备','ok')}catch(err){byId('acctSafeMsg').textContent='移除失败：'+err.message}
   });
   byId('acctSafeRemoveBtn').addEventListener('click',async()=>{
     if(guestMode)return;const msg=byId('acctSafeMsg');if(!confirm('解除安全设备？'))return;
