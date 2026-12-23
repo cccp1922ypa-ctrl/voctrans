@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Осока的笔记本">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0f1714">
-<meta name="app-version" content="2026-12-23-v21">
+<meta name="app-version" content="2026-12-23-v22">
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png">
 <title>Осока的笔记本</title>
@@ -852,6 +852,19 @@ body[data-theme="light"] .login-msg.good{color:#12864a!important}
     </div>
 
     <div class="form-card">
+      <div class="video-section-title">单词卡片</div>
+      <div class="settings-row">
+        <span class="settings-label">显示范围</span>
+        <select id="settingWordScope">
+          <option value="both">俄语基础词 + 英语六级词</option>
+          <option value="ru">仅俄语基础词（40 个）</option>
+          <option value="en">仅英语六级词（30 个）</option>
+        </select>
+      </div>
+      <div class="hint">置顶单词横幅每分钟随机换一个；修改后立即生效，自动保存并随云端同步。</div>
+    </div>
+
+    <div class="form-card">
       <div class="video-section-title">背景图片</div>
       <div class="settings-row">
         <div class="bg-preview" id="bgPreview">未设置</div>
@@ -878,14 +891,14 @@ body[data-theme="light"] .login-msg.good{color:#12864a!important}
           <span id="musicVolumeLabel" class="hint">60%</span>
         </div>
       </div>
-      <div class="hint">只支持一首背景音乐。已改用 HTTPS 音频源与 Web Audio 音量控制，iOS/iPadOS 上也能生效。</div>
+      <div class="hint">只支持一首背景音乐。已改用 HTTPS 音频源与 Web Audio 音量控制，iOS/iPadOS 上也能生效；拖动音量滑块会实时生效。</div>
     </div>
 
     <div class="settings-signature">
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2026-12-23 · 14:08 (v21)</div>
+      <div>№ 2026-12-23 · 14:15 (v22)</div>
     </div>
   </div>
 </section>
@@ -1071,7 +1084,7 @@ const uid=()=>Math.random().toString(36).slice(2,10);
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 
 function defaultSettings(){
-  return{theme:'dark',accent:'mint',fontScale:'medium',fontWeight:'normal',backgroundImage:'',musicId:'',musicUrl:'',musicVolume:0.6,lockZoom:true};
+  return{theme:'dark',accent:'mint',fontScale:'medium',fontWeight:'normal',backgroundImage:'',musicId:'',musicUrl:'',musicVolume:0.6,lockZoom:true,wordScope:'both'};
 }
 function normalizeSettings(s){
   s=s||{};
@@ -1083,8 +1096,9 @@ function normalizeSettings(s){
     backgroundImage:typeof s.backgroundImage==='string'?s.backgroundImage:'',
     musicId:String(s.musicId||'').replace(/\D/g,''),
     musicUrl:typeof s.musicUrl==='string'?s.musicUrl:'',
-    musicVolume:Math.max(0,Math.min(1,Number(s.musicVolume)||0.6)),
-    lockZoom:s.lockZoom===false?false:true
+    musicVolume:(s.musicVolume!==undefined&&s.musicVolume!==null&&!isNaN(Number(s.musicVolume)))?Math.max(0,Math.min(1,Number(s.musicVolume))):0.6,
+    lockZoom:s.lockZoom===false?false:true,
+    wordScope:['both','ru','en'].includes(s.wordScope)?s.wordScope:'both'
   };
 }
 function normalizeOrder(arr){
@@ -2312,6 +2326,7 @@ function renderSettingsUI(){
   if(fs)fs.value=settings.fontScale;
   if(fw)fw.value=settings.fontWeight;
   if(lz)lz.checked=settings.lockZoom;
+  const ws=document.getElementById('settingWordScope');if(ws)ws.value=settings.wordScope||'both';
   document.querySelectorAll('#accentSwatches .accent-swatch').forEach(btn=>btn.classList.toggle('active',btn.dataset.accent===settings.accent));
   const prev=document.getElementById('bgPreview');
   if(prev){
@@ -2331,6 +2346,7 @@ document.getElementById('accentSwatches').addEventListener('click',e=>{
 document.getElementById('settingFontScale').addEventListener('change',e=>{settings.fontScale=e.target.value;applyAppearance();requestSave()});
 document.getElementById('settingFontWeight').addEventListener('change',e=>{settings.fontWeight=e.target.value==='bold'?'bold':'normal';applyAppearance();requestSave()});
 document.getElementById('settingLockZoom').addEventListener('change',e=>{settings.lockZoom=e.target.checked;applyZoomLock();requestSave()});
+document.getElementById('settingWordScope').addEventListener('change',e=>{settings.wordScope=['both','ru','en'].includes(e.target.value)?e.target.value:'both';lastWordIdx=-1;updateWordBanner();requestSave()});
 document.getElementById('bgPickBtn').addEventListener('click',()=>document.getElementById('bgImageInput').click());
 document.getElementById('bgImageInput').addEventListener('change',async e=>{
   const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
@@ -2358,7 +2374,8 @@ document.getElementById('musicClearBtn').addEventListener('click',()=>{
 const musicVolumeEl=document.getElementById('musicVolume');
 function applyVolumeFromSlider(){
   const v=+musicVolumeEl.value;
-  settings.musicVolume=v/100;bgmAudio.volume=v/100;bgmAudio.muted=(v===0);
+  settings.musicVolume=v/100;
+  applyMusicVolume();
   const lbl=document.getElementById('musicVolumeLabel');if(lbl)lbl.textContent=v+'%';
 }
 musicVolumeEl.addEventListener('pointerdown',()=>{volumeDragging=true});
@@ -2440,10 +2457,13 @@ const WORD_LIST=[
   {lang:'en',word:'comprehensive',meaning:'adj. 全面的'}
 ];
 let wordTimer=null,lastWordIdx=-1;
+function getWordPool(){
+  return WORD_LIST.filter(w=>settings.wordScope==='both'||w.lang===settings.wordScope);
+}
 function updateWordBanner(){
-  if(!WORD_LIST.length)return;
-  let idx;do{idx=Math.floor(Math.random()*WORD_LIST.length)}while(WORD_LIST.length>1&&idx===lastWordIdx);
-  lastWordIdx=idx;const w=WORD_LIST[idx];
+  const pool=getWordPool();if(!pool.length)return;
+  let idx;do{idx=Math.floor(Math.random()*pool.length)}while(pool.length>1&&idx===lastWordIdx);
+  lastWordIdx=idx;const w=pool[idx];
   document.getElementById('wordLang').textContent=w.lang==='ru'?'🇷🇺':'🇬🇧';
   document.getElementById('wordText').innerHTML=(w.lang==='ru'?stressWordToHtml(w.word):esc(w.word))+' — '+esc(w.meaning);
   updateBannerHeight();
