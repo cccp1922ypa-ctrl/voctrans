@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Осока的笔记本">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0f1714">
-<meta name="app-version" content="2026-12-23-v26">
+<meta name="app-version" content="2026-12-23-v27">
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png">
 <title>Осока的笔记本</title>
@@ -460,7 +460,6 @@ body[data-theme="light"] .login-msg.good{color:#12864a!important}
 <header class="app-header">
   <div>
     <h1>Осока的笔记本</h1>
-    <p>主页 · 改字 · 待办 · 随笔 · 照片 · 手写 · 浏览器 · 存储 · 相机 · 视频 · 学习</p>
   </div>
   <div class="top-actions">
     <span class="cloud-pill" id="cloudIndicator">未连接云端</span>
@@ -909,7 +908,7 @@ body[data-theme="light"] .login-msg.good{color:#12864a!important}
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2026-12-23 · 15:42 (v26)</div>
+      <div>№ 2026-12-23 · 15:45 (v27)</div>
     </div>
   </div>
 </section>
@@ -3021,7 +3020,6 @@ function applyAccessMode(){
   if(guestMode){
     if(gate)gate.hidden=false;
     body.classList.add('gate-open');
-    const sub=document.querySelector('header.app-header p');if(sub)sub.textContent='主页 · 随笔 · 浏览器 · 视频 · 学习 · 设置 · AI 助手';
     const hh=document.querySelector('.home-header .hint');if(hh)hh.textContent='点卡片进入允许的功能；底部栏可回主页与设置。';
     const dt=document.getElementById('aiDevMode');if(dt&&dt.parentElement){dt.checked=false;dt.parentElement.hidden=true}
     const hint=document.querySelector('.ai-top-hint');if(hint)hint.textContent='已接入 DeepSeek。当前为受限模式：聊天记录仅保存在本机，不上传云端；源码修改已禁用。';
@@ -3121,8 +3119,16 @@ function initAccessMode(){
     const optionClick=(e,idx)=>{
       e.preventDefault();
       if(!guestMode||gate.hidden||gh.verified)return;
-      if(gh.actions.length>=2){say('两项已确认，请点击「进入软件」。','good');return}
-      if(gh.actions.some(a=>a.idx===idx)){say('这一项已确认，请继续点击另一项。','');return}
+      const cb=idx===0?cb1:cb2,label=idx===0?label1:label2;
+      const existing=gh.actions.findIndex(a=>a.idx===idx);
+      if(existing>=0){
+        gh.actions.splice(existing,1);gh.down=null;
+        cb.checked=false;label.classList.remove('verified');enter.disabled=true;
+        if(gh.actions.length)say('已取消这一项，请继续点击另一项。','');
+        else say('已取消，请点击上方两项，再点击「进入软件」。','');
+        return;
+      }
+      if(!e.isTrusted){resetG('点击未识别，请重新点击上方两项并进入。','bad');return}
       const d=takeGesture(e,'选项');
       if(!d)return;
       const now=performance.now();
@@ -3131,7 +3137,6 @@ function initAccessMode(){
         if(gap<100||gap>6000){resetG('请重新点击上方两项，再点击「进入软件」。','bad');return}
       }
       gh.actions.push({at:now,duration:d.duration,idx});
-      const cb=idx===0?cb1:cb2,label=idx===0?label1:label2;
       cb.checked=true;label.classList.add('verified');
       if(gh.actions.length===1){say('已确认一项，请继续点击另一项。','')}
       else{enter.disabled=false;say('两项已确认，请点击「进入软件」。','good')}
