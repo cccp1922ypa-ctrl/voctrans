@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0f1714">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-osoka-note-inline-v28' 'unsafe-eval' https://cdn.jsdelivr.net https://api.bilibili.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-src 'self' https: about: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self' blob:">
-<meta name="app-version" content="2026-12-23-v31">
+<meta name="app-version" content="2026-12-23-v32">
 <link rel="icon" type="image/png" href="icon.png?v=29">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=29">
 <title>Осока的笔记本</title>
@@ -636,7 +636,7 @@ body.study-view-active .bottom-nav button.active{color:#ff9f90!important}
       <select id="photoTagFilter"><option value="">全部标签</option></select>
       <span class="spacer"></span><span class="hint" id="photoCount"></span>
     </div>
-    <div class="hint">照片可加标签和备注；也可用「相机」拍摄。支持普通图片、GIF 动图和视频（GIF/视频保留原文件，单个不超过 25MB；建议 MP4）。</div>
+    <div class="hint">照片可加标签和备注；也可用「相机」拍摄。支持普通图片、GIF 动图和视频（GIF/视频保留原文件；视频不限大小，建议 MP4。文件越大，读取与同步越慢）。</div>
     <div class="photo-grid" id="photoGrid"></div>
   </div>
 </section>
@@ -990,7 +990,7 @@ body.study-view-active .bottom-nav button.active{color:#ff9f90!important}
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2026-12-23 · 23:49 (v31)</div>
+      <div>№ 2026-12-23 · 23:56 (v32)</div>
     </div>
   </div>
 </section>
@@ -2029,7 +2029,6 @@ document.getElementById('bookmarkList').addEventListener('click',e=>{
 
 function formatBytes(n){if(!n)return '0 B';const units=['B','KB','MB','GB'];let i=0,v=n;while(v>=1024&&i<units.length-1){v/=1024;i++}return v.toFixed(i?1:0)+' '+units[i]}
 function readFileAsDataURL(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=()=>reject(new Error('读取失败'));reader.onload=()=>resolve(reader.result);reader.readAsDataURL(file)})}
-const MAX_MEDIA_UPLOAD_BYTES=25*1024*1024;
 function classifyUploadFile(f){
   const t=String(f&&f.type||'').toLowerCase(),n=String(f&&f.name||'').toLowerCase();
   if(t.indexOf('video/')===0||/\.(mp4|m4v|webm|mov|ogv|3gp)$/i.test(n))return 'video';
@@ -2041,7 +2040,6 @@ async function mediaFromUpload(f,imageMaxDim=1920){
   const kind=classifyUploadFile(f);
   if(!kind)throw new Error('仅支持图片、GIF 或视频');
   if(kind==='image')return{type:'image',src:await compressImageFile(f,imageMaxDim,0.9)};
-  if(Number(f&&f.size)>MAX_MEDIA_UPLOAD_BYTES)throw new Error('GIF/视频单个文件不能超过 25MB');
   return{type:kind,src:await readFileAsDataURL(f)};
 }
 function renderFiles(){
