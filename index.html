@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0f1714">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-osoka-note-inline-v28' 'unsafe-eval' https://cdn.jsdelivr.net https://api.bilibili.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-src 'self' https: about: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self' blob:">
-<meta name="app-version" content="2026-12-23-v29">
+<meta name="app-version" content="2026-12-23-v30">
 <link rel="icon" type="image/png" href="icon.png?v=29">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=29">
 <title>Осока的笔记本</title>
@@ -478,7 +478,29 @@ body.ai-page-lock #view-ai .ai-actions{flex-wrap:nowrap;min-width:0}
 body.ai-page-lock #view-ai .ai-actions .spacer{display:none}
 body.ai-page-lock #view-ai #aiStatus{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 body.ai-page-lock #view-ai #aiHeaderHint{display:none}
-@media (max-height:640px){body.ai-page-lock:not(.ai-more-open):not(.ai-input-focus) #view-ai .ai-chat{height:calc(var(--ai-vh,100dvh) - 130px)}}
+body.ai-page-lock #view-ai textarea,body.ai-page-lock #view-ai input,body.ai-page-lock #view-ai button{pointer-events:auto!important}
+body.ai-page-lock #view-ai .ai-compose textarea{touch-action:manipulation;-webkit-user-select:text;user-select:text}
+</style>
+<style>
+body.study-view-active{
+  color-scheme:dark!important;
+  --bg:#1b0408!important;--surface:#2b070d!important;--surface-2:#3b0b14!important;--surface-soft:#2c0810!important;
+  --border:#72212e!important;--text:#ffe7df!important;--muted:#d7a59f!important;
+  --mint:#ff9f90!important;--mint-strong:#c8394a!important;--mint-focus:#4a111a!important;
+  --red:#ff887c!important;--blue:#d48690!important;--yellow:#edb36d!important;--paper:#2c080e!important;--primary-text:#230306!important;
+  --glass-bg:rgba(67,13,22,.86)!important;--glass-border:rgba(255,150,138,.30)!important;
+  background:radial-gradient(circle at 50% 0%,#3b0a14 0%,#1b0408 58%,#130205 100%)!important;
+}
+body.study-view-active.has-bg::after{background:rgba(29,0,5,.62)!important}
+body.study-view-active header.app-header{background:linear-gradient(135deg,#4d101b,#22060a)!important;border-bottom-color:#72212e!important}
+body.study-view-active .word-banner{background:rgba(50,9,17,.90)!important;border-bottom-color:#72212e!important}
+body.study-view-active .bottom-nav{background:rgba(38,6,11,.95)!important;border-top-color:#72212e!important}
+body.study-view-active .bottom-nav button.active{color:#ff9f90!important}
+#view-study{background:linear-gradient(180deg,#320912 0%,#1c0509 100%);color:var(--text)}
+#view-study .study-card{background:linear-gradient(145deg,rgba(98,21,32,.94),rgba(43,8,14,.96))!important;border-color:#a63d4c!important;box-shadow:0 12px 30px rgba(40,0,6,.35)}
+#view-study .study-quote{color:#ffe8e1}
+#view-study .study-source{color:#ffb3a5}
+#view-study .study-meta,#view-study .study-channel{border-color:#7a2634}
 </style>
 </head>
 <body>
@@ -956,7 +978,7 @@ body.ai-page-lock #view-ai #aiHeaderHint{display:none}
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2026-12-23 · 23:25 (v29)</div>
+      <div>№ 2026-12-23 · 23:39 (v30)</div>
     </div>
   </div>
 </section>
@@ -1393,8 +1415,17 @@ function fitAiViewHeight(){
   const top=view.getBoundingClientRect().top;
   const viewH=Math.max(220,Math.floor(vh-top));
   view.style.height=viewH+'px';
-  view.style.setProperty('--ai-vh',viewH+'px');
-  view.style.setProperty('--ai-chat-h',Math.floor(viewH*0.8)+'px');
+  const cs=getComputedStyle(view);
+  const usable=Math.max(180,Math.floor(viewH-(parseFloat(cs.paddingTop)||0)-(parseFloat(cs.paddingBottom)||0)));
+  view.style.setProperty('--ai-vh',usable+'px');
+  if(document.body.classList.contains('ai-more-open')||document.body.classList.contains('ai-input-focus')){view.style.removeProperty('--ai-chat-h');return}
+  let target=Math.floor(usable*0.8);
+  view.style.setProperty('--ai-chat-h',target+'px');
+  const card=view.querySelector('.panel-inner>.form-card');
+  if(card){
+    const overflow=Math.max(card.scrollHeight-card.clientHeight,view.scrollHeight-view.clientHeight);
+    if(overflow>0)view.style.setProperty('--ai-chat-h',Math.max(80,target-overflow-2)+'px');
+  }
 }
 function setAiPageLock(active){
   document.documentElement.classList.toggle('ai-page-lock',active);
@@ -1422,6 +1453,7 @@ function showView(name){
     const n=b.dataset.nav;
     b.classList.toggle('active',n===name||(n==='home'&&name==='home'));
   });
+  document.body.classList.toggle('study-view-active',name==='study');
   setAiPageLock(name==='ai');
   window.scrollTo(0,0);
   if(name==='ai')requestAnimationFrame(()=>requestAnimationFrame(fitAiViewHeight));
