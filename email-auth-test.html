@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; connect-src 'self' https:; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>邮箱登录测试 · Осока的笔记本</title>
+<style>
+:root{color-scheme:dark;--bg:#071411;--card:#10221c;--card2:#163029;--line:#28463d;--text:#e8f4ef;--muted:#9bb8ae;--mint:#7de8bf;--mint2:#2eb886;--bad:#ff9d9d;--good:#8be9bd}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 15% 0%,#143c33 0,transparent 35%),linear-gradient(145deg,#050f0d,#0a1a16 55%,#071411);color:var(--text);font:15px/1.65 "Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;padding:24px}
+main{max-width:680px;margin:0 auto}.card{background:rgba(16,34,28,.95);border:1px solid var(--line);border-radius:18px;padding:26px;box-shadow:0 18px 60px rgba(0,0,0,.35)}
+h1{font-size:25px;margin:0 0 6px;color:var(--mint)}h2{font-size:17px;margin:28px 0 10px;color:#c9f4e5}.lead,.muted{color:var(--muted)}.lead{margin:0 0 18px}.pill{display:inline-block;padding:3px 10px;border:1px solid #326a59;border-radius:999px;color:var(--mint);font-size:12px;margin-bottom:10px}
+label{display:block;margin:12px 0 5px;color:#c8ddd5;font-size:13px}input{width:100%;background:#071713;color:var(--text);border:1px solid #355b4f;border-radius:10px;padding:11px 12px;font:inherit;outline:none}input:focus{border-color:var(--mint);box-shadow:0 0 0 3px rgba(125,232,191,.12)}
+button{cursor:pointer;border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:700;background:var(--mint2);color:#042017;margin-top:12px}button:hover:not(:disabled){filter:brightness(1.08)}button:disabled{opacity:.45;cursor:not-allowed}button.secondary{background:transparent;color:var(--muted);border:1px solid #3c6054;font-weight:500}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.msg{min-height:24px;margin-top:12px;border-radius:9px;padding:8px 10px;font-size:13px;display:none}.msg.good{display:block;background:rgba(43,160,116,.16);color:var(--good);border:1px solid rgba(125,232,191,.25)}.msg.bad{display:block;background:rgba(180,55,55,.16);color:var(--bad);border:1px solid rgba(255,120,120,.25)}.msg.info{display:block;background:rgba(70,130,220,.12);color:#b9d7ff;border:1px solid rgba(120,170,255,.22)}
+.session{background:#0a1b16;border:1px solid #2d5145;border-radius:12px;padding:14px;margin-top:14px;word-break:break-word}.separator{height:1px;background:var(--line);margin:24px 0}.check{display:block;color:var(--muted);margin:5px 0}.check b{color:#cfe9df;font-weight:600}.warning{border-left:3px solid #d9a555;padding:8px 12px;background:rgba(217,165,85,.08);color:#f0d5a4;border-radius:0 8px 8px 0;margin-top:18px;font-size:13px}details{margin-top:20px;color:var(--muted)}summary{cursor:pointer;color:#c6e7da}code{font-family:Consolas,monospace;background:#06110e;border:1px solid #203a31;padding:1px 5px;border-radius:5px;color:#f5cf96;font-size:12px}a{color:var(--mint)}.hidden{display:none!important}
+</style>
+</head>
+<body>
+<main class="card">
+  <span class="pill">独立验证页 · 不读写笔记数据</span>
+  <h1>邮箱登录 / 注册测试</h1>
+  <p class="lead">用于验证 Supabase 的邮箱发信和登录回调。使用邮箱一次性登录链接，不需要设置密码。通过测试后，再把真实登录接入主站。</p>
+
+  <section id="configSection">
+    <h2>1. 填入 Supabase 项目配置</h2>
+    <p class="muted">从 Supabase 的 Project Settings → API（或 Connect）复制。Publishable key / anon key 本来就是给浏览器用的公开 key。</p>
+    <label for="projectUrl">Project URL</label>
+    <input id="projectUrl" type="url" autocomplete="off" placeholder="https://abcdefghijklmn.supabase.co">
+    <label for="anonKey">Publishable key（旧称 anon public key）</label>
+    <input id="anonKey" type="text" autocomplete="off" placeholder="sb_publishable_… 或 eyJ…">
+    <div class="row"><button id="saveBtn" type="button">保存并连接</button><button id="clearBtn" class="secondary" type="button">清除本机配置</button></div>
+    <div id="configMsg" class="msg" role="status"></div>
+  </section>
+
+  <section id="loginSection" class="hidden">
+    <div class="separator"></div>
+    <h2>2. 用邮箱发送登录链接</h2>
+    <label for="email">邮箱地址</label>
+    <input id="email" type="email" autocomplete="email" placeholder="name@example.com">
+    <div class="row"><button id="sendBtn" type="button">发送登录 / 注册链接</button></div>
+    <div id="loginMsg" class="msg" role="status"></div>
+    <div id="sessionBox" class="session hidden"></div>
+    <div class="row"><button id="signOutBtn" class="secondary hidden" type="button">退出本次测试会话</button></div>
+  </section>
+
+  <div class="separator"></div>
+  <h2>你应该看到</h2>
+  <div class="check"><b>① 发送：</b>提示链接已发送到邮箱。</div>
+  <div class="check"><b>② 收信：</b>在邮箱里点开“登录 / 注册”链接，会回到本页面。</div>
+  <div class="check"><b>③ 成功：</b>页面显示“已登录”，列出你的邮箱和用户 ID。</div>
+  <div class="warning">这页只验证账号系统，不会登录主站、不会授予管理员身份，也不会同步或显示任何人的笔记。不要在这里填写 Supabase 的 service_role / secret key。</div>
+
+  <details>
+    <summary>为什么发送后可能收不到邮件？</summary>
+    <p>Supabase 自带的默认邮件服务对每个项目限制很严格；官方文档目前写的是 2 封 / 小时，只适合我们做一次验证。正式开放注册前必须配置自定义 SMTP（如 Resend / Brevo 等）并验证发件域名。另请检查垃圾邮件，或稍后重试。</p>
+  </details>
+  <p class="muted" style="font-size:12px;margin-top:18px">本页会把你填的 URL 和 publishable key 存在本机浏览器 localStorage，不会提交到其他位置。</p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+(function(){
+  'use strict';
+  var KEY='osoka-email-auth-test-v1';
+  var $=function(id){return document.getElementById(id)};
+  var client=null;
+
+  function setMsg(id,text,kind){
+    var el=$(id); el.textContent=text||''; el.className='msg'+(kind?' '+kind:'');
+  }
+  function readConfig(){
+    try{var c=JSON.parse(localStorage.getItem(KEY)||'null');if(!c||!c.url||!c.key)return null;return c}catch(e){return null}
+  }
+  function showSession(session){
+    var box=$('sessionBox'), out=$('signOutBtn');
+    if(!session||!session.user){box.classList.add('hidden');box.textContent='';out.classList.add('hidden');return}
+    var u=session.user;
+    box.innerHTML='';
+    var title=document.createElement('strong');title.textContent='已登录成功';title.style.color='var(--good)';box.appendChild(title);
+    var e=document.createElement('div');e.textContent='邮箱：'+(u.email||'（无）');box.appendChild(e);
+    var i=document.createElement('div');i.className='muted';i.style.fontSize='12px';i.textContent='用户 ID：'+u.id;box.appendChild(i);
+    box.classList.remove('hidden');out.classList.remove('hidden');
+    setMsg('loginMsg','邮箱验证成功，会话已经建立。可以点“退出本次测试会话”结束测试。','good');
+  }
+  async function connect(cfg){
+    if(!window.supabase||!window.supabase.createClient){setMsg('configMsg','Supabase JS 库加载失败。请确认能访问 cdn.jsdelivr.net 后刷新。','bad');return}
+    try{
+      client=window.supabase.createClient(cfg.url,cfg.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}});
+    }catch(e){setMsg('configMsg','配置无效：'+(e&&e.message?e.message:String(e)),'bad');return}
+    $('configSection').classList.add('hidden');$('loginSection').classList.remove('hidden');
+    client.auth.onAuthStateChange(function(_event,session){showSession(session)});
+    try{var res=await client.auth.getSession();showSession(res&&res.data?res.data.session:null)}catch(e){}
+  }
+
+  $('saveBtn').addEventListener('click',function(){
+    var url=$('projectUrl').value.trim().replace(/\/+$/,''),key=$('anonKey').value.trim();
+    if(!/^https:\/\/[a-z0-9.-]+$/i.test(url)){setMsg('configMsg','Project URL 应以 https:// 开头（例如 https://xxxx.supabase.co）。','bad');return}
+    if(!key||key.length<20){setMsg('configMsg','请填写完整的 Publishable key / anon key。','bad');return}
+    try{localStorage.setItem(KEY,JSON.stringify({url:url,key:key}))}catch(e){setMsg('configMsg','浏览器无法保存配置：'+e.message,'bad');return}
+    setMsg('configMsg','正在连接…','info');location.reload();
+  });
+  $('clearBtn').addEventListener('click',function(){try{localStorage.removeItem(KEY)}catch(e){} location.reload()});
+
+  $('sendBtn').addEventListener('click',async function(){
+    if(!client)return;
+    var email=$('email').value.trim(),btn=this;
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){setMsg('loginMsg','请输入完整的邮箱地址。','bad');return}
+    btn.disabled=true;setMsg('loginMsg','正在请求发送…','info');
+    try{
+      var res=await client.auth.signInWithOtp({email:email,options:{shouldCreateUser:true,emailRedirectTo:location.origin+location.pathname}});
+      if(res.error){setMsg('loginMsg','发送失败：'+res.error.message,'bad')}
+      else{setMsg('loginMsg','登录 / 注册链接已发送到 '+email+'。请在邮箱中打开；第一次点开链接会自动创建账号，之后再点只登录同一个账号。若没收到请查垃圾邮件。','good')}
+    }catch(e){setMsg('loginMsg','发送失败：'+(e&&e.message?e.message:String(e)),'bad')}
+    finally{btn.disabled=false}
+  });
+  $('signOutBtn').addEventListener('click',async function(){
+    if(!client)return;
+    try{await client.auth.signOut()}catch(e){}
+    showSession(null);setMsg('loginMsg','已退出测试会话。','info');
+  });
+
+  // Supabase JS processes the incoming magic-link session automatically when detectSessionInUrl=true.
+  var h=new URLSearchParams(location.hash.replace(/^#/,''));
+  if(h.get('error_description'))setMsg('loginMsg','回调失败：'+h.get('error_description'),'bad');
+
+  (async function init(){
+    var cfg=readConfig();if(!cfg)return;
+    $('projectUrl').value=cfg.url;$('anonKey').value=cfg.key;
+    await connect(cfg);
+  })();
+})();
+</script>
+</body>
+</html>
