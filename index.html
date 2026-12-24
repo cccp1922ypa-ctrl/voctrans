@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0f1714">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-osoka-note-inline-v28' 'unsafe-eval' https://cdn.jsdelivr.net https://api.bilibili.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-src 'self' https: about: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self' blob:">
-<meta name="app-version" content="2026-12-25-v40">
+<meta name="app-version" content="2026-12-25-v41">
 <link rel="icon" type="image/png" href="icon.png?v=29">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=29">
 <title>Осока的笔记本</title>
@@ -405,7 +405,7 @@ body.guest-mode #view-essays .essay-card .actions{display:none!important}
 body.guest-mode #aiDevOption{display:none!important}
 body.guest-mode button[data-ai-save]{display:none!important}
 body.guest-mode #cloudModal{display:none!important}
-body.guest-mode #view-chars,body.guest-mode #view-todos,body.guest-mode #view-photos,body.guest-mode #view-sketches,body.guest-mode #view-files,body.guest-mode #view-camera{display:none!important}
+body.guest-mode:not(.member-mode) #view-chars,body.guest-mode:not(.member-mode) #view-todos,body.guest-mode:not(.member-mode) #view-photos,body.guest-mode:not(.member-mode) #view-sketches,body.guest-mode:not(.member-mode) #view-files,body.guest-mode:not(.member-mode) #view-camera{display:none!important}
 .video-player-wrap:fullscreen{width:100vw!important;height:100vh!important;height:100dvh!important;aspect-ratio:auto!important;border:0!important;border-radius:0!important;background:#000!important;overflow:hidden}
 .video-player-wrap:fullscreen iframe{width:100%!important;height:100%!important}
 .video-player-wrap.pseudo-fullscreen{position:fixed!important;inset:0;z-index:500;width:100vw!important;height:100vh!important;height:100dvh!important;aspect-ratio:auto!important;border:0!important;border-radius:0!important;background:#000!important;overflow:hidden}
@@ -874,10 +874,25 @@ body.ai-page-lock #view-ai .ai-actions #aiSend{min-height:38px;padding:6px 16px!
         <div class="hint login-msg" id="guestProfileMsg" role="status" aria-live="polite" style="line-height:1.7"></div>
       </div>
       <div id="profileEmailSignedBox" hidden style="margin-top:10px">
-        <div class="hint login-msg good" id="profileEmailSignedMsg" role="status" aria-live="polite"></div>
-        <div class="hint" id="profileEmailSignedAccount" style="line-height:1.8;margin-top:6px"></div>
+        <div class="acct-top">
+          <img id="memberAvatar" class="acct-avatar" src="icon.png?v=29" alt="头像">
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <button id="memberAvatarPick" type="button">更换头像</button>
+            <button id="memberAvatarClear" type="button">恢复默认头像</button>
+            <input type="file" id="memberAvatarInput" accept="image/*" hidden>
+          </div>
+          <div class="hint" style="flex:1;min-width:160px;line-height:1.7">
+            <div class="login-msg good" id="profileEmailSignedMsg" role="status" aria-live="polite"></div>
+            <div id="profileEmailSignedAccount"></div>
+          </div>
+        </div>
+        <div class="acct-field"><span class="settings-label">用户名</span><input type="text" id="memberUsername" maxlength="40" autocomplete="nickname"></div>
+        <div class="acct-field"><span class="settings-label">Oid</span><input type="text" id="memberOid" readonly></div>
+        <div class="acct-field"><span class="settings-label">密码</span><input type="text" id="memberPassword" autocomplete="off" placeholder="未设置（默认无密码）"></div>
+        <div class="acct-field"><span class="settings-label">软件网址</span><input type="text" id="memberWebsite" inputmode="url" autocomplete="url" placeholder="https://"></div>
+        <div class="form-row"><button class="primary" id="memberSaveBtn" type="button">保存个人信息</button><span class="hint" id="memberSaveMsg" role="status"></span></div>
+        <div class="hint" id="memberWorkspaceStatus" style="line-height:1.7;margin-top:8px">正在读取普通账号的独立空间…</div>
         <div class="form-row" style="margin-top:10px"><button id="profileEmailSignOut" type="button">退出登录</button></div>
-        <div class="hint" style="line-height:1.7;margin-top:8px">目前仅开通邮箱身份验证；普通账号的独立数据空间和多用户同步仍在建设中，当前不会开放站长数据。</div>
       </div>
     </div>
     <div class="form-card" id="accountPanel" hidden>
@@ -896,6 +911,7 @@ body.ai-page-lock #view-ai .ai-actions #aiSend{min-height:38px;padding:6px 16px!
       <div class="acct-field"><span class="settings-label">网址</span><input type="text" id="acctWebsite" autocomplete="off" placeholder="https://"><button type="button" data-acct-copy="website">复制</button></div>
       <div class="acct-field"><span class="settings-label">GitHub Token</span><input type="text" id="acctGithubToken" readonly><button type="button" data-acct-copy="github">复制</button></div>
       <div class="acct-field"><span class="settings-label">DeepSeek API Key</span><input type="text" id="acctDeepseekKey" readonly><button type="button" data-acct-copy="deepseek">复制</button></div>
+      <div class="acct-field"><span class="settings-label">SMTP Key</span><input type="text" id="acctSmtpKey" readonly><button type="button" data-acct-copy="smtp">复制</button></div>
       <div class="form-row" style="margin-top:8px"><button class="primary" id="acctSaveBtn">保存登录信息</button><span class="hint" id="acctSaveMsg"></span></div>
       <div class="acct-devices">
         <div class="video-section-title" style="margin-top:12px">已登录设备 <span id="acctDeviceCount"></span></div>
@@ -1008,7 +1024,7 @@ body.ai-page-lock #view-ai .ai-actions #aiSend{min-height:38px;padding:6px 16px!
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2026-12-25 · 01:39 (v40)</div>
+      <div>№ 2026-12-25 · 01:57 (v41)</div>
     </div>
   </div>
 </section>
@@ -1189,8 +1205,10 @@ const DEFAULT_PASSWORD='279183';
 const DEFAULT_WEBSITE='https://cccp1922ypa-ctrl.github.io/voctrans/';
 let guestMode=true;
 try{guestMode=localStorage.getItem(FULL_ACCESS_KEY)!=='1'}catch(e){}
+let memberMode=false;
 const GUEST_FEATURE_IDS=['essays','web','video','study','ai'];
 const GUEST_VIEW_IDS=['home','essays','web','video','study','settings','profile','ai'];
+const MEMBER_FEATURE_IDS=['todos','camera','photos','sketches','files'];
 
 const uid=()=>Math.random().toString(36).slice(2,10);
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
@@ -1317,6 +1335,7 @@ function loadLocal(){
 }
 async function hydrateFromIDB(){
   const state=await idbGet('state');if(!state||!Array.isArray(state.rows))return;
+  if(memberMode)return;
   let localUpdated=0;try{localUpdated=JSON.parse(localStorage.getItem(META_KEY)||'{}').updatedAt||0}catch(e){}
   const idbUpdated=state.updatedAt||0;
   const localEmpty=rows.length===0&&essays.length===0&&todos.length===0&&photos.length===0&&sketches.length===0&&files.length===0&&aiMessages.length===0;
@@ -1325,7 +1344,13 @@ async function hydrateFromIDB(){
     applyAppearance();renderAll();renderStudy();
   }
 }
-function requestSave(){clearTimeout(persistTimer);persistTimer=setTimeout(()=>persistLocal(),350)}
+function requestSave(){
+  clearTimeout(persistTimer);
+  persistTimer=setTimeout(()=>{
+    if(memberMode){if(typeof window.osokaSaveMemberWorkspace==='function')window.osokaSaveMemberWorkspace();return}
+    persistLocal();
+  },350);
+}
 function persistLocal({updatedAt=Date.now(),skipBackup=false,skipCloud=false}={}){
   const state=getState();const newStr=JSON.stringify(state);
   try{
@@ -1443,7 +1468,7 @@ function applyAppearance(){
 
 function renderHome(){
   const grid=document.getElementById('homeGrid');
-  grid.innerHTML=featureOrder.filter(id=>!guestMode||(GUEST_FEATURE_IDS.includes(id)&&!(id==='ai'&&guestAiBlocked))).map(id=>{
+  grid.innerHTML=featureOrder.filter(id=>!guestMode||(GUEST_FEATURE_IDS.includes(id)&&!(id==='ai'&&guestAiBlocked))||(memberMode&&MEMBER_FEATURE_IDS.includes(id))).map(id=>{
     const f=FEATURES[id];if(!f)return '';
     return `<div class="home-card glass-card" data-feature="${id}">
       ${guestMode?'':'<span class="drag-handle" title="拖动排序">⋮⋮</span>'}
@@ -1491,7 +1516,7 @@ function setAiPageLock(active){
   }
 }
 function showView(name){
-  if(guestMode&&(!GUEST_VIEW_IDS.includes(name)||(name==='ai'&&guestAiBlocked)))name='home';
+  if(guestMode&&!(memberMode&&MEMBER_FEATURE_IDS.includes(name))&&(!GUEST_VIEW_IDS.includes(name)||(name==='ai'&&guestAiBlocked)))name='home';
   if(name!=='video')exitVideoFullscreenIfNeeded();
   activeView=name;
   document.getElementById('homeView').hidden=name!=='home';
@@ -1575,6 +1600,15 @@ homeGrid.addEventListener('pointerdown',e=>{
 function renderAll(){
   renderHome();renderRows();renderTodos();renderEssays();renderPhotos();
   renderSketches();renderBookmarks();renderFiles();renderVideoAll();renderSettingsUI();renderStudy();renderAiMessages();
+}
+function memberWorkspaceSnapshot(){return{todos,photos,sketches,files}}
+function applyMemberWorkspaceData(data){
+  data=data||{};
+  todos=Array.isArray(data.todos)?data.todos.map(normalizeTodo):[];
+  photos=Array.isArray(data.photos)?data.photos.map(normalizePhoto):[];
+  sketches=Array.isArray(data.sketches)?data.sketches.map(normalizeSketch):[];
+  files=Array.isArray(data.files)?data.files.map(normalizeFile):[];
+  renderTodos();renderPhotos();renderSketches();renderFiles();renderHome();
 }
 
 function makeCanvasController(canvasId,viewportId,transformId,zoomLabelId){
@@ -3033,6 +3067,16 @@ function _openDeepSeekKey(){
   let out='';for(let i=0;i<bin.length;i++)out+=String.fromCharCode(bin.charCodeAt(i)^_aiSealKey.charCodeAt(i%_aiSealKey.length));
   return out;
 }
+const _smtpSealKey='Osoka-SMTP-2026-12-25';
+const _smtpSealParts=[
+  'WFUZYHsxZhwDAgdUHgcDTlYCdxUJWFQVY3U2ZgBiZgFdeUVDH1h7OksaEi9l',
+  'NwACHxFeOi95NhlUBlYFFAAEHQAHf0oJXAceYn9hM09TCAtSTAYBHAsFKhFY'
+];
+function _openSmtpKey(){
+  const bin=atob(_smtpSealParts.slice().reverse().join(''));
+  let out='';for(let i=0;i<bin.length;i++)out+=String.fromCharCode(bin.charCodeAt(i)^_smtpSealKey.charCodeAt(i%_smtpSealKey.length));
+  return out;
+}
 let aiBusy=false,aiAbort=null,aiStatusText='';
 let aiModel='deepseek-flash';
 let aiIncludeContext=true;
@@ -3386,6 +3430,7 @@ function renderAccountUI(){
   setVal('acctOid',authConfig.oid);setVal('acctUsername',authConfig.username);setVal('acctPassword',authConfig.password);setVal('acctWebsite',authConfig.website||DEFAULT_WEBSITE);
   const gt=document.getElementById('acctGithubToken');if(gt)gt.value=_openCloudToken();
   const dk=document.getElementById('acctDeepseekKey');if(dk)dk.value=_openDeepSeekKey();
+  const sk=document.getElementById('acctSmtpKey');if(sk)sk.value=_openSmtpKey();
   const thisId=getDeviceId(),devs=authConfig.devices||[];
   const dc=document.getElementById('acctDeviceCount');if(dc)dc.textContent=devs.length+'/2';
   const dl=document.getElementById('acctDeviceList');
@@ -3560,6 +3605,7 @@ function initAccessMode(){
     else if(k==='website'){v=byId('acctWebsite').value;label='网址'}
     else if(k==='github'){v=_openCloudToken();label=' GitHub Token'}
     else if(k==='deepseek'){v=_openDeepSeekKey();label=' DeepSeek API Key'}
+    else if(k==='smtp'){v=_openSmtpKey();label=' SMTP Key'}
     copyPlainText(v,label);
   }));
   byId('acctAvatarPick').addEventListener('click',()=>byId('acctAvatarInput').click());
@@ -3675,13 +3721,32 @@ window.addEventListener('focus',()=>syncTick());
     setMsg('邮箱登录初始化失败：'+describeError(e),'bad');
     return;
   }
+  var activeAuthUid='',currentUserId='',currentProfile=null,memberLoadSeq=0,memberSaving=false,memberPending=false,memberLoaded=false;
+  var avatarImg=$('memberAvatar'),avatarPick=$('memberAvatarPick'),avatarClear=$('memberAvatarClear'),avatarInput=$('memberAvatarInput'),memberUsername=$('memberUsername'),memberOid=$('memberOid'),memberPassword=$('memberPassword'),memberWebsite=$('memberWebsite'),memberSaveBtn=$('memberSaveBtn'),memberSaveMsg=$('memberSaveMsg'),memberWsStatus=$('memberWorkspaceStatus');
+  function setMemberWsStatus(text,kind){memberWsStatus.textContent=text||'';memberWsStatus.className='hint login-msg'+(kind?' '+kind:'')}
+  function oidText(v){var n=Number(v);return Number.isFinite(n)&&n>0?String(Math.floor(n)).padStart(3,'0'):''}
+  function defaultSite(){return 'https://cccp1922ypa-ctrl.github.io/voctrans/'}
+  function normalizeMemberWebsite(raw){
+    var v=String(raw||'').trim();if(!v)return defaultSite();
+    if(!/^[a-z][a-z0-9+.-]*:/i.test(v))v='https://'+v;
+    try{var u=new URL(v);if(u.protocol!=='http:'&&u.protocol!=='https:')return '';return u.href}catch(e){return ''}
+  }
+  function renderProfile(p){
+    currentProfile=p||null;
+    if(!p)return;
+    avatarImg.src=p.avatar||'icon.png?v=29';
+    memberUsername.value=p.username||'';
+    memberOid.value=oidText(p.oid);
+    memberPassword.value=p.password||'';
+    memberWebsite.value=p.website||defaultSite();
+  }
   function renderSession(s){
     var signed=!!(s&&s.user);
     loginBox.hidden=signed;signedBox.hidden=!signed;
     if(signed){
       msg.textContent='';msg.className='hint login-msg';
       $('profileEmailSignedMsg').textContent='邮箱验证成功，已登录。';
-      $('profileEmailSignedAccount').textContent='邮箱：'+(s.user.email||'')+'　用户 ID：'+(s.user.id||'');
+      $('profileEmailSignedAccount').textContent='邮箱：'+(s.user.email||'');
       if(document.body.classList.contains('guest-mode')){
         var gate=$('gateScreen');if(gate)gate.hidden=true;
         document.body.classList.remove('gate-open');
@@ -3691,9 +3756,125 @@ window.addEventListener('focus',()=>syncTick());
       $('profileEmailSignedAccount').textContent='';
     }
   }
-  client.auth.onAuthStateChange(function(_event,s){renderSession(s)});
+  function clearMemberWorkspace(){
+    memberLoadSeq++;activeAuthUid='';currentUserId='';currentProfile=null;memberLoaded=false;memberMode=false;memberSaving=false;memberPending=false;
+    document.body.classList.remove('member-mode');
+    if(avatarImg)avatarImg.src='icon.png?v=29';
+    if(memberUsername)memberUsername.value='';if(memberOid)memberOid.value='';if(memberPassword)memberPassword.value='';if(memberWebsite)memberWebsite.value='';
+    if(memberSaveMsg)memberSaveMsg.textContent='';if(memberSaveMsg)memberSaveMsg.className='hint';
+    setMemberWsStatus('正在读取普通账号的独立空间…','');
+    if(typeof applyMemberWorkspaceData==='function')applyMemberWorkspaceData({});
+    if(typeof renderHome==='function')renderHome();
+  }
+  async function loadMemberSpace(s){
+    var uid=s.user.id,seq=++memberLoadSeq;
+    currentUserId=uid;memberLoaded=false;memberMode=false;document.body.classList.remove('member-mode');
+    if(memberSaveBtn)memberSaveBtn.disabled=true;
+    setMemberWsStatus('正在读取普通账号的独立空间…','');
+    try{
+      var pr=await client.from('member_profiles').select('user_id,oid,username,avatar,password,website').eq('user_id',uid).maybeSingle();
+      if(seq!==memberLoadSeq)return;
+      if(pr.error)throw pr.error;
+      var profile=pr.data;
+      if(!profile){
+        var uname=String(s.user.email||'').split('@')[0].replace(/[^\w\u4e00-\u9fff.-]/g,'').slice(0,40)||'新用户';
+        var ins=await client.from('member_profiles').insert({user_id:uid,username:uname}).select('user_id,oid,username,avatar,password,website').single();
+        if(ins.error)throw ins.error;
+        profile=ins.data;
+      }
+      if(seq!==memberLoadSeq)return;
+      if(!profile)throw new Error('没有取得个人资料');
+      renderProfile(profile);
+      if(memberSaveBtn)memberSaveBtn.disabled=false;
+      var ws=await client.from('member_workspaces').select('data').eq('user_id',uid).maybeSingle();
+      if(seq!==memberLoadSeq)return;
+      if(ws.error)throw ws.error;
+      var data=ws.data&&ws.data.data?ws.data.data:{};
+      if(!ws.data){
+        var init={todos:[],photos:[],sketches:[],files:[]};
+        var wr=await client.from('member_workspaces').insert({user_id:uid,data:init}).select('data').single();
+        if(wr.error)throw wr.error;
+        data=wr.data.data;
+      }
+      if(seq!==memberLoadSeq)return;
+      memberMode=true;document.body.classList.add('member-mode');memberLoaded=true;
+      if(typeof applyMemberWorkspaceData!=='function')throw new Error('空间渲染组件未就绪');
+      applyMemberWorkspaceData(data);
+      if(typeof renderHome==='function')renderHome();
+      setMemberWsStatus('独立空间已加载：待办、相机、照片、手写、存储仅当前账号可见。','good');
+    }catch(e){
+      if(seq!==memberLoadSeq)return;
+      memberLoaded=false;memberMode=false;document.body.classList.remove('member-mode');
+      if(memberSaveBtn)memberSaveBtn.disabled=true;
+      setMemberWsStatus('读取普通账号空间失败：'+describeError(e),'bad');
+    }
+  }
+  function handleSession(s){
+    renderSession(s);
+    var uid=s&&s.user?s.user.id:'';
+    if(uid){if(uid!==activeAuthUid){activeAuthUid=uid;loadMemberSpace(s)}}
+    else if(activeAuthUid)clearMemberWorkspace();
+  }
+  async function saveMemberWorkspaceNow(){
+    if(!memberMode||!currentUserId)return;
+    if(memberSaving){memberPending=true;return}
+    memberSaving=true;var uid=currentUserId;
+    try{
+      var snap=typeof memberWorkspaceSnapshot==='function'?memberWorkspaceSnapshot():{};
+      var res=await client.from('member_workspaces').upsert({user_id:uid,data:snap,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+      if(res.error)throw res.error;
+      if(uid===currentUserId)setMemberWsStatus('独立空间已保存 '+new Date().toLocaleTimeString('zh-CN',{hour12:false}),'good');
+    }catch(e){
+      if(uid===currentUserId)setMemberWsStatus('独立空间保存失败：'+describeError(e),'bad');
+      if(typeof showTopNotice==='function')showTopNotice('普通账号空间保存失败','error');
+    }finally{memberSaving=false;if(memberPending){memberPending=false;if(memberMode)saveMemberWorkspaceNow()}}
+  }
+  window.osokaSaveMemberWorkspace=saveMemberWorkspaceNow;
+  async function flushMemberWorkspace(){
+    if(!memberMode||!memberLoaded||!currentUserId)return;
+    while(memberSaving){memberPending=true;await new Promise(r=>setTimeout(r,80))}
+    await saveMemberWorkspaceNow();
+    while(memberSaving)await new Promise(r=>setTimeout(r,80));
+  }
+  if(memberSaveBtn)memberSaveBtn.addEventListener('click',async function(){
+    if(!currentUserId||!currentProfile)return;
+    var username=memberUsername.value.trim();
+    if(!username){memberSaveMsg.textContent='用户名不能为空。';memberSaveMsg.className='hint login-msg bad';return}
+    var website=normalizeMemberWebsite(memberWebsite.value);
+    if(!website){memberSaveMsg.textContent='软件网址格式不正确。';memberSaveMsg.className='hint login-msg bad';return}
+    memberSaveBtn.disabled=true;memberSaveMsg.textContent='保存中…';memberSaveMsg.className='hint';
+    try{
+      var res=await client.from('member_profiles').update({username:username,password:memberPassword.value||'',website:website}).eq('user_id',currentUserId).select('user_id,oid,username,avatar,password,website').single();
+      if(res.error)throw res.error;
+      currentProfile=res.data;renderProfile(currentProfile);
+      memberSaveMsg.textContent='已保存。';memberSaveMsg.className='hint login-msg good';
+    }catch(e){memberSaveMsg.textContent='保存失败：'+describeError(e);memberSaveMsg.className='hint login-msg bad'}
+    finally{memberSaveBtn.disabled=false}
+  });
+  if(avatarPick)avatarPick.addEventListener('click',function(){if(currentUserId)avatarInput.click()});
+  if(avatarInput)avatarInput.addEventListener('change',async function(e){
+    var f=(e.target.files||[])[0];e.target.value='';if(!f||!currentUserId)return;
+    try{
+      var dataUrl=await compressImageFile(f,256,0.9);
+      memberSaveMsg.textContent='正在更新头像…';memberSaveMsg.className='hint';
+      var res=await client.from('member_profiles').update({avatar:dataUrl}).eq('user_id',currentUserId).select('user_id,oid,username,avatar,password,website').single();
+      if(res.error)throw res.error;
+      currentProfile=res.data;renderProfile(currentProfile);
+      memberSaveMsg.textContent='头像已更新。';memberSaveMsg.className='hint login-msg good';
+    }catch(err){memberSaveMsg.textContent='头像更新失败：'+describeError(err);memberSaveMsg.className='hint login-msg bad'}
+  });
+  if(avatarClear)avatarClear.addEventListener('click',async function(){
+    if(!currentUserId)return;
+    try{
+      var res=await client.from('member_profiles').update({avatar:''}).eq('user_id',currentUserId).select('user_id,oid,username,avatar,password,website').single();
+      if(res.error)throw res.error;
+      currentProfile=res.data;renderProfile(currentProfile);
+      memberSaveMsg.textContent='已恢复默认头像。';memberSaveMsg.className='hint login-msg good';
+    }catch(err){memberSaveMsg.textContent='头像更新失败：'+describeError(err);memberSaveMsg.className='hint login-msg bad'}
+  });
+  client.auth.onAuthStateChange(function(_event,s){handleSession(s)});
   client.auth.getSession().then(function(res){
-    if(res&&res.data&&res.data.session)renderSession(res.data.session);
+    handleSession(res&&res.data?res.data.session:null);
   }).catch(function(e){setMsg('读取登录状态失败：'+describeError(e),'bad')});
   input.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();sendBtn.click()}});
   codeInput.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();verifyBtn.click()}});
@@ -3723,15 +3904,16 @@ window.addEventListener('focus',()=>syncTick());
       var s=res.data&&res.data.session;
       if(!s){var gs=await client.auth.getSession();s=gs&&gs.data?gs.data.session:null}
       if(!s)throw new Error('验证成功但未取得登录会话，请刷新页面后重试。');
-      renderSession(s);if(typeof showTopNotice==='function')showTopNotice('邮箱登录成功','ok');
+      handleSession(s);if(typeof showTopNotice==='function')showTopNotice('邮箱登录成功','ok');
     }catch(e){setMsg('登录失败：'+describeError(e),'bad');codeInput.focus()}
     finally{verifyBtn.disabled=false}
   });
   signOutBtn.addEventListener('click',async function(){
     signOutBtn.disabled=true;
     try{
+      await flushMemberWorkspace();
       var res=await client.auth.signOut();if(res.error)throw res.error;
-      renderSession(null);setMsg('已退出邮箱登录。','');
+      handleSession(null);setMsg('已退出邮箱登录。','');
     }catch(e){$('profileEmailSignedMsg').textContent='退出失败：'+describeError(e)}
     finally{signOutBtn.disabled=false}
   });
