@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0f1714">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-osoka-note-inline-v28' 'unsafe-eval' https://cdn.jsdelivr.net https://api.bilibili.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-src 'self' https: about: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self' blob:">
-<meta name="app-version" content="2026-12-25-v39">
+<meta name="app-version" content="2026-12-25-v40">
 <link rel="icon" type="image/png" href="icon.png?v=29">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=29">
 <title>Осока的笔记本</title>
@@ -868,7 +868,7 @@ body.ai-page-lock #view-ai .ai-actions #aiSend{min-height:38px;padding:6px 16px!
           <button class="primary" id="profileLoginBtn" type="button">发送登录验证码</button>
         </div>
         <div class="form-row" id="profileCodeRow" hidden>
-          <input id="profileCodeInput" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="6 位登录验证码" aria-label="登录验证码">
+          <input id="profileCodeInput" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="16" autocomplete="one-time-code" placeholder="输入邮箱验证码" aria-label="邮箱登录验证码">
           <button class="primary" id="profileCodeVerify" type="button">登录</button>
         </div>
         <div class="hint login-msg" id="guestProfileMsg" role="status" aria-live="polite" style="line-height:1.7"></div>
@@ -1008,7 +1008,7 @@ body.ai-page-lock #view-ai .ai-actions #aiSend{min-height:38px;padding:6px 16px!
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2026-12-25 · 01:25 (v39)</div>
+      <div>№ 2026-12-25 · 01:39 (v40)</div>
     </div>
   </div>
 </section>
@@ -3697,7 +3697,7 @@ window.addEventListener('focus',()=>syncTick());
   }).catch(function(e){setMsg('读取登录状态失败：'+describeError(e),'bad')});
   input.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();sendBtn.click()}});
   codeInput.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();verifyBtn.click()}});
-  codeInput.addEventListener('input',function(){var v=codeInput.value.replace(/\D/g,'').slice(0,6);if(v!==codeInput.value)codeInput.value=v});
+  codeInput.addEventListener('input',function(){var v=codeInput.value.replace(/\D/g,'').slice(0,10);if(v!==codeInput.value)codeInput.value=v});
   sendBtn.addEventListener('click',async function(){
     if(sendBtn.disabled)return;
     var email=input.value.trim();
@@ -3707,7 +3707,7 @@ window.addEventListener('focus',()=>syncTick());
       var res=await client.auth.signInWithOtp({email:email,options:{shouldCreateUser:true}});
       if(res.error)throw res.error;
       saveEmail(email);codeRow.hidden=false;codeInput.value='';codeInput.focus();
-      setMsg('登录验证码已发送到 '+email+'。请查看收件箱，并输入邮件里的 6 位数字验证码。','good');
+      setMsg('登录验证码已发送到 '+email+'。请查看收件箱，并输入邮件里的数字验证码。','good');
     }catch(e){setMsg('发送失败：'+describeError(e),'bad')}
     finally{sendBtn.disabled=false}
   });
@@ -3715,7 +3715,7 @@ window.addEventListener('focus',()=>syncTick());
     if(verifyBtn.disabled)return;
     var email=input.value.trim(),token=codeInput.value.replace(/\D/g,'');
     if(!email){setMsg('请先填写邮箱地址。','bad');input.focus();return}
-    if(!/^\d{6}$/.test(token)){setMsg('请输入邮件里的 6 位数字验证码。','bad');codeInput.focus();return}
+    if(!/^\d{6,10}$/.test(token)){setMsg('请输入邮件里的 6–10 位数字验证码。','bad');codeInput.focus();return}
     verifyBtn.disabled=true;setMsg('正在验证登录验证码…','');
     try{
       var res=await client.auth.verifyOtp({email:email,token:token,type:'email'});
