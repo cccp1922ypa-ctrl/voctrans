@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0f1714">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-osoka-note-inline-v28' 'unsafe-eval' https://cdn.jsdelivr.net https://api.bilibili.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-src 'self' https: about: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self' blob:">
-<meta name="app-version" content="2026-12-24-v36">
+<meta name="app-version" content="2026-12-24-v37">
 <link rel="icon" type="image/png" href="icon.png?v=29">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=29">
 <title>Осока的笔记本</title>
@@ -399,15 +399,13 @@ body.gate-open{overflow:hidden}
 .gate-accept.verified{border-color:var(--mint-strong);box-shadow:0 0 0 2px var(--mint-focus)}
 .settings-signature{cursor:pointer}
 body.guest-mode #cloudIndicator,body.guest-mode #cloudBtn{display:none!important}
-body.guest-mode #bottomNav{grid-template-columns:repeat(2,1fr)}
-body.guest-mode #bottomNav button[data-nav="profile"]{display:none!important}
 body.guest-mode .home-card .drag-handle{display:none!important}
 body.guest-mode #view-essays .form-card{display:none!important}
 body.guest-mode #view-essays .essay-card .actions{display:none!important}
 body.guest-mode #aiDevOption{display:none!important}
 body.guest-mode button[data-ai-save]{display:none!important}
 body.guest-mode #cloudModal{display:none!important}
-body.guest-mode #view-chars,body.guest-mode #view-todos,body.guest-mode #view-photos,body.guest-mode #view-sketches,body.guest-mode #view-files,body.guest-mode #view-camera,body.guest-mode #view-profile{display:none!important}
+body.guest-mode #view-chars,body.guest-mode #view-todos,body.guest-mode #view-photos,body.guest-mode #view-sketches,body.guest-mode #view-files,body.guest-mode #view-camera{display:none!important}
 .video-player-wrap:fullscreen{width:100vw!important;height:100vh!important;height:100dvh!important;aspect-ratio:auto!important;border:0!important;border-radius:0!important;background:#000!important;overflow:hidden}
 .video-player-wrap:fullscreen iframe{width:100%!important;height:100%!important}
 .video-player-wrap.pseudo-fullscreen{position:fixed!important;inset:0;z-index:500;width:100vw!important;height:100vh!important;height:100dvh!important;aspect-ratio:auto!important;border:0!important;border-radius:0!important;background:#000!important;overflow:hidden}
@@ -861,6 +859,12 @@ body.ai-page-lock #view-ai .ai-actions #aiSend{min-height:38px;padding:6px 16px!
 <section id="view-profile" class="feature-view" hidden>
   <div class="feature-bar"><span class="feature-title">个人</span></div>
   <div class="panel-inner">
+    <div class="form-card" id="guestProfileCard" hidden>
+      <div class="video-section-title">个人账号</div>
+      <div class="hint" style="line-height:1.8">普通账号可使用邮箱登录 / 注册，登录后同步自己的笔记本与随笔。</div>
+      <div class="form-row" style="margin-top:10px"><button class="primary" id="profileLoginBtn" type="button">邮箱登录 / 注册</button></div>
+      <div class="hint" id="guestProfileMsg" style="line-height:1.7;margin-top:8px">普通账号的邮箱注册与登录需要接入服务端账号系统，当前版本尚未开放。管理员账号请从「设置」页下方落款登录。</div>
+    </div>
     <div class="form-card" id="accountPanel" hidden>
       <div class="video-section-title">登录信息与安全</div>
       <div class="acct-top">
@@ -989,7 +993,7 @@ body.ai-page-lock #view-ai .ai-actions #aiSend{min-height:38px;padding:6px 16px!
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2026-12-24 · 17:38 (v36)</div>
+      <div>№ 2026-12-24 · 19:38 (v37)</div>
     </div>
   </div>
 </section>
@@ -1171,7 +1175,7 @@ const DEFAULT_WEBSITE='https://cccp1922ypa-ctrl.github.io/voctrans/';
 let guestMode=true;
 try{guestMode=localStorage.getItem(FULL_ACCESS_KEY)!=='1'}catch(e){}
 const GUEST_FEATURE_IDS=['essays','web','video','study','ai'];
-const GUEST_VIEW_IDS=['home','essays','web','video','study','settings','ai'];
+const GUEST_VIEW_IDS=['home','essays','web','video','study','settings','profile','ai'];
 
 const uid=()=>Math.random().toString(36).slice(2,10);
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
@@ -3402,6 +3406,7 @@ function applyAccessMode(){
   body.classList.toggle('guest-mode',guestMode);
   const gate=document.getElementById('gateScreen');
   const acct=document.getElementById('accountPanel');if(acct)acct.hidden=guestMode;
+  const gpc=document.getElementById('guestProfileCard');if(gpc)gpc.hidden=!guestMode;
   const gac=document.getElementById('guestAiControl');if(gac)gac.hidden=guestMode;
   if(guestMode){
     if(gate)gate.hidden=false;
@@ -3410,7 +3415,6 @@ function applyAccessMode(){
     const hint=document.querySelector('.ai-top-hint');if(hint)hint.textContent='已接入 DeepSeek。当前为受限模式：聊天记录会保存在本机，并记录到站长可在 DeepSeek Harness 中查看的日志；源码修改已禁用。';
     document.getElementById('cloudIndicator').hidden=true;
     document.getElementById('cloudBtn').hidden=true;
-    const pb=document.querySelector('#bottomNav button[data-nav="profile"]');if(pb)pb.hidden=true;
     document.querySelectorAll('.feature-view').forEach(v=>{const id=v.id.replace('view-','');if(!GUEST_VIEW_IDS.includes(id))v.hidden=true});
   }else{
     if(gate)gate.hidden=true;
@@ -3511,6 +3515,8 @@ function initAccessMode(){
   if(!sig||!modal||!input||!submit||!close||!p2||!un)return;
   const shut=()=>{modal.hidden=true;resetLogin(1);loginMsg('')};
   sig.addEventListener('click',openLoginModal);
+  const profileLoginBtn=document.getElementById('profileLoginBtn');
+  if(profileLoginBtn)profileLoginBtn.addEventListener('click',()=>showTopNotice('普通账号的邮箱登录 / 注册需要接入服务端账号系统，当前尚未开放。管理员账号请从设置页下方落款登录。','error'));
   submit.addEventListener('click',submitLoginStep);
   for(const el of [un,input,p2])el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submitLoginStep()}});
   close.addEventListener('click',shut);
