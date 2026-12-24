@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0f1714">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-osoka-note-inline-v28' 'unsafe-eval' https://cdn.jsdelivr.net https://api.bilibili.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-src 'self' https: about: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self' blob:">
-<meta name="app-version" content="2026-12-25-v38">
+<meta name="app-version" content="2026-12-25-v39">
 <link rel="icon" type="image/png" href="icon.png?v=29">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=29">
 <title>Осока的笔记本</title>
@@ -126,7 +126,7 @@ button.primary{background:var(--mint);color:var(--primary-text);border-color:var
 button.danger{color:var(--red);border-color:#63302c;background:#241414}
 button:disabled{opacity:.4;cursor:not-allowed}
 input,textarea,select{font-family:inherit}
-input[type="search"],input[type="text"],input[type="password"],input[type="datetime-local"],select,textarea{
+input[type="search"],input[type="text"],input[type="password"],input[type="email"],input[type="datetime-local"],select,textarea{
   padding:7px 10px;border:1px solid var(--border);border-radius:6px;font-size:14px;background:var(--bg);color:var(--text);
 }
 input:focus,textarea:focus,select:focus{outline:none;border-color:var(--mint-strong);background:var(--mint-focus)}
@@ -177,7 +177,7 @@ td input[type="text"]:focus{background:var(--mint-focus);border-radius:4px}
 .form-card{border-radius:10px;padding:14px;margin-bottom:16px}
 .form-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
 .form-row:last-child{margin-bottom:0}
-.form-row input[type="text"]{flex:1;min-width:160px}
+.form-row input[type="text"],.form-row input[type="email"]{flex:1;min-width:160px}
 .form-row input[type="datetime-local"]{flex:0 1 210px}
 .form-row textarea{width:100%;min-height:110px;resize:vertical;line-height:1.6}
 .todo-list,.file-list,.essay-list,.bookmark-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
@@ -861,9 +861,24 @@ body.ai-page-lock #view-ai .ai-actions #aiSend{min-height:38px;padding:6px 16px!
   <div class="panel-inner">
     <div class="form-card" id="guestProfileCard" hidden>
       <div class="video-section-title">个人账号</div>
-      <div class="hint" style="line-height:1.8">普通账号可使用邮箱登录 / 注册，登录后同步自己的笔记本与随笔。</div>
-      <div class="form-row" style="margin-top:10px"><button class="primary" id="profileLoginBtn" type="button">邮箱登录 / 注册</button></div>
-      <div class="hint" id="guestProfileMsg" style="line-height:1.7;margin-top:8px">普通账号的邮箱注册与登录需要接入服务端账号系统，当前版本尚未开放。</div>
+      <div class="hint" style="line-height:1.8">使用邮箱验证码登录或注册，首次登录会自动创建普通账号。</div>
+      <div id="profileEmailLoginBox" style="margin-top:10px">
+        <div class="form-row">
+          <input id="profileEmailInput" type="email" inputmode="email" autocomplete="email" maxlength="254" placeholder="邮箱地址" aria-label="邮箱地址">
+          <button class="primary" id="profileLoginBtn" type="button">发送登录验证码</button>
+        </div>
+        <div class="form-row" id="profileCodeRow" hidden>
+          <input id="profileCodeInput" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="6 位登录验证码" aria-label="登录验证码">
+          <button class="primary" id="profileCodeVerify" type="button">登录</button>
+        </div>
+        <div class="hint login-msg" id="guestProfileMsg" role="status" aria-live="polite" style="line-height:1.7"></div>
+      </div>
+      <div id="profileEmailSignedBox" hidden style="margin-top:10px">
+        <div class="hint login-msg good" id="profileEmailSignedMsg" role="status" aria-live="polite"></div>
+        <div class="hint" id="profileEmailSignedAccount" style="line-height:1.8;margin-top:6px"></div>
+        <div class="form-row" style="margin-top:10px"><button id="profileEmailSignOut" type="button">退出登录</button></div>
+        <div class="hint" style="line-height:1.7;margin-top:8px">目前仅开通邮箱身份验证；普通账号的独立数据空间和多用户同步仍在建设中，当前不会开放站长数据。</div>
+      </div>
     </div>
     <div class="form-card" id="accountPanel" hidden>
       <div class="video-section-title">登录信息与安全</div>
@@ -993,7 +1008,7 @@ body.ai-page-lock #view-ai .ai-actions #aiSend{min-height:38px;padding:6px 16px!
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2026-12-25 · 01:08 (v38)</div>
+      <div>№ 2026-12-25 · 01:25 (v39)</div>
     </div>
   </div>
 </section>
@@ -3515,8 +3530,6 @@ function initAccessMode(){
   if(!sig||!modal||!input||!submit||!close||!p2||!un)return;
   const shut=()=>{modal.hidden=true;resetLogin(1);loginMsg('')};
   sig.addEventListener('click',openLoginModal);
-  const profileLoginBtn=document.getElementById('profileLoginBtn');
-  if(profileLoginBtn)profileLoginBtn.addEventListener('click',()=>showTopNotice('普通账号的邮箱登录 / 注册需要接入服务端账号系统，当前尚未开放。','error'));
   submit.addEventListener('click',submitLoginStep);
   for(const el of [un,input,p2])el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submitLoginStep()}});
   close.addEventListener('click',shut);
@@ -3623,6 +3636,106 @@ document.addEventListener('visibilitychange',()=>{
 });
 window.addEventListener('online',()=>{setTimeout(()=>checkUpdate(false),800);syncTick()});
 window.addEventListener('focus',()=>syncTick());
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script nonce="osoka-note-inline-v28">
+(function(){
+  'use strict';
+  var PROJECT_URL='https://pxovbafzqzywazeszvad.supabase.co';
+  var PUBLISHABLE_KEY='sb_publishable_kWV0WqKveaA1ilX1cJ0xkA__Vpl_kOq';
+  var LAST_EMAIL_KEY='osoka-email-last-v1';
+  var AUTH_STORAGE_KEY='osoka-email-session-v1';
+  var $=function(id){return document.getElementById(id)};
+  var input=$('profileEmailInput'),sendBtn=$('profileLoginBtn'),codeRow=$('profileCodeRow'),codeInput=$('profileCodeInput'),verifyBtn=$('profileCodeVerify'),msg=$('guestProfileMsg'),loginBox=$('profileEmailLoginBox'),signedBox=$('profileEmailSignedBox'),signOutBtn=$('profileEmailSignOut');
+  if(!input||!sendBtn||!codeRow||!codeInput||!verifyBtn||!msg||!loginBox||!signedBox||!signOutBtn)return;
+  function setMsg(text,kind){msg.textContent=text||'';msg.className='hint login-msg'+(kind?' '+kind:'')}
+  function getSavedEmail(){try{return localStorage.getItem(LAST_EMAIL_KEY)||''}catch(e){return ''}}
+  function saveEmail(email){try{localStorage.setItem(LAST_EMAIL_KEY,email)}catch(e){}}
+  function describeError(e){
+    var m=(e&&e.message)?e.message:String(e||'未知错误');
+    if(/rate|too many/i.test(m))return '操作太频繁，请稍后再试。';
+    if(/invalid.*email|email.*invalid|invalid format/i.test(m))return '邮箱格式不正确。';
+    if(/expired|invalid|not valid|token/i.test(m))return '验证码错误或已过期，请重新检查，或发送新的验证码。';
+    return m;
+  }
+  var savedEmail=getSavedEmail();if(savedEmail&&!input.value)input.value=savedEmail;
+  var hashError='';
+  try{hashError=new URLSearchParams(location.hash.replace(/^#/,'')).get('error_description')||''}catch(e){}
+  if(hashError)setMsg('登录链接无效或已过期，请改用邮箱验证码登录。','bad');
+  if(!window.supabase||typeof window.supabase.createClient!=='function'){
+    sendBtn.disabled=true;verifyBtn.disabled=true;
+    setMsg('邮箱登录组件加载失败，请检查网络后刷新页面重试。','bad');
+    return;
+  }
+  var client;
+  try{
+    client=window.supabase.createClient(PROJECT_URL,PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit',storage:window.localStorage,storageKey:AUTH_STORAGE_KEY}});
+  }catch(e){
+    sendBtn.disabled=true;verifyBtn.disabled=true;
+    setMsg('邮箱登录初始化失败：'+describeError(e),'bad');
+    return;
+  }
+  function renderSession(s){
+    var signed=!!(s&&s.user);
+    loginBox.hidden=signed;signedBox.hidden=!signed;
+    if(signed){
+      msg.textContent='';msg.className='hint login-msg';
+      $('profileEmailSignedMsg').textContent='邮箱验证成功，已登录。';
+      $('profileEmailSignedAccount').textContent='邮箱：'+(s.user.email||'')+'　用户 ID：'+(s.user.id||'');
+      if(document.body.classList.contains('guest-mode')){
+        var gate=$('gateScreen');if(gate)gate.hidden=true;
+        document.body.classList.remove('gate-open');
+      }
+    }else{
+      $('profileEmailSignedMsg').textContent='';
+      $('profileEmailSignedAccount').textContent='';
+    }
+  }
+  client.auth.onAuthStateChange(function(_event,s){renderSession(s)});
+  client.auth.getSession().then(function(res){
+    if(res&&res.data&&res.data.session)renderSession(res.data.session);
+  }).catch(function(e){setMsg('读取登录状态失败：'+describeError(e),'bad')});
+  input.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();sendBtn.click()}});
+  codeInput.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();verifyBtn.click()}});
+  codeInput.addEventListener('input',function(){var v=codeInput.value.replace(/\D/g,'').slice(0,6);if(v!==codeInput.value)codeInput.value=v});
+  sendBtn.addEventListener('click',async function(){
+    if(sendBtn.disabled)return;
+    var email=input.value.trim();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){setMsg('请输入完整的邮箱地址。','bad');input.focus();return}
+    sendBtn.disabled=true;setMsg('正在发送登录验证码…','');
+    try{
+      var res=await client.auth.signInWithOtp({email:email,options:{shouldCreateUser:true}});
+      if(res.error)throw res.error;
+      saveEmail(email);codeRow.hidden=false;codeInput.value='';codeInput.focus();
+      setMsg('登录验证码已发送到 '+email+'。请查看收件箱，并输入邮件里的 6 位数字验证码。','good');
+    }catch(e){setMsg('发送失败：'+describeError(e),'bad')}
+    finally{sendBtn.disabled=false}
+  });
+  verifyBtn.addEventListener('click',async function(){
+    if(verifyBtn.disabled)return;
+    var email=input.value.trim(),token=codeInput.value.replace(/\D/g,'');
+    if(!email){setMsg('请先填写邮箱地址。','bad');input.focus();return}
+    if(!/^\d{6}$/.test(token)){setMsg('请输入邮件里的 6 位数字验证码。','bad');codeInput.focus();return}
+    verifyBtn.disabled=true;setMsg('正在验证登录验证码…','');
+    try{
+      var res=await client.auth.verifyOtp({email:email,token:token,type:'email'});
+      if(res.error)throw res.error;
+      var s=res.data&&res.data.session;
+      if(!s){var gs=await client.auth.getSession();s=gs&&gs.data?gs.data.session:null}
+      if(!s)throw new Error('验证成功但未取得登录会话，请刷新页面后重试。');
+      renderSession(s);if(typeof showTopNotice==='function')showTopNotice('邮箱登录成功','ok');
+    }catch(e){setMsg('登录失败：'+describeError(e),'bad');codeInput.focus()}
+    finally{verifyBtn.disabled=false}
+  });
+  signOutBtn.addEventListener('click',async function(){
+    signOutBtn.disabled=true;
+    try{
+      var res=await client.auth.signOut();if(res.error)throw res.error;
+      renderSession(null);setMsg('已退出邮箱登录。','');
+    }catch(e){$('profileEmailSignedMsg').textContent='退出失败：'+describeError(e)}
+    finally{signOutBtn.disabled=false}
+  });
+})();
 </script>
 </body>
 </html>
