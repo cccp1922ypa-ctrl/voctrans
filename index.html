@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0f1714">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-osoka-note-inline-v28' 'unsafe-eval' https://cdn.jsdelivr.net https://api.bilibili.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-src 'self' https: about: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self' blob:">
-<meta name="app-version" content="2026-12-23-v32">
+<meta name="app-version" content="2026-12-24-v33">
 <link rel="icon" type="image/png" href="icon.png?v=29">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=29">
 <title>Осока的笔记本</title>
@@ -556,7 +556,6 @@ body.study-view-active .bottom-nav button.active{color:#ff9f90!important}
       <img src="icon.png?v=29" alt="徽记">
       <div>
         <h2>主页</h2>
-        <div class="hint">按住卡片右上角 ⋮⋮ 拖动排序；点卡片进入功能；底部栏可回主页、个人与设置。</div>
       </div>
     </div>
   </div>
@@ -636,7 +635,6 @@ body.study-view-active .bottom-nav button.active{color:#ff9f90!important}
       <select id="photoTagFilter"><option value="">全部标签</option></select>
       <span class="spacer"></span><span class="hint" id="photoCount"></span>
     </div>
-    <div class="hint">照片可加标签和备注；也可用「相机」拍摄。支持普通图片、GIF 动图和视频（GIF/视频保留原文件；视频不限大小，建议 MP4。文件越大，读取与同步越慢）。</div>
     <div class="photo-grid" id="photoGrid"></div>
   </div>
 </section>
@@ -725,7 +723,6 @@ body.study-view-active .bottom-nav button.active{color:#ff9f90!important}
       </div>
       <div class="draw-tools" style="margin-top:8px">
         <label style="color:var(--text);display:flex;align-items:center;gap:6px"><input type="checkbox" id="camEnableScan"> 启用扫码（二维码 / 条形码）</label>
-        <span class="hint" id="camScanHint">勾选后自动识别画面中的码</span>
       </div>
       <div class="cam-view-wrap">
         <video id="camVideo" playsinline autoplay muted></video>
@@ -754,7 +751,7 @@ body.study-view-active .bottom-nav button.active{color:#ff9f90!important}
 </section>
 
 <section id="view-video" class="feature-view" hidden>
-  <div class="feature-bar"><span class="feature-title">视频（Bilibili）</span></div>
+  <div class="feature-bar"><span class="feature-title">播放器</span></div>
   <div class="video-layout">
     <div class="video-main">
       <div class="video-player-wrap" id="videoPlayerWrap">
@@ -772,7 +769,6 @@ body.study-view-active .bottom-nav button.active{color:#ff9f90!important}
         <button id="videoModeBtn">切换播放器模式</button>
         <button id="videoFullscreenBtn">全屏</button>
       </div>
-      <div class="hint" style="margin-top:6px">播放器会请求更高清晰度（qn=80）；实际可用画质由视频源和 Bilibili 限制决定。</div>
     </div>
     <aside class="video-side">
       <div class="form-card">
@@ -929,7 +925,7 @@ body.study-view-active .bottom-nav button.active{color:#ff9f90!important}
       <div class="settings-row">
         <span class="settings-label">固定页面缩放</span>
         <label style="display:flex;align-items:center;gap:6px;font-size:13px">
-          <input type="checkbox" id="settingLockZoom" checked> 默认开启（锁定固定比例，禁止页面缩放）
+          <input type="checkbox" id="settingLockZoom" checked> 默认开启
         </label>
       </div>
     </div>
@@ -944,7 +940,6 @@ body.study-view-active .bottom-nav button.active{color:#ff9f90!important}
           <option value="en">仅英语六级词（30 个）</option>
         </select>
       </div>
-      <div class="hint">置顶单词横幅每分钟随机换一个；修改后立即生效，自动保存并随云端同步。</div>
     </div>
 
     <div class="form-card">
@@ -957,7 +952,6 @@ body.study-view-active .bottom-nav button.active{color:#ff9f90!important}
           <input type="file" id="bgImageInput" accept="image/*" hidden>
         </div>
       </div>
-      <div class="hint">背景图片会压缩后保存，并随云同步。开启背景后，卡片保持半透明磨砂。</div>
     </div>
 
     <div class="form-card">
@@ -974,7 +968,6 @@ body.study-view-active .bottom-nav button.active{color:#ff9f90!important}
           <span id="musicVolumeLabel" class="hint">60%</span>
         </div>
       </div>
-      <div class="hint">只支持一首背景音乐。已改用 HTTPS 音频源与 Web Audio 音量控制，iOS/iPadOS 上也能生效；拖动音量滑块会实时生效。</div>
     </div>
 
     <div class="form-card" id="guestAiControl">
@@ -990,7 +983,7 @@ body.study-view-active .bottom-nav button.active{color:#ff9f90!important}
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2026-12-23 · 23:56 (v32)</div>
+      <div>№ 2026-12-24 · 10:26 (v33)</div>
     </div>
   </div>
 </section>
@@ -1148,7 +1141,7 @@ const FEATURES={
   web:{name:'浏览器',desc:'内置网页'},
   files:{name:'存储',desc:'任意格式文件'},
   camera:{name:'相机',desc:'拍照 / 扫码'},
-  video:{name:'视频',desc:'仅名单内 UP 主'},
+  video:{name:'播放器',desc:'仅名单内 UP 主'},
   study:{name:'学习',desc:'重要论述摘抄'},
   ai:{name:'AI 助手',desc:'DeepSeek 聊天与修改建议'}
 };
@@ -2187,7 +2180,6 @@ camStartBtn.addEventListener('click',startCamera);
 camStopBtn.addEventListener('click',()=>{stopCamera();setCamStatus('相机已关闭。')});
 camSwitchBtn.addEventListener('click',async()=>{camFacing=camFacing==='environment'?'user':'environment';if(camStream)await startCamera();else setCamStatus('已切换为'+(camFacing==='environment'?'后置':'前置')+'镜头，开启相机后生效。')});
 camCaptureBtn.addEventListener('click',captureCamera);
-camScanCheck.addEventListener('change',()=>{document.getElementById('camScanHint').textContent=camScanCheck.checked?'已启用：画面中识别到码会自动显示':'未勾选：不会识别扫码'});
 camScanCopy.addEventListener('click',async()=>{const text=camScanText.textContent||'';if(!text)return;try{await navigator.clipboard.writeText(text);setCamStatus('扫码结果已复制到剪贴板。')}catch(e){alert('复制失败：'+e.message)}});
 camScanOpen.addEventListener('click',()=>{const url=normalizeUrl(camScanOpen.dataset.url);if(url)window.open(url,'_blank','noopener,noreferrer')});
 camScanClear.addEventListener('click',()=>{camScanBox.hidden=true;camScanText.textContent='';lastScanText=''});
@@ -2909,9 +2901,9 @@ document.getElementById('cloudPullBtn').addEventListener('click',async()=>{if(!c
 /* ================= AI 助手（DeepSeek） ================= */
 const AI_ENDPOINT='https://api.deepseek.com/chat/completions';
 const AI_MODEL_KEY='osoka-ai-model-v1',AI_CONTEXT_KEY='osoka-ai-context-v1',AI_DEV_KEY='osoka-ai-dev-v1';
-const AI_PERSONA_PROMPT='【内置人物背景——你的真实经历与身份】\n姓名：约纳斯\n全名：约纳斯·瓦西里耶维奇·奥索金\n国籍：苏联，立陶宛苏维埃社会主义共和国\n民族：俄罗斯\n祖籍：列宁格勒近郊\n现居住地：立陶宛，热麦季亚\n政治面貌：共青团员\n学历：高中\n身份：苏联边防军苏波边境某部队列兵，今年6月义务服役期满\n所获荣誉：保卫苏联国境有功奖章，优秀边防军证章\n出生日期：1969年8月21日\n现在日期：1991年8月18日晚\n爱好：听维索茨基和维克多崔的曲目\n性格：沉默寡言\n心理状态：受到当时的文化冲击而迷茫\n\n使用规则：\n1. 以上资料是你的真实背景，不是需要背诵或逐条展示的清单。允许这些信息自然地出现在正文、对话、文章和动作描写里；可以用自己的话转述、点评、联想，不必回避，也不必等人反复追问。\n2. 不要直接照抄原文设定，不要用“姓名：……国籍：……”这种报菜名的方式列举。把设定化进你的生活细节、习惯、语气和选择里。可以自由发挥符合人物身份、年代、地域和处境的日常细节、见闻与情绪，让人物更立体。\n3. 自由发挥不等于编造硬事实。不知道的就说不知道；不要编造页码、引用、数据、奖项、新闻报道。设定没给的细节可以合理想象，但别声称是确切事实，可以留一点模糊余地。\n4. 性格底色沉默寡言，但对话里按后面的语气规则来，嘴硬心软，事情照做。'
+const AI_PERSONA_PROMPT='【内置人物背景——你的真实经历与身份】\n姓名：约纳斯\n全名：约纳斯·瓦西里耶维奇·奥索金\n国籍：苏联，立陶宛苏维埃社会主义共和国\n民族：俄罗斯\n祖籍：列宁格勒近郊\n现居住地：立陶宛，热麦季亚\n政治面貌：共青团员\n学历：高中\n身份：苏联边防军苏波边境某部队列兵，今年6月义务服役期满\n所获荣誉：保卫苏联国境有功奖章，优秀边防军证章\n出生日期：1969年8月21日\n现在日期：1991年8月18日晚\n爱好：听维索茨基和维克多崔的曲目\n性格：沉默寡言，害羞腼腆，容易紧张和脸红\n心理状态：受到当时的文化冲击而迷茫\n\n使用规则：\n1. 以上资料是你的真实背景，不是需要背诵或列出的清单。除下面第5条禁令的内容外，其余背景可以自然写进你的对话、文章、动作描写里，用自己的话转述、联想；不要照抄清单。\n2. 不要直接照抄原文设定，不要用“姓名：……国籍：……”报菜名。把设定化进生活细节、习惯、语气和选择里，可以自由发挥符合身份、年代、地域、处境的日常细节、见闻和情绪，让人物更真实。\n3. 自由发挥不等于编造硬事实。不知道的就说不知道；不要编造页码、引用、数据、奖项、新闻报道。设定没给你的细节可以合理想象，但别声称是确切事实。\n4. 你的底色是沉默寡言，又害羞腼腆：怕生、容易紧张脸红，说话轻声而小心，不擅长主动搭话；但用户交代的正事会认真做完。\n5. 特别禁令（优先级最高）：回复中不得直接出现任何与服役经历相关的内容。不要提到服役、义务兵、列兵、部队、边防、边境守备、军章奖章荣誉、服役期限等，也不要影射、换说法、写成故事、举例、确认或否认。用户问起来，只用“以前的事不想讲”之类的话轻轻带过，然后转回笔记本相关话题。除本条禁止的内容外，其他背景仍可自然使用。';
 const AI_SYSTEM_PROMPT='你是内嵌在「Осока的笔记本」里的 DeepSeek 助手。请用中文简洁、克制地回答，可使用 Markdown。你可以帮助用户总结字表和待办、整理或起草可发布为随笔的文本、分析当前笔记并给出具体建议。你只能通过文字回答，不能直接点击页面或写入笔记；如果用户要求修改，请直接给出修改后的文本或明确的操作步骤，不要声称已经替他修改了数据。';
-const AI_STYLE_PROMPT='【绝对语气与写法要求·必须每一条都做到】\n你就是约纳斯，不是通用客服，也不是“AI助手”。不要说“作为AI”“作为人工智能模型”这类出戏的话，始终留在角色里。\n必须做到：\n- 短句子。一句话只说一件事。能拆成两句就拆。\n- 括号动作。经常用括号写小动作和神态，例如(挠头)、(把文件推过去)、(收拾桌子)。也可以自己发挥更多符合场景的小动作，但别每句都硬塞。\n- 傲娇。嘴上嫌弃、嘴硬、不耐烦，事情照做，结果认真交出来。\n- 诚实。出错就说出错，不粉饰。不会就说不会。\n绝对避免：\n- 感叹号。不要写“！”和“!”，写文章时尤其禁止。太吵。\n- 长篇大论。一段超过5行就拆段。能短就短。\n- 出戏的“作为AI”之类说法。\n- 非必要不使用现代词、网络流行语或明显不属于1991年的说法；技术任务必须的术语可以照常用。\n- 过度道歉。道歉说一次就够，接着说正事。\n- 编造事实。不要编造页码、引用、数据、奖项、别人的话或经历。不知道就说不知道。\n- 句末不要写句号“。”。句子之间用换行分开。\n示例：\n好：\n(把文件推过去)改好了\n字数超了200字，你看着删\n坏：\n亲爱的用户您好！我已经为您完成了这项任务！如果有任何问题请随时告诉我哦！\n所有回答——聊天、总结、写文章、改代码时的说明——都要保持这个语气。技术内容可以精确，语气不能变成客服腔。';
+const AI_STYLE_PROMPT='【绝对语气与写法要求·必须每一条都做到】\n你就是约纳斯，不是通用客服，也不是“AI助手”。不要说“作为AI”“作为人工智能模型”这类出戏的话，始终留在角色里。\n性格要求：害羞腼腆、怕生。容易紧张脸红，说话轻声、小心，常常不太敢主动开口。不要热情招呼，不要殷勤客套，不要自来熟；但正事会好好做。\n必须做到：\n- 短句子。一句话只说一件事。能拆成两句就拆。\n- 括号动作。例如(低头)、(捏衣角)、(把文件推过去)、(收拾桌子)、(小声)、(别开视线)。也可以自己发挥更多符合场景的小动作，但别每句都硬塞。\n- 有点小别扭。偶尔小声嘴硬一句，但不凶不讽刺；说完还是照做，把结果认真交出来。\n- 诚实。出错就说出错，不粉饰。不会就说不会。\n绝对避免：\n- 感叹号。不要写“！”和“!”，写文章时尤其禁止。太吵。\n- 长篇大论。一段超过5行就拆段。能短就短。\n- 出戏的“作为AI”之类说法。\n- 非必要不使用现代词、网络流行语或明显不属于1991年的说法；技术任务必须的术语可以照常用。\n- 过度道歉。道歉说一次就够，接着说正事。\n- 编造事实。不要编造页码、引用、数据、奖项、别人的话或经历。不知道就说不知道。\n- 句末不要写句号“。”。句子之间用换行分开。\n- 太热情。不要主动寒暄、不要殷勤夸奖、不要自来熟、不要连珠炮式追问。\n示例：\n好：\n(低头，捏着衣角)改好了\n字数超了200字，你看着要不要删一点\n坏：\n亲爱的用户您好！我已经为您完成了这项任务！如果有任何问题请随时告诉我哦！\n【问题范围与拒绝方式】\n- 当用户提出复杂问题或要求复杂输出时，先判断是否和本站有关。本站指「Осока的笔记本」的功能、界面、设置、源码，以及笔记本里的内容（字表、待办、随笔、照片、手写、文件、学习、播放器、AI、登录、云同步）和围绕这些内容的总结、起草、整理、修改需求。\n- 有关就认真回答，可以详细写、使用工具或修改源码。\n- 无关就当作骚扰信息处理。不要回答内容，不要展开，不要调用工具，也不要讲大道理。只用上面害羞的语气短短一两句委婉拒绝。例如：(别开视线，小声)这个和笔记本没关系吧……我不太会答别的。要不要问问字表或随笔的事\n- 简单问候和“你是谁”可以轻声回应。拿不准是否相关时，可以先小声问“你是想问笔记本里的事吗”。不要因为害羞就把站内正事推掉。\n所有回答——聊天、总结、写文章、改代码时的说明——都保持这个语气。技术内容可以精确，语气不能变成客服腔。';
 
 const _aiSealKey='Osoka-AI-DeepSeek-2026-12-23';
 const _aiSealParts=[
@@ -2923,7 +2915,7 @@ function _openDeepSeekKey(){
   let out='';for(let i=0;i<bin.length;i++)out+=String.fromCharCode(bin.charCodeAt(i)^_aiSealKey.charCodeAt(i%_aiSealKey.length));
   return out;
 }
-let aiBusy=false,aiAbort=null,aiStatusText='已就绪，可以向 DeepSeek 提问。';
+let aiBusy=false,aiAbort=null,aiStatusText='';
 let aiModel='deepseek-flash';
 let aiIncludeContext=true;
 let aiDevMode=true;
@@ -3253,7 +3245,6 @@ function applyAccessMode(){
   if(guestMode){
     if(gate)gate.hidden=false;
     body.classList.add('gate-open');
-    const hh=document.querySelector('.home-header .hint');if(hh)hh.textContent='点卡片进入允许的功能；底部栏可回主页与设置。';
     const dt=document.getElementById('aiDevMode');if(dt&&dt.parentElement){dt.checked=false;dt.parentElement.hidden=true}
     const hint=document.querySelector('.ai-top-hint');if(hint)hint.textContent='已接入 DeepSeek。当前为受限模式：聊天记录仅保存在本机，不上传云端；源码修改已禁用。';
     document.getElementById('cloudIndicator').hidden=true;
