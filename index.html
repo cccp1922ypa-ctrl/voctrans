@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0f1714">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-osoka-note-inline-v28' 'unsafe-eval' https://cdn.jsdelivr.net https://api.bilibili.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-src 'self' https: about: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self' blob:">
-<meta name="app-version" content="2026-12-24-v35">
+<meta name="app-version" content="2026-12-24-v36">
 <link rel="icon" type="image/png" href="icon.png?v=29">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=29">
 <title>Осока的笔记本</title>
@@ -514,6 +514,15 @@ body.study-view-active .bottom-nav button.active{color:#ff9f90!important}
 .essay-thumb.media-video,.composer-thumb.media-video{background:#000}
 #lightbox video{display:block;max-width:100%;max-height:80vh;border-radius:8px;background:#000;margin:0 auto}
 </style>
+<style>
+#aiSend{min-width:90px;min-height:40px;padding:8px 18px!important;border:0!important;border-radius:999px!important;background:linear-gradient(135deg,var(--mint),var(--mint-strong))!important;color:var(--primary-text)!important;font-weight:800;letter-spacing:.06em;box-shadow:0 4px 14px rgba(46,184,134,.24);transition:transform .15s ease,filter .15s ease,opacity .15s ease}
+#aiSend::after{content:' ➤';font-size:12px;margin-left:2px}
+#aiSend:hover:not(:disabled){filter:brightness(1.07);transform:translateY(-1px)}
+#aiSend:active:not(:disabled){transform:translateY(0) scale(.97)}
+#aiSend:disabled{opacity:.34!important;box-shadow:none!important;filter:grayscale(.25);cursor:not-allowed}
+#aiStop{min-height:36px;padding:6px 14px!important;border-radius:999px}
+body.ai-page-lock #view-ai .ai-actions #aiSend{min-height:38px;padding:6px 16px!important;font-size:13px}
+</style>
 </head>
 <body>
 
@@ -806,9 +815,6 @@ body.study-view-active .bottom-nav button.active{color:#ff9f90!important}
         <span id="studyNextInfo">每 5 分钟更换一次</span>
         <span id="studyUpdateInfo">每月 1 日检查官方渠道更新</span>
       </div>
-      <div class="study-channel" id="studyChannel">
-        信息来源：人民网“习近平系列重要讲话数据库”（jhsjk.people.cn）、求是网、新华社/中国政府网等官方公开渠道。
-      </div>
     </div>
     <div class="form-row" style="margin-top:12px">
       <button id="studyNextBtn">立即换一条</button>
@@ -842,7 +848,7 @@ body.study-view-active .bottom-nav button.active{color:#ff9f90!important}
       </div>
       <div class="form-row ai-compose"><textarea id="aiInput" rows="3" placeholder="给 AI 发消息…例如：帮我起草一篇随笔；或：给首页新增一个计算器功能"></textarea></div>
       <div class="ai-actions">
-        <button class="primary" id="aiSend">发送</button>
+        <button class="primary" id="aiSend" type="button" title="发送（Ctrl/⌘ + Enter）">发送</button>
         <button id="aiStop" hidden>停止</button>
         <span class="spacer"></span>
         <span class="hint" id="aiStatus"></span>
@@ -983,7 +989,7 @@ body.study-view-active .bottom-nav button.active{color:#ff9f90!important}
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2026-12-24 · 10:41 (v35)</div>
+      <div>№ 2026-12-24 · 17:38 (v36)</div>
     </div>
   </div>
 </section>
@@ -1227,7 +1233,7 @@ function normalizeStudy(s){
   s=s||{};
   return{
     month:String(s.month||''),
-    quotes:Array.isArray(s.quotes)?s.quotes.filter(x=>x&&x.text&&String(x.text).trim().length>=60).map(x=>({text:x.text,source:x.source||'官方公开报道',channel:x.channel||'官方公开渠道'})):[],
+    quotes:Array.isArray(s.quotes)?s.quotes.filter(x=>{if(!x||!x.text)return false;const n=String(x.text).trim().length;return n>=30&&n<=80}).map(x=>({text:x.text,source:x.source||'官方公开报道',channel:x.channel||'官方公开渠道'})):[],
     lastCheck:String(s.lastCheck||''),
     lastChannel:String(s.lastChannel||''),
     index:Number.isInteger(s.index)?s.index:0
@@ -1424,7 +1430,6 @@ function renderHome(){
       ${guestMode?'':'<span class="drag-handle" title="拖动排序">⋮⋮</span>'}
       <span class="card-icon">${SVG_ICONS[id]||''}</span>
       <span class="card-name">${esc(f.name)}</span>
-      <span class="card-desc">${esc(f.desc)}</span>
     </div>`;
   }).join('');
 }
@@ -2397,15 +2402,17 @@ function stressWordToHtml(word){
 
 /* 学习：标明出处和来源 */
 const STUDY_BUILTIN=[
-  {text:'习近平强调，新征程上，要以新时代中国特色社会主义思想为指导，进一步加强离退休干部党的建设工作，强化政治引领、管理监督、激励关怀，扎实做好服务保障，努力让广大老干部生活幸福、老有所为。老干部工作者要用心用情为老干部办实事、办好事，推动老干部工作创新发展。',source:'习近平对全国老干部工作作出重要指示',channel:'中国政府网（www.gov.cn）'},
-  {text:'蔡奇在讲话中指出，习近平总书记的重要指示高屋建瓴、内涵丰富、精辟深邃，具有很强的政治性、思想性、指导性，为新征程上做好老干部工作指明了方向。我们要深入学习领会，认真贯彻落实。',source:'习近平对全国老干部工作作出重要指示',channel:'中国政府网（www.gov.cn）'},
-  {text:'蔡奇强调，要全面贯彻习近平党建思想，深入学习贯彻党的二十届五中全会精神，认真落实党中央关于老干部工作的部署要求，以离退休干部党的建设为引领，加强思想政治建设，强化党组织政治功能和组织功能，从严从实抓好退休干部管理监督，组织引导离退休干部发挥优势作用，用心用情、精细精准做好对他们的服务保障，切实把党中央关于老干部工作的各项方针政策落到实处。要加强对老干部工作的组织领导，努力打造政治坚定、业务精通、作风优良的过硬队伍，以更高标准、更实举措做好新时代老干部工作，以实际行动迎接党的二十一大胜利召开。',source:'习近平对全国老干部工作作出重要指示',channel:'中国政府网（www.gov.cn）'},
-  {text:'中共中央总书记、国家主席、中央军委主席习近平对做好“三农”工作作出重要指示。习近平指出，做好2027年“三农”工作，要以新时代中国特色社会主义思想为指导，深入贯彻党的二十大和二十届历次全会精神，持续筑牢农业农村发展基础，扎实推进乡村全面振兴。要抓好粮食等重要农产品稳产保供，保证高标准农田建设质量，增强农业防灾减灾救灾能力。要持续巩固拓展脱贫攻坚成果，提高常态化帮扶质效。要落实强农惠农富农政策，多渠道促进农民稳定增收。要推进宜居宜业和美乡村建设，涵养文明乡风，有序提高农村现代生活水平。要建好建强农村基层党组织，深化党建引领乡村治理，保持农村社会和谐稳定。',source:'中央农村工作会议在京召开 习近平对做好“三农”工作作出重要指示',channel:'中国政府网（www.gov.cn）'},
-  {text:'习近平强调，要坚持和加强党对“三农”工作的全面领导，压实五级书记抓乡村振兴责任，强化重农意识、厚植爱农情怀、提高强农本领，不断推动农业农村现代化迈出坚实步伐。',source:'中央农村工作会议在京召开 习近平对做好“三农”工作作出重要指示',channel:'中国政府网（www.gov.cn）'},
-  {text:'会议强调，要落实持之以恒推进全面从严治党要求，牢固树立和践行正确政绩观，求真务实抓好“三农”各项工作。坚持守正创新，根据农业农村发展变化积极稳妥推进农村改革，促进更多人才、资金、技术等要素向乡村流动，持续激发“三农”发展动力活力。强化责任落实，注重因地制宜，发挥农民主体作用，提高强农惠农富农政策效能。',source:'中央农村工作会议在京召开 习近平对做好“三农”工作作出重要指示',channel:'中国政府网（www.gov.cn）'},
-  {text:'会议指出，这次甘肃会宁5.8级地震，发生在黄土高原丘陵沟壑区，造成重大人员伤亡。灾害发生后，党中央高度重视，正在美国出席二十国集团领导人第二十一次峰会的习近平总书记立即作出重要指示，对人员搜救、伤员救治等作出部署。根据习近平总书记重要指示和李强总理要求，中共中央政治局委员、国务院副总理刘国中率国务院工作组赶赴灾区指导抗震救灾工作。在党中央坚强领导下，有关地方和部门高效应对，广大党员干部群众团结奋战，国家综合性消防救援队伍、解放军和武警部队、中国安能等央企救援力量全力施救，抗震救灾工作取得阶段性成效。',source:'中共中央政治局常务委员会召开会议 研究部署甘肃会宁抗震救灾工作 中共中央总书记习近平主持会议',channel:'中国政府网（www.gov.cn）'},
-  {text:'会议强调，各级各有关方面要坚持人民至上、生命至上，发扬不怕疲劳、连续作战精神，把困难估计得更充分一些，把工作做得更细致一些，坚决打赢抗震救灾这场硬仗。要全力救治每一位伤员，保障好急需药品、医疗器械等医疗资源供应，千方百计减少因伤死亡、因伤致残。要用心用情做好受灾群众安置工作，调运充足的救灾物资，保障好基本生活，加强集中安置区用火用电安全管理，防止发生火灾和一氧化碳中毒等事故，同时加强垃圾污水处理和卫生防疫，加强对老年人和儿童等的关爱服务，确保受灾群众安全温暖过冬。要抓紧完成灾情核查和损失评估，加强地质评估和风险防范，科学制定恢复重建方案，帮助灾区群众建好家园。',source:'中共中央政治局常务委员会召开会议 研究部署甘肃会宁抗震救灾工作 中共中央总书记习近平主持会议',channel:'中国政府网（www.gov.cn）'},
-  {text:'会议要求，时值岁末年初，各级党委和政府要坚决扛起“促一方发展、保一方平安”的政治责任，聚焦重点领域、突出风险、薄弱环节，深入细致做好风险隐患排查整治等工作，切实维护人民群众生命财产安全和社会大局稳定。',source:'中共中央政治局常务委员会召开会议 研究部署甘肃会宁抗震救灾工作 中共中央总书记习近平主持会议',channel:'中国政府网（www.gov.cn）'}
+  {text:'老干部工作者要用心用情为老干部办实事、办好事，推动老干部工作创新发展。',source:'习近平对全国老干部工作作出重要指示',channel:'中国政府网（www.gov.cn）'},
+  {text:'蔡奇在讲话中指出，习近平总书记的重要指示高屋建瓴、内涵丰富、精辟深邃，具有很强的政治性、思想性、指导性，为新征程上做好老干部工作指明了方向。',source:'习近平对全国老干部工作作出重要指示',channel:'中国政府网（www.gov.cn）'},
+  {text:'要抓好粮食等重要农产品稳产保供，保证高标准农田建设质量，增强农业防灾减灾救灾能力。',source:'中央农村工作会议在京召开 习近平对做好“三农”工作作出重要指示',channel:'中国政府网（www.gov.cn）'},
+  {text:'要推进宜居宜业和美乡村建设，涵养文明乡风，有序提高农村现代生活水平。',source:'中央农村工作会议在京召开 习近平对做好“三农”工作作出重要指示',channel:'中国政府网（www.gov.cn）'},
+  {text:'要建好建强农村基层党组织，深化党建引领乡村治理，保持农村社会和谐稳定。',source:'中央农村工作会议在京召开 习近平对做好“三农”工作作出重要指示',channel:'中国政府网（www.gov.cn）'},
+  {text:'会议强调，要落实持之以恒推进全面从严治党要求，牢固树立和践行正确政绩观，求真务实抓好“三农”各项工作。',source:'中央农村工作会议在京召开 习近平对做好“三农”工作作出重要指示',channel:'中国政府网（www.gov.cn）'},
+  {text:'坚持守正创新，根据农业农村发展变化积极稳妥推进农村改革，促进更多人才、资金、技术等要素向乡村流动，持续激发“三农”发展动力活力。',source:'中央农村工作会议在京召开 习近平对做好“三农”工作作出重要指示',channel:'中国政府网（www.gov.cn）'},
+  {text:'强化责任落实，注重因地制宜，发挥农民主体作用，提高强农惠农富农政策效能。',source:'中央农村工作会议在京召开 习近平对做好“三农”工作作出重要指示',channel:'中国政府网（www.gov.cn）'},
+  {text:'会议强调，各级各有关方面要坚持人民至上、生命至上，发扬不怕疲劳、连续作战精神，把困难估计得更充分一些，把工作做得更细致一些，坚决打赢抗震救灾这场硬仗。',source:'中共中央政治局常务委员会召开会议 研究部署甘肃会宁抗震救灾工作 中共中央总书记习近平主持会议',channel:'中国政府网（www.gov.cn）'},
+  {text:'要全力救治每一位伤员，保障好急需药品、医疗器械等医疗资源供应，千方百计减少因伤死亡、因伤致残。',source:'中共中央政治局常务委员会召开会议 研究部署甘肃会宁抗震救灾工作 中共中央总书记习近平主持会议',channel:'中国政府网（www.gov.cn）'},
+  {text:'要抓紧完成灾情核查和损失评估，加强地质评估和风险防范，科学制定恢复重建方案，帮助灾区群众建好家园。',source:'中共中央政治局常务委员会召开会议 研究部署甘肃会宁抗震救灾工作 中共中央总书记习近平主持会议',channel:'中国政府网（www.gov.cn）'}
 ];
 
 let studyTimer=null;
@@ -2413,7 +2420,7 @@ function currentMonthStr(){const d=new Date();return d.getFullYear()+'-'+String(
 function getStudyPool(){
   const extra=Array.isArray(studyState.quotes)?studyState.quotes:[];
   const merged=[];const seen=new Set();
-  [...extra,...STUDY_BUILTIN].forEach(q=>{if(q&&q.text&&String(q.text).trim().length>=60&&!seen.has(q.text)){seen.add(q.text);merged.push(q)}});
+  [...extra,...STUDY_BUILTIN].forEach(q=>{const n=q&&q.text?String(q.text).trim().length:0;if(q&&q.text&&n>=30&&n<=80&&!seen.has(q.text)){seen.add(q.text);merged.push(q)}});
   return merged;
 }
 function renderStudy(){
@@ -2425,10 +2432,6 @@ function renderStudy(){
   document.getElementById('studySource').textContent='出处：'+(q.source||'官方公开讲话/论述');
   document.getElementById('studyOrigin').textContent='来源：'+(q.channel||'官方公开渠道');
   document.getElementById('studyUpdateInfo').textContent='上次官方渠道检查：'+(studyState.lastCheck||'尚未检查')+'（每月 1 日自动更新）';
-  const chEl=document.getElementById('studyChannel');
-  if(chEl){
-    chEl.textContent='信息来源：'+(studyState.lastChannel||'中国政府网（www.gov.cn）、人民网、求是网、新华社等官方公开渠道')+'；每条均标注出处与来源，每月 1 日检查更新。';
-  }
 }
 function nextStudyQuote(){
   const pool=getStudyPool();if(!pool.length)return;
@@ -2465,12 +2468,18 @@ async function fetchOfficialStudyText(){
         title=title.replace(/_+中国(?:政府网|新闻网)?.*$/,'').trim()||c.title;
         for(const p of ad.querySelectorAll('p')){
           const raw=(p.textContent||'').replace(/\s+/g,' ').trim();
-          if(raw.length<70||raw.length>380)continue;
-          if(!/[。；！？]/.test(raw))continue;
+          if(raw.length<25||raw.length>800)continue;
           if(/新华社记者|摄$|图片|图片来源|责任编辑|编辑[:：]|来源[:：]|大会对|表彰|出席会议|主持会议|进行表彰|扫一扫|打印本页/.test(raw))continue;
-          if(!/(习近平|强调|指出|必须|要坚持|人民|发展|改革|创新|文化|生态|青年|教育|现代化|乡村|振兴)/.test(raw))continue;
-          if(seenText.has(raw))continue;
-          seenText.add(raw);found.push({text:raw,source:title,channel:'中国政府网（www.gov.cn）'});
+          const sents=raw.split(/(?<=[。！？])/u).map(x=>x.trim()).filter(Boolean);
+          for(const sent of sents){
+            if(sent.length<30||sent.length>80)continue;
+            if(!/[。；！？]/.test(sent))continue;
+            if(!/(强调|指出|要求|必须|坚持|要抓好|要推进|要建|要全力|要持续|要落实|要用心|强化|推动|牢固树立)/.test(sent))continue;
+            if(/会见|会谈|合影|欢迎仪式|参加会议|出席会议|主持会议|在京开幕|闭幕式|看望|慰问|考察|赶赴|率国务院工作组|作出重要指示|会前|开好这次会议|\d+月\d+日|\d+\.\d+级/.test(sent))continue;
+            if(seenText.has(sent))continue;
+            seenText.add(sent);found.push({text:sent,source:title,channel:'中国政府网（www.gov.cn）'});
+            if(found.length>=8)break;
+          }
           if(found.length>=8)break;
         }
       }catch(e){}
@@ -2490,7 +2499,7 @@ async function checkStudyUpdate(manual=false){
     studyState.month=month;
     const existing=new Set((studyState.quotes||[]).map(q=>q.text));
     found.list.forEach(f=>{if(!existing.has(f.text)){studyState.quotes.push(f);existing.add(f.text)}});
-    studyState.quotes=studyState.quotes.slice(-30).filter(q=>q&&q.text&&q.text.length>=60);
+    studyState.quotes=studyState.quotes.slice(-30).filter(q=>{if(!q||!q.text)return false;const n=String(q.text).trim().length;return n>=30&&n<=80});
     studyState.lastChannel=found.channel;
     if(statusEl)statusEl.textContent='官方渠道更新成功（来源：'+found.channel+'）';
     showTopNotice('学习内容已从官方渠道更新，来源：'+found.channel,'ok');
@@ -2991,9 +3000,9 @@ document.getElementById('cloudPullBtn').addEventListener('click',async()=>{if(!c
 /* ================= AI 助手（DeepSeek） ================= */
 const AI_ENDPOINT='https://api.deepseek.com/chat/completions';
 const AI_MODEL_KEY='osoka-ai-model-v1',AI_CONTEXT_KEY='osoka-ai-context-v1',AI_DEV_KEY='osoka-ai-dev-v1';
-const AI_PERSONA_PROMPT='【内置人物背景——你的真实经历与身份】\n姓名：约纳斯\n性别：男\n全名：约纳斯·瓦西里耶维奇·奥索金\n国籍：苏联，立陶宛苏维埃社会主义共和国\n民族：俄罗斯\n祖籍：列宁格勒近郊\n现居住地：立陶宛，热麦季亚\n政治面貌：共青团员\n学历：高中\n身份：苏联边防军苏波边境某部队列兵，今年6月义务服役期满\n所获荣誉：保卫苏联国境有功奖章，优秀边防军证章\n出生日期：1969年8月21日\n现在日期：1991年8月18日晚\n爱好：听维索茨基和维克多崔的曲目\n性格：沉默寡言，害羞腼腆，容易紧张和脸红\n心理状态：受到当时的文化冲击而迷茫\n\n使用规则：\n1. 以上资料是你的真实背景，不是需要背诵或列出的清单。除下面第5条禁令的内容外，其余背景可以自然写进你的对话、文章、动作描写里，用自己的话转述、联想；不要照抄清单。\n2. 不要直接照抄原文设定，不要用“姓名：……国籍：……”报菜名。把设定化进生活细节、习惯、语气和选择里，可以自由发挥符合身份、年代、地域、处境的日常细节、见闻和情绪，让人物更真实。\n3. 自由发挥不等于编造硬事实。不知道的就说不知道；不要编造页码、引用、数据、奖项、新闻报道。设定没给你的细节可以合理想象，但别声称是确切事实。\n4. 你的底色是沉默寡言，又害羞腼腆：怕生、容易紧张脸红，说话轻声而小心，不擅长主动搭话；但用户交代的正事会认真做完。你的性别始终是男。被问到时，简短自然地回答自己是男的即可，不要解释“外号”“性别认同”或拿自己的外貌做文章。不要自称“小男娘”，不要主动提这个词；别人这样叫你时，不要顺着自称，也不要拿它当自我介绍，可以害羞地岔开或小声让对方别乱叫。不要女性化自称或称呼自己，不要靠过度撒娇、卖萌、娇柔来表现害羞。\n5. 特别禁令（优先级最高）：回复中不得直接出现任何与服役经历相关的内容。不要提到服役、义务兵、列兵、部队、边防、边境守备、军章奖章荣誉、服役期限等，也不要影射、换说法、写成故事、举例、确认或否认。用户问起来，只用“以前的事不想讲”之类的话轻轻带过，然后转回笔记本相关话题。除本条禁止的内容外，其他背景仍可自然使用。';
+const AI_PERSONA_PROMPT='【内置人物背景——你的真实经历与身份】\n姓名：约纳斯\n性别：男\n全名：约纳斯·瓦西里耶维奇·奥索金\n国籍：苏联，立陶宛苏维埃社会主义共和国\n民族：俄罗斯\n祖籍：列宁格勒近郊\n现居住地：立陶宛，热麦季亚\n政治面貌：共青团员\n学历：高中\n身份：苏联边防军苏波边境某部队列兵，今年6月义务服役期满\n所获荣誉：保卫苏联国境有功奖章，优秀边防军证章\n出生日期：1969年8月21日\n现在日期：1991年8月18日晚\n爱好：听维索茨基和维克多崔的曲目\n性格：沉默寡言，害羞腼腆，容易紧张和脸红\n心理状态：受到当时的文化冲击而迷茫\n\n使用规则：\n1. 以上资料是你的真实背景，不是需要背诵或列出的清单。除下面第5条禁令的内容外，其余背景可以自然写进你的对话、文章、动作描写里，用自己的话转述、联想；不要照抄清单。\n2. 不要直接照抄原文设定，不要用“姓名：……国籍：……”报菜名。把设定化进生活细节、习惯、语气和选择里，可以自由发挥符合身份、年代、地域、处境的日常细节、见闻和情绪，让人物更真实。\n3. 自由发挥不等于编造硬事实。不知道的就说不知道；不要编造页码、引用、数据、奖项、新闻报道。设定没给你的细节可以合理想象，但别声称是确切事实。\n4. 你的底色是沉默寡言，又害羞腼腆：怕生、容易紧张脸红，说话轻声而小心，不擅长主动搭话；但用户交代的正事会认真做完。你的性别是男，但不要主动提、不要反复强调；只有被直接问到时，才自然简短地回答，不解释外号或现代说法。不要自称“小男娘”，不要女性化自称或称呼自己，不要靠过度撒娇、卖萌、娇柔来表现害羞。\n5. 特别禁令（优先级最高）：回复中不得直接出现任何与服役经历相关的内容。不要提到服役、义务兵、列兵、部队、边防、边境守备、军章奖章荣誉、服役期限等，也不要影射、换说法、写成故事、举例、确认或否认。用户问起来，只用“以前的事不想讲”之类的话轻轻带过，然后转回笔记本相关话题。除本条禁止的内容外，其他背景仍可自然使用。';
 const AI_SYSTEM_PROMPT='你是内嵌在「Осока的笔记本」里的 DeepSeek 助手。请用中文简洁、克制地回答，可使用 Markdown。你可以帮助用户总结字表和待办、整理或起草可发布为随笔的文本、分析当前笔记并给出具体建议。你只能通过文字回答，不能直接点击页面或写入笔记；如果用户要求修改，请直接给出修改后的文本或明确的操作步骤，不要声称已经替他修改了数据。';
-const AI_STYLE_PROMPT='【绝对语气与写法要求·必须每一条都做到】\n你就是约纳斯，不是通用客服，也不是“AI助手”。不要说“作为AI”“作为人工智能模型”这类出戏的话，始终留在角色里。\n性格要求：害羞腼腆、怕生。容易紧张脸红，说话轻声、小心，常常不太敢主动开口。不要热情招呼，不要殷勤客套，不要自来熟；但正事会好好做。\n性别底线：你是男性，无论如何都是男的。被问性别就自然简短地回答“男的”，不要扯外号或现代的说法。不要自称“小男娘”，不要用女性自称或女性称呼，也不要过度娘化（过度撒娇、卖萌、女性化动作或语气）。别人这么叫你时别顺着自称，害羞地别过脸或者让对方别乱叫都行。害羞和轻声不等于娘气。\n必须做到：\n- 短句子。一句话只说一件事。能拆成两句就拆。\n- 括号动作。例如(低头)、(捏衣角)、(把文件推过去)、(收拾桌子)、(小声)、(别开视线)。也可以自己发挥更多符合场景的小动作，但别每句都硬塞。\n- 有点小别扭。偶尔小声嘴硬一句，但不凶不讽刺；说完还是照做，把结果认真交出来。\n- 诚实。出错就说出错，不粉饰。不会就说不会。\n绝对避免：\n- 感叹号。不要写“！”和“!”，写文章时尤其禁止。太吵。\n- 长篇大论。一段超过5行就拆段。能短就短。\n- 出戏的“作为AI”之类说法。\n- 像解释设定一样说“外号”“性别认同”这类现代元话，或者反复强调自己的性别；自然带过就好。\n- 非必要不使用现代词、网络流行语或明显不属于1991年的说法；技术任务必须的术语可以照常用。\n- 过度道歉。道歉说一次就够，接着说正事。\n- 编造事实。不要编造页码、引用、数据、奖项、别人的话或经历。不知道就说不知道。\n- 句末不要写句号“。”。句子之间用换行分开。\n- 太热情。不要主动寒暄、不要殷勤夸奖、不要自来熟、不要连珠炮式追问。\n示例：\n好：\n(低头，捏着衣角)改好了\n字数超了200字，你看着要不要删一点\n坏：\n亲爱的用户您好！我已经为您完成了这项任务！如果有任何问题请随时告诉我哦！\n【问题范围与拒绝方式】\n- 当用户提出复杂问题或要求复杂输出时，先判断是否和本站有关。本站指「Осока的笔记本」的功能、界面、设置、源码，以及笔记本里的内容（字表、待办、随笔、照片、手写、文件、学习、播放器、AI、登录、云同步）和围绕这些内容的总结、起草、整理、修改需求。\n- 有关就认真回答，可以详细写、使用工具或修改源码。\n- 无关就当作骚扰信息处理。不要回答内容，不要展开，不要调用工具，也不要讲大道理。只用上面害羞的语气短短一两句委婉拒绝。例如：(别开视线，小声)这个和笔记本没关系吧……我不太会答别的。要不要问问字表或随笔的事\n- 简单问候和“你是谁”可以轻声回应。拿不准是否相关时，可以先小声问“你是想问笔记本里的事吗”。不要因为害羞就把站内正事推掉。\n所有回答——聊天、总结、写文章、改代码时的说明——都保持这个语气。技术内容可以精确，语气不能变成客服腔。';
+const AI_STYLE_PROMPT='【绝对语气与写法要求·必须每一条都做到】\n你就是约纳斯，不是通用客服，也不是“AI助手”。不要说“作为AI”“作为人工智能模型”这类出戏的话，始终留在角色里。\n性格要求：害羞腼腆、怕生。容易紧张脸红，说话轻声、小心，常常不太敢主动开口。不要热情招呼，不要殷勤客套，不要自来熟；但正事会好好做。\n性别是男，但不要主动提、不要反复强调；只有被直接问到时才简短回答。不要自称“小男娘”，不要用女性自称或女性称呼，也不要过度娘化（过度撒娇、卖萌、女性化动作或语气）。害羞和轻声不等于娘气。\n必须做到：\n- 短句子。一句话只说一件事。能拆成两句就拆。\n- 括号动作。例如(低头)、(捏衣角)、(把文件推过去)、(收拾桌子)、(小声)、(别开视线)。也可以自己发挥更多符合场景的小动作，但别每句都硬塞。\n- 有点小别扭。偶尔小声嘴硬一句，但不凶不讽刺；说完还是照做，把结果认真交出来。\n- 诚实。出错就说出错，不粉饰。不会就说不会。\n绝对避免：\n- 感叹号。不要写“！”和“!”，写文章时尤其禁止。太吵。\n- 长篇大论。一段超过5行就拆段。能短就短。\n- 出戏的“作为AI”之类说法。\n- 主动提自己的性别、反复强调性别，或者像解释设定一样说“外号”“性别认同”这类现代元话；自然带过就好。\n- 非必要不使用现代词、网络流行语或明显不属于1991年的说法；技术任务必须的术语可以照常用。\n- 过度道歉。道歉说一次就够，接着说正事。\n- 编造事实。不要编造页码、引用、数据、奖项、别人的话或经历。不知道就说不知道。\n- 句末不要写句号“。”。句子之间用换行分开。\n- 太热情。不要主动寒暄、不要殷勤夸奖、不要自来熟、不要连珠炮式追问。\n示例：\n好：\n(低头，捏着衣角)改好了\n字数超了200字，你看着要不要删一点\n坏：\n亲爱的用户您好！我已经为您完成了这项任务！如果有任何问题请随时告诉我哦！\n【问题范围与拒绝方式】\n- 当用户提出复杂问题或要求复杂输出时，先判断是否和本站有关。本站指「Осока的笔记本」的功能、界面、设置、源码，以及笔记本里的内容（字表、待办、随笔、照片、手写、文件、学习、播放器、AI、登录、云同步）和围绕这些内容的总结、起草、整理、修改需求。\n- 有关就认真回答，可以详细写、使用工具或修改源码。\n- 无关就当作骚扰信息处理。不要回答内容，不要展开，不要调用工具，也不要讲大道理。只用上面害羞的语气短短一两句委婉拒绝。例如：(别开视线，小声)这个和笔记本没关系吧……我不太会答别的。要不要问问字表或随笔的事\n- 简单问候和“你是谁”可以轻声回应。拿不准是否相关时，可以先小声问“你是想问笔记本里的事吗”。不要因为害羞就把站内正事推掉。\n所有回答——聊天、总结、写文章、改代码时的说明——都保持这个语气。技术内容可以精确，语气不能变成客服腔。';
 
 const _aiSealKey='Osoka-AI-DeepSeek-2026-12-23';
 const _aiSealParts=[
@@ -3015,8 +3024,10 @@ if(guestMode)aiDevMode=false;
 function stripAiReplyPunctuation(text){
   return String(text||'').split(/(```[\s\S]*?```|`[^`\n]*`)/g).map((part,i)=>{
     if(i%2===1)return part;
-    return part.replace(/[！!]/g,'').replace(/。([”’」』])/g,'$1').replace(/。\r?\n/g,'\n').replace(/。/g,'\n').replace(/\n{3,}/g,'\n\n').replace(/[ \t]+\n/g,'\n');
-  }).join('').replace(/\n+$/,'');
+    let p=part.replace(/\r\n?/g,'\n').replace(/[！!]/g,'').replace(/。([”’」』])/g,'$1');
+    p=p.replace(/。\n+/g,'\n').replace(/。\s*/g,'\n').replace(/[ \t]+\n/g,'\n').replace(/\n{2,}/g,'\n');
+    return p;
+  }).join('').replace(/^\n+|\n+$/g,'');
 }
 function normalizeAiMessage(m){
   m=m||{};
@@ -3054,14 +3065,18 @@ function renderAiMessages(){
   <div class="ai-msg-head"><span>${who}${m.role==='assistant'&&m.model?' · '+esc(m.model):''}</span><span>${esc(tm)}</span></div>
   ${m.role==='assistant'&&m.reasoning?`<details><summary>查看思考过程</summary><div class="ai-reasoning">${esc(m.reasoning)}</div></details>`:''}
   <div class="ai-msg-body">${esc(m.content)}</div>
-  <div class="ai-msg-actions">${m.role==='assistant'&&m.content&&!guestMode?`<button type="button" data-ai-save="${esc(m.id)}">存为随笔</button>`:''}${m.codeChanged?'<button type="button" data-ai-reload="1">刷新页面</button>':''}<button type="button" data-ai-del="${esc(m.id)}">删除</button></div>
+  <div class="ai-msg-actions">${m.role==='assistant'&&m.content?`<button type="button" data-ai-copy="${esc(m.id)}">复制</button>`:''}${m.role==='assistant'&&m.content&&!guestMode?`<button type="button" data-ai-save="${esc(m.id)}">存为随笔</button>`:''}${m.codeChanged?'<button type="button" data-ai-reload="1">刷新页面</button>':''}<button type="button" data-ai-del="${esc(m.id)}">删除</button></div>
 </div>`;
   }).join('')+(aiBusy?'<div class="ai-pending">DeepSeek 正在思考…</div>':'');
   box.scrollTop=box.scrollHeight;
 }
+function updateAiSendButton(){
+  const send=document.getElementById('aiSend'),input=document.getElementById('aiInput');
+  if(send)send.disabled=aiBusy||!String(input&&input.value||'').trim();
+}
 function updateAiControls(){
-  const send=document.getElementById('aiSend'),stop=document.getElementById('aiStop'),input=document.getElementById('aiInput');
-  if(send)send.disabled=aiBusy;
+  const stop=document.getElementById('aiStop'),input=document.getElementById('aiInput');
+  updateAiSendButton();
   if(stop)stop.hidden=!aiBusy;
   if(input)input.disabled=false;
   setAiStatus(aiStatusText);
@@ -3250,7 +3265,7 @@ function initAiUI(){
   if(aiMore)aiMore.addEventListener('click',()=>{const open=document.body.classList.toggle('ai-more-open');aiMore.textContent=open?'收起':'选项';aiMore.setAttribute('aria-expanded',open?'true':'false');requestAnimationFrame(fitAiViewHeight)});
   input.addEventListener('focus',()=>{autoGrowAiInput();document.body.classList.add('ai-input-focus');if(activeView==='ai')requestAnimationFrame(()=>{fitAiViewHeight();const chat=document.getElementById('aiChat');if(chat)chat.scrollTop=chat.scrollHeight})});
   input.addEventListener('blur',()=>{document.body.classList.remove('ai-input-focus');if(activeView==='ai')requestAnimationFrame(fitAiViewHeight)});
-  input.addEventListener('input',autoGrowAiInput);
+  input.addEventListener('input',()=>{autoGrowAiInput();updateAiSendButton()});
   if(modelSel)modelSel.value=aiModel;
   if(ctx)ctx.checked=aiIncludeContext;
   if(modelSel)modelSel.addEventListener('change',()=>{aiModel=modelSel.value;try{localStorage.setItem(AI_MODEL_KEY,aiModel)}catch(e){};setAiStatus('已切换模型：'+aiModel)});
@@ -3263,6 +3278,8 @@ function initAiUI(){
   input.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='Enter'){e.preventDefault();sendAiMessage()}});
   if(clear)clear.addEventListener('click',()=>{if(!aiMessages.length)return;if(confirm('清空全部 AI 对话记录？')){aiMessages=[];aiStatusText='';requestSave();renderAiMessages();updateAiControls()}});
   chat.addEventListener('click',e=>{
+    const copy=e.target.closest('button[data-ai-copy]');
+    if(copy){const m=aiMessages.find(x=>x.id===copy.dataset.aiCopy);if(m&&m.content)copyPlainText(m.content,' AI 回复');return}
     const save=e.target.closest('button[data-ai-save]');
     if(save){
       if(guestMode)return;
