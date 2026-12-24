@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0f1714">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-osoka-note-inline-v28' 'unsafe-eval' https://cdn.jsdelivr.net https://api.bilibili.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-src 'self' https: about: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self' blob:">
-<meta name="app-version" content="2026-12-24-v37">
+<meta name="app-version" content="2026-12-25-v38">
 <link rel="icon" type="image/png" href="icon.png?v=29">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=29">
 <title>Осока的笔记本</title>
@@ -383,7 +383,7 @@ td input[type="text"]:focus{background:var(--mint-focus);border-radius:4px}
 @media (max-width:760px){.ai-chat{max-height:52vh}.ai-msg{max-width:100%}}
 </style>
 <style>
-/* v19: mode gate / hidden unlock / fullscreen */
+/* v19: mode gate / fullscreen */
 body.gate-open{overflow:hidden}
 .gate-screen{position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 50% 30%,rgba(125,232,191,.16),transparent 55%),var(--bg)}
 .gate-card{width:min(460px,100%);padding:28px 22px;border-radius:18px;background:var(--surface);border:1px solid var(--border);box-shadow:0 20px 60px rgba(0,0,0,.45);text-align:center}
@@ -397,7 +397,7 @@ body.gate-open{overflow:hidden}
 .gate-accept,.gate-enter{touch-action:manipulation}
 .gate-verify{margin-top:10px;min-height:20px;line-height:1.6}
 .gate-accept.verified{border-color:var(--mint-strong);box-shadow:0 0 0 2px var(--mint-focus)}
-.settings-signature{cursor:pointer}
+.settings-signature{cursor:default}
 body.guest-mode #cloudIndicator,body.guest-mode #cloudBtn{display:none!important}
 body.guest-mode .home-card .drag-handle{display:none!important}
 body.guest-mode #view-essays .form-card{display:none!important}
@@ -863,7 +863,7 @@ body.ai-page-lock #view-ai .ai-actions #aiSend{min-height:38px;padding:6px 16px!
       <div class="video-section-title">个人账号</div>
       <div class="hint" style="line-height:1.8">普通账号可使用邮箱登录 / 注册，登录后同步自己的笔记本与随笔。</div>
       <div class="form-row" style="margin-top:10px"><button class="primary" id="profileLoginBtn" type="button">邮箱登录 / 注册</button></div>
-      <div class="hint" id="guestProfileMsg" style="line-height:1.7;margin-top:8px">普通账号的邮箱注册与登录需要接入服务端账号系统，当前版本尚未开放。管理员账号请从「设置」页下方落款登录。</div>
+      <div class="hint" id="guestProfileMsg" style="line-height:1.7;margin-top:8px">普通账号的邮箱注册与登录需要接入服务端账号系统，当前版本尚未开放。</div>
     </div>
     <div class="form-card" id="accountPanel" hidden>
       <div class="video-section-title">登录信息与安全</div>
@@ -993,7 +993,7 @@ body.ai-page-lock #view-ai .ai-actions #aiSend{min-height:38px;padding:6px 16px!
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2026-12-24 · 19:38 (v37)</div>
+      <div>№ 2026-12-25 · 01:08 (v38)</div>
     </div>
   </div>
 </section>
@@ -1090,7 +1090,7 @@ body.ai-page-lock #view-ai .ai-actions #aiSend{min-height:38px;padding:6px 16px!
   <div class="modal-card" style="width:min(440px,100%)">
     <div class="modal-head"><strong>登录以解锁完整功能</strong><button id="unlockClose">✕</button></div>
     <div class="cloud-form login-form">
-      <label>用户名<input type="text" id="loginUsername" value="Osokin" autocomplete="username" placeholder="用户名"></label>
+      <label>用户名<input type="text" id="loginUsername" autocomplete="username" placeholder="用户名"></label>
       <label>密码<input type="password" id="unlockCode" autocomplete="off" placeholder="输入密码"></label>
       <div id="loginSecondWrap" hidden>
         <label>请再次输入密码<input type="password" id="loginPassword2" autocomplete="off" placeholder="再次输入密码"></label>
@@ -3301,7 +3301,7 @@ function initAiUI(){
   renderAiMessages();updateAiControls();
 }
 initAiUI();
-/* ================= 访问模式 / 登录 / 登录信息 ================= */
+/* ================= 访问模式 / 账号信息 ================= */
 const AUTH_FILE_NAME='auth.json';
 const LOGIN_DECOY='密码错误，请重新输入';
 function formatOid(n){n=Number(n);if(!Number.isFinite(n)||n<1)return '001';return String(Math.floor(n)).padStart(3,'0')}
@@ -3516,7 +3516,7 @@ function initAccessMode(){
   const shut=()=>{modal.hidden=true;resetLogin(1);loginMsg('')};
   sig.addEventListener('click',openLoginModal);
   const profileLoginBtn=document.getElementById('profileLoginBtn');
-  if(profileLoginBtn)profileLoginBtn.addEventListener('click',()=>showTopNotice('普通账号的邮箱登录 / 注册需要接入服务端账号系统，当前尚未开放。管理员账号请从设置页下方落款登录。','error'));
+  if(profileLoginBtn)profileLoginBtn.addEventListener('click',()=>showTopNotice('普通账号的邮箱登录 / 注册需要接入服务端账号系统，当前尚未开放。','error'));
   submit.addEventListener('click',submitLoginStep);
   for(const el of [un,input,p2])el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submitLoginStep()}});
   close.addEventListener('click',shut);
