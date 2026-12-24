@@ -125,7 +125,17 @@ button{cursor:pointer;border:0;border-radius:10px;padding:10px 16px;font:inherit
   if(h.get('error_description'))setMsg('loginMsg','回调失败：'+h.get('error_description'),'bad');
 
   (async function init(){
-    var cfg=readConfig();if(!cfg)return;
+    var cfg=readConfig();
+    if(!cfg){
+      try{
+        var r=await fetch('./supabase-project.json',{cache:'no-store'});
+        if(r.ok){var j=await r.json();if(j&&j.projectUrl&&j.publishableKey){
+          cfg={url:j.projectUrl,key:j.publishableKey};
+          try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}
+        }}
+      }catch(e){}
+    }
+    if(!cfg)return;
     $('projectUrl').value=cfg.url;$('anonKey').value=cfg.key;
     await connect(cfg);
   })();
