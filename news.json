@@ -2,7 +2,7 @@
   "schema": 1,
   "date": "2026-12-25",
   "schedule": "13:30 Asia/Shanghai",
-  "updatedAt": "2026-12-25T12:09:02+08:00",
+  "updatedAt": "2026-12-25T20:27:59+08:00",
   "source": "新华网（www.news.cn）",
   "note": "项目仅链接并标题摘录官方报道，版权归原作者及新华网所有。",
   "items": [
@@ -39,50 +39,66 @@
       "publishedAt": "2026-12-25"
     },
     {
-      "title": "财政部：明年将强化重点领域民生投入保障",
-      "url": "https://www.news.cn/fortune/20261225/b4f3f2216ef04d3a8087c04ee05d0a5c/c.html",
+      "title": "前11个月我国高技术产业吸收外资同比增长26.5%",
+      "url": "https://www.news.cn/fortune/20261225/daa75ae60e3942c0b1fbaad5e87ca217/c.html",
       "category": "economy",
       "categoryName": "经济",
       "source": "新华网",
       "publishedAt": "2026-12-25"
     },
     {
-      "title": "财政部：将持续深化财税体制改革",
-      "url": "https://www.news.cn/fortune/20261225/f5f885ff1e244e3d9002acdf613f4e24/c.html",
+      "title": "华中地区南向铁路国际物流通道再拓展",
+      "url": "https://www.news.cn/fortune/20261225/2d175dd281ff490b844de5a767e03f99/c.html",
       "category": "economy",
       "categoryName": "经济",
       "source": "新华网",
       "publishedAt": "2026-12-25"
     },
     {
-      "title": "财政部：明年财政既要持续用力更要突出提效",
-      "url": "https://www.news.cn/fortune/20261225/59f0caa459244c47867217854c58d226/c.html",
+      "title": "林芝苹果出山记",
+      "url": "https://www.news.cn/fortune/20261225/1066c884aa4840d5b66f81cf6ff2b7eb/c.html",
       "category": "economy",
       "categoryName": "经济",
       "source": "新华网",
       "publishedAt": "2026-12-25"
     },
     {
-      "title": "新华网财经观察丨“城市矿山”如何点废成金",
-      "url": "https://www.news.cn/fortune/20261225/1177860c343f4af69149bab425e75580/c.html",
+      "title": "报告显示：中国持续保持全球第一制造大国地位",
+      "url": "https://www.news.cn/fortune/20261225/78a6a767ab574bf5b1a99c4faa867bb5/c.html",
       "category": "economy",
       "categoryName": "经济",
       "source": "新华网",
       "publishedAt": "2026-12-25"
     },
     {
-      "title": "国资委划定中央企业2027年六大重点任务",
-      "url": "https://www.news.cn/fortune/20261225/19a3f20649124da798cfa8059290ce6c/c.html",
+      "title": "财政政策如何更加积极有效——解读2027年财政工作新看点",
+      "url": "https://www.news.cn/fortune/20261225/91836593af3f40e989a8eb85e882c730/c.html",
       "category": "economy",
       "categoryName": "经济",
       "source": "新华网",
       "publishedAt": "2026-12-25"
     },
     {
-      "title": "拓宽市场空间 零食赛道比拼“鲜”意",
-      "url": "https://www.news.cn/fortune/20261225/5dd43fa00d67479799f1ebb5d370b40b/c.html",
+      "title": "2026年全国棉花产量658.4万吨",
+      "url": "https://www.news.cn/fortune/20261225/42832c17764d4369b8794659263762ba/c.html",
       "category": "economy",
       "categoryName": "经济",
+      "source": "新华网",
+      "publishedAt": "2026-12-25"
+    },
+    {
+      "title": "欧洲圣诞消费承压 经济复苏挑战重重",
+      "url": "https://www.news.cn/world/20261225/1eb7b3e4c59140349d4e6d65d1093056/c.html",
+      "category": "international",
+      "categoryName": "国际",
+      "source": "新华网",
+      "publishedAt": "2026-12-25"
+    },
+    {
+      "title": "镜观中国·年度记忆丨从“Chinamaxxing”读懂东方新韵",
+      "url": "https://www.news.cn/politics/20261225/964aaa39e2f3401db121bd91d3dbff15/c.html",
+      "category": "international",
+      "categoryName": "国际",
       "source": "新华网",
       "publishedAt": "2026-12-25"
     },
@@ -95,18 +111,34 @@
       "publishedAt": "2026-12-25"
     },
     {
-      "title": "意大利罗马：节日缤纷",
-      "url": "https://www.news.cn/world/20261225/1e4de1cf66bf4b8f92f28970daa263fa/c.html",
+      "title": "探访俄罗斯科米共和国传统村落",
+      "url": "https://www.news.cn/world/20261225/b9175b99c19c48eaad3e1a1b96c451cc/c.html",
       "category": "international",
       "categoryName": "国际",
       "source": "新华网",
       "publishedAt": "2026-12-25"
     },
     {
-      "title": "特朗普称将在几周内决定是否对古巴采取军事行动",
-      "url": "https://www.news.cn/world/20261225/7f12a64d111940559346ce2f83ba3f21/c.html",
+      "title": "外交部：美方应立即停止对古巴的武力威胁",
+      "url": "https://www.news.cn/world/20261225/01b29fecddaf4910b7af29cff587b5df/c.html",
       "category": "international",
       "categoryName": "国际",
+      "source": "新华网",
+      "publishedAt": "2026-12-25"
+    },
+    {
+      "title": "特朗普称不允许古巴对美国构成“任何威胁”",
+      "url": "https://www.news.cn/world/20261225/17440a1030f041f8934a38b4d4251a0a/c.html",
+      "category": "international",
+      "categoryName": "国际",
+      "source": "新华网",
+      "publishedAt": "2026-12-25"
+    },
+    {
+      "title": "新华军事“阳光邮箱”公示",
+      "url": "https://www.news.cn/milpro/20261225/2d8a883c6489452e96c5c88a20bafe02/c.html",
+      "category": "military",
+      "categoryName": "军事",
       "source": "新华网",
       "publishedAt": "2026-12-25"
     },
@@ -151,6 +183,14 @@
       "publishedAt": "2026-12-25"
     },
     {
+      "title": "创意微视频｜中国机器人2026：这一年有多忙？",
+      "url": "https://www.news.cn/tech/20261225/3b85bf9a75c74ddfaca3bdc697de770f/c.html",
+      "category": "technology",
+      "categoryName": "科技",
+      "source": "新华网",
+      "publishedAt": "2026-12-25"
+    },
+    {
       "title": "华北首座500千伏重建变电站投运",
       "url": "https://www.news.cn/tech/20261225/1c99d93135994a9cb93d3c9f79575d52/c.html",
       "category": "technology",
@@ -185,14 +225,6 @@
     {
       "title": "DeepSeek或将收费，普通用户的账怎么算",
       "url": "https://www.news.cn/tech/20261225/5894935cff5446b59c6d8e65917542fc/c.html",
-      "category": "technology",
-      "categoryName": "科技",
-      "source": "新华网",
-      "publishedAt": "2026-12-25"
-    },
-    {
-      "title": "人形机器人有了全国标准化技术组织",
-      "url": "https://www.news.cn/tech/20261225/0442404cc07d468595354d54b076ea11/c.html",
       "category": "technology",
       "categoryName": "科技",
       "source": "新华网",
