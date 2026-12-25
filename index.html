@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0f1714">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-osoka-note-inline-v28' 'unsafe-eval' https://cdn.jsdelivr.net https://api.bilibili.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-src 'self' https: about: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self' blob:">
-<meta name="app-version" content="2026-12-25-v69">
+<meta name="app-version" content="2026-12-25-v70">
 <link rel="icon" type="image/png" href="icon.png?v=29">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=29">
 <title>Осока的笔记本</title>
@@ -1141,7 +1141,7 @@ body.essay-compose-open #sharedEssayComposer{position:fixed;inset:0;z-index:1000
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2026-12-25 · 18:08 (v69)</div>
+      <div>№ 2026-12-25 · 18:54 (v70)</div>
     </div>
   </div>
 </section>
@@ -3601,10 +3601,11 @@ const LOGIN_DECOY='密码错误，请重新输入';
 function formatOid(n){n=Number(n);if(!Number.isFinite(n)||n<1)return '001';return String(Math.floor(n)).padStart(3,'0')}
 function normalizeOid(v){const raw=String(v??'').trim();if(!/^\d{1,5}$/.test(raw))return '';const n=Number(raw);if(!Number.isFinite(n)||n<1||n>99999)return '';return formatOid(n)}
 let authConfig=null,authSha='',loginStage=1,loginBusy=false,loginAccount=null,adminServerSession='',adminServerSessionExp=0;
-try{const savedAdmin=JSON.parse(sessionStorage.getItem('osoka-admin-session-v1')||'null');if(savedAdmin&&savedAdmin.token&&savedAdmin.exp>Date.now()){adminServerSession=savedAdmin.token;adminServerSessionExp=savedAdmin.exp}}catch(e){}
+const ADMIN_SESSION_KEY='osoka-admin-session-v2';
+try{const savedAdmin=JSON.parse(localStorage.getItem(ADMIN_SESSION_KEY)||'null');if(savedAdmin&&savedAdmin.token&&savedAdmin.exp>Date.now()&&savedAdmin.deviceId===getDeviceId()){adminServerSession=savedAdmin.token;adminServerSessionExp=savedAdmin.exp}}catch(e){}
 function saveAdminServerSession(data){
-  adminServerSession=data.token;adminServerSessionExp=Date.parse(data.expires_at)||(Date.now()+1800000);
-  try{sessionStorage.setItem('osoka-admin-session-v1',JSON.stringify({token:adminServerSession,exp:adminServerSessionExp}))}catch(e){}
+  adminServerSession=data.token;adminServerSessionExp=Date.parse(data.expires_at)||(Date.now()+315360000000);
+  try{localStorage.setItem(ADMIN_SESSION_KEY,JSON.stringify({token:adminServerSession,exp:adminServerSessionExp,deviceId:getDeviceId()}));sessionStorage.removeItem('osoka-admin-session-v1')}catch(e){}
 }
 async function requireAdminPassword(actionLabel){
   if(guestMode)return false;
@@ -3612,9 +3613,9 @@ async function requireAdminPassword(actionLabel){
   const entered=window.prompt('请输入管理员密码以'+actionLabel);
   if(entered===null)return false;
   try{
-    const res=await fetch('https://pxovbafzqzywazeszvad.supabase.co/functions/v1/osoka-admin-auth',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_kWV0WqKveaA1ilX1cJ0xkA__Vpl_kOq'},body:JSON.stringify({username:adminUser,password:String(entered)})});
+    const res=await fetch('https://pxovbafzqzywazeszvad.supabase.co/functions/v1/osoka-admin-auth',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_kWV0WqKveaA1ilX1cJ0xkA__Vpl_kOq'},body:JSON.stringify({username:adminUser,password:String(entered),deviceId:getDeviceId()})});
     let data={};try{data=await res.json()}catch(e){}
-    if(!res.ok||!data.ok||!data.token){showTopNotice(res.status===401?'管理员密码错误':'管理员验证服务暂时不可用','error');return false}
+    if(!res.ok||!data.ok||!data.token){showTopNotice(res.status===401?'管理员密码错误':res.status===403?'此设备不在管理员允许列表中':'管理员验证服务暂时不可用','error');return false}
     saveAdminServerSession(data);
     return true;
   }catch(e){showTopNotice('管理员验证失败：'+e.message,'error');return false}
@@ -3775,12 +3776,12 @@ async function submitLoginStep(){
     const un=document.getElementById('loginUsername').value.trim(),p=document.getElementById('unlockCode').value;
     setLoginBusy(true);
     try{
-      const lr=await fetch('https://pxovbafzqzywazeszvad.supabase.co/functions/v1/osoka-admin-auth',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_kWV0WqKveaA1ilX1cJ0xkA__Vpl_kOq'},body:JSON.stringify({username:un,password:p})});
+      const lr=await fetch('https://pxovbafzqzywazeszvad.supabase.co/functions/v1/osoka-admin-auth',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_kWV0WqKveaA1ilX1cJ0xkA__Vpl_kOq'},body:JSON.stringify({username:un,password:p,deviceId:getDeviceId()})});
       let ld={};try{ld=await lr.json()}catch(e){}
-      if(!lr.ok||!ld.ok||!ld.token){loginMsg(LOGIN_DECOY,'bad');document.getElementById('unlockCode').value='';document.getElementById('unlockCode').focus();return}
+      if(!lr.ok||!ld.ok||!ld.token){loginMsg(lr.status===403?'此设备未获管理员授权。':LOGIN_DECOY,'bad');document.getElementById('unlockCode').value='';document.getElementById('unlockCode').focus();return}
       saveAdminServerSession(ld);
       const cfg=await authLoad(true);
-      if(un!==cfg.username){adminServerSession='';adminServerSessionExp=0;try{sessionStorage.removeItem('osoka-admin-session-v1')}catch(e){}loginMsg(LOGIN_DECOY,'bad');return}
+      if(un!==cfg.username){adminServerSession='';adminServerSessionExp=0;try{localStorage.removeItem(ADMIN_SESSION_KEY);sessionStorage.removeItem('osoka-admin-session-v1')}catch(e){}loginMsg(LOGIN_DECOY,'bad');return}
       loginAccount={username:un};setLoginStage(2);loginMsg(LOGIN_DECOY,'good');setTimeout(()=>{const x=document.getElementById('loginPassword2');if(x)x.focus()},60);
     }catch(e){loginMsg('读取登录信息失败：'+e.message,'bad')}
     finally{setLoginBusy(false)}
@@ -3791,7 +3792,7 @@ async function submitLoginStep(){
   try{
     const cfg=await authLoad(true);
     if(!loginAccount||loginAccount.username!==cfg.username||!adminServerSession||Date.now()>adminServerSessionExp-5000){setLoginStage(1);loginAccount=null;loginMsg(LOGIN_DECOY,'bad');return}
-    const adminLoginRes=await fetch('https://pxovbafzqzywazeszvad.supabase.co/functions/v1/osoka-admin-auth',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_kWV0WqKveaA1ilX1cJ0xkA__Vpl_kOq'},body:JSON.stringify({username:cfg.username,password:p})});
+    const adminLoginRes=await fetch('https://pxovbafzqzywazeszvad.supabase.co/functions/v1/osoka-admin-auth',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_kWV0WqKveaA1ilX1cJ0xkA__Vpl_kOq'},body:JSON.stringify({username:cfg.username,password:p,deviceId:getDeviceId()})});
     let adminLoginData={};try{adminLoginData=await adminLoginRes.json()}catch(e){}
     if(!adminLoginRes.ok||!adminLoginData.ok||!adminLoginData.token)throw new Error('管理员服务端验证失败，请稍后重试');
     saveAdminServerSession(adminLoginData);
