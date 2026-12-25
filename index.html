@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0f1714">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-osoka-note-inline-v28' 'unsafe-eval' https://cdn.jsdelivr.net https://api.bilibili.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-src 'self' https: about: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self' blob:">
-<meta name="app-version" content="2026-12-25-v50">
+<meta name="app-version" content="2026-12-25-v51">
 <link rel="icon" type="image/png" href="icon.png?v=29">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=29">
 <title>Осока的笔记本</title>
@@ -1138,7 +1138,7 @@ body.essay-compose-open #sharedEssayComposer{position:fixed;inset:0;z-index:1000
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2026-12-25 · 13:57 (v50)</div>
+      <div>№ 2026-12-25 · 14:17 (v51)</div>
     </div>
   </div>
 </section>
@@ -4063,6 +4063,9 @@ window.addEventListener('focus',()=>syncTick());
       if(seq!==memberLoadSeq)return;
       if(ws.error)throw ws.error;
       var data=ws.data&&ws.data.data?ws.data.data:{};
+      var tq=await client.from('member_todos').select('id,legacy_id,text,due,done,created_at').eq('user_id',uid).order('created_at',{ascending:true});
+      if(tq.error)throw tq.error;
+      data.todos=(tq.data||[]).map(function(t){return{id:t.legacy_id||t.id,text:t.text||'',due:t.due||'',done:!!t.done,createdAt:t.created_at}});
       if(!ws.data){
         var init={todos:[],photos:[],sketches:[],files:[]};
         var wr=await client.from('member_workspaces').insert({user_id:uid,data:init}).select('data').single();
@@ -4097,6 +4100,11 @@ window.addEventListener('focus',()=>syncTick());
     memberSaving=true;var uid=currentUserId;
     try{
       var snap=typeof memberWorkspaceSnapshot==='function'?memberWorkspaceSnapshot():{};
+      var nowIso=new Date().toISOString(),todoRows=(snap.todos||[]).map(function(t){return{user_id:uid,legacy_id:String(t.id),text:t.text||'',due:t.due||'',done:!!t.done,created_at:t.createdAt||nowIso,updated_at:nowIso}});
+      if(todoRows.length){var tr=await client.from('member_todos').upsert(todoRows,{onConflict:'user_id,legacy_id'});if(tr.error)throw tr.error}
+      var ex=await client.from('member_todos').select('legacy_id').eq('user_id',uid);if(ex.error)throw ex.error;
+      var keepIds=new Set(todoRows.map(function(t){return t.legacy_id})),stale=(ex.data||[]).map(function(t){return t.legacy_id}).filter(function(id){return id&&!keepIds.has(id)});
+      if(stale.length){var td=await client.from('member_todos').delete().eq('user_id',uid).in('legacy_id',stale);if(td.error)throw td.error}
       var res=await client.from('member_workspaces').upsert({user_id:uid,data:snap,updated_at:new Date().toISOString()},{onConflict:'user_id'});
       if(res.error)throw res.error;
       if(uid===currentUserId)setMemberWsStatus('独立空间已保存 '+new Date().toLocaleTimeString('zh-CN',{hour12:false}),'good');
