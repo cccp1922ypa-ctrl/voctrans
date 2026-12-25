@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0f1714">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-osoka-note-inline-v28' 'unsafe-eval' https://cdn.jsdelivr.net https://api.bilibili.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-src 'self' https: about: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self' blob:">
-<meta name="app-version" content="2026-12-25-v49">
+<meta name="app-version" content="2026-12-25-v50">
 <link rel="icon" type="image/png" href="icon.png?v=29">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=29">
 <title>Осока的笔记本</title>
@@ -545,6 +545,13 @@ body.guest-mode #aiBalanceBox{display:none!important}
 .shared-author-name{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14px;color:var(--text)}
 .shared-author-info .hint{font-size:11px;margin-top:2px}
 .shared-author-meta{font-size:12px;color:var(--muted);margin:6px 0 0}
+.chat-unread-dot{position:absolute;top:6px;right:34px;width:10px;height:10px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 2px var(--surface-2)}
+.chat-user-row{display:flex;align-items:center;gap:9px;width:100%;text-align:left}
+.chat-user-row img{width:34px;height:34px;border-radius:50%;object-fit:cover}
+.chat-messages{display:flex;flex-direction:column;gap:8px;max-height:50vh;overflow:auto;padding:8px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px;background:var(--surface-2)}
+.chat-msg{max-width:82%;padding:8px 10px;border-radius:10px;border:1px solid var(--border);white-space:pre-wrap;word-break:break-word}
+.chat-msg.mine{align-self:flex-end;background:var(--mint-focus)}
+.chat-msg .chat-meta{font-size:11px;color:var(--muted);margin-bottom:4px}
 #adminEssayComposer,#essayList{display:none!important}
 body.essay-compose-open{overflow:hidden}
 body.essay-compose-open #sharedEssayComposer{position:fixed;inset:0;z-index:10000;margin:0;border-radius:0;max-height:none;min-height:100vh;overflow:auto;padding:24px;background:var(--paper)}
@@ -945,6 +952,18 @@ body.essay-compose-open #sharedEssayComposer{position:fixed;inset:0;z-index:1000
   </div>
 </section>
 
+<section id="view-chat" class="feature-view" hidden>
+  <div class="feature-bar"><span class="feature-title">聊天</span><span class="spacer"></span><span class="hint" id="chatStatus"></span></div>
+  <div class="panel-inner">
+    <div class="form-card"><div class="video-section-title">选择用户</div><div id="chatUserList" class="chat-users"><div class="hint">正在读取用户…</div></div></div>
+    <div class="form-card" id="chatConversation" hidden>
+      <div class="video-section-title" id="chatWithTitle"></div>
+      <div class="chat-messages" id="chatMessages"></div>
+      <div class="form-row"><textarea id="chatInput" rows="2" maxlength="4000" placeholder="输入消息…" style="flex:1"></textarea><button type="button" class="primary" id="chatSend">发送</button></div>
+    </div>
+  </div>
+</section>
+
 <section id="view-profile" class="feature-view" hidden>
   <div class="feature-bar"><span class="feature-title">个人</span></div>
   <div class="panel-inner">
@@ -1119,7 +1138,7 @@ body.essay-compose-open #sharedEssayComposer{position:fixed;inset:0;z-index:1000
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2026-12-25 · 13:54 (v49)</div>
+      <div>№ 2026-12-25 · 13:57 (v50)</div>
     </div>
   </div>
 </section>
@@ -1273,6 +1292,7 @@ const SVG_ICONS={
   video:'<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M10 9l5 3-5 3V9z"/></svg>',
   study:'<svg viewBox="0 0 24 24"><path d="M5 5h6v14H5zM13 5h6v14h-6"/><path d="M8 9h1M16 9h1"/></svg>',
   ai:'<svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="13" rx="3"/><path d="M12 3v3M8 12h.01M16 12h.01M8 16h8"/></svg>'
+  ,chat:'<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5z"/><path d="M8 9h8M8 12h5"/></svg>'
 };
 
 const FEATURES={
@@ -1286,9 +1306,10 @@ const FEATURES={
   camera:{name:'相机',desc:'拍照 / 扫码'},
   video:{name:'播放器',desc:'仅名单内 UP 主'},
   study:{name:'学习',desc:'重要论述摘抄'},
-  ai:{name:'AI 助手',desc:'DeepSeek 聊天与修改建议'}
+  ai:{name:'AI 助手',desc:'DeepSeek 聊天与修改建议'},
+  chat:{name:'聊天',desc:'用户之间私信聊天'}
 };
-const DEFAULT_ORDER=['chars','todos','essays','photos','sketches','web','files','camera','video','study','ai'];
+const DEFAULT_ORDER=['chars','todos','essays','photos','sketches','web','files','camera','video','study','ai','chat'];
 
 let rows=[],essays=[],todos=[],photos=[],sketches=[],bookmarks=[],files=[];
 let aiMessages=[];
@@ -1310,7 +1331,7 @@ try{guestMode=localStorage.getItem(FULL_ACCESS_KEY)!=='1'}catch(e){}
 let memberMode=false;
 const GUEST_FEATURE_IDS=['essays','web','video','study','ai'];
 const GUEST_VIEW_IDS=['home','essays','web','video','study','settings','profile','ai'];
-const MEMBER_FEATURE_IDS=['todos','camera','photos','sketches','files'];
+const MEMBER_FEATURE_IDS=['todos','camera','photos','sketches','files','chat'];
 
 const uid=()=>Math.random().toString(36).slice(2,10);
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
@@ -1581,6 +1602,7 @@ function renderHome(){
       <span class="drag-handle" title="按住拖动排序" aria-label="按住拖动排序">⋮⋮</span>
       <span class="card-icon">${SVG_ICONS[id]||''}</span>
       <span class="card-name">${esc(f.name)}</span>
+      ${id==='chat'&&(window.osokaChatUnread||0)>0?'<span class="chat-unread-dot" aria-label="有新消息"></span>':''}
     </div>`;
   }).join('');
 }
@@ -1635,6 +1657,7 @@ function showView(name){
   if(name==='settings')renderSettingsUI();
   if(name==='study')renderStudy();
   if(name==='ai'){renderAiMessages();if(!guestMode)refreshAiBalance(false)}
+  if(name==='chat'&&typeof window.osokaChatOpen==='function')window.osokaChatOpen();
   document.querySelectorAll('#bottomNav button').forEach(b=>{
     const n=b.dataset.nav;
     b.classList.toggle('active',n===name||(n==='home'&&name==='home'));
@@ -4063,6 +4086,7 @@ window.addEventListener('focus',()=>syncTick());
   function handleSession(s){
     if(typeof guestMode!=='undefined'&&!guestMode){renderSession(null);return}
     renderSession(s);
+    chatSetSession(s);
     var uid=s&&s.user?s.user.id:'';
     if(uid){if(uid!==activeAuthUid){activeAuthUid=uid;loadMemberSpace(s)}}
     else if(activeAuthUid)clearMemberWorkspace();
@@ -4408,6 +4432,67 @@ window.addEventListener('focus',()=>syncTick());
     setInterval(function(){if(document.hidden||typeof activeView==='undefined'||activeView!=='essays'||sharedSaving)return;refreshSharedEssays(true).catch(function(){})},5000);
   }
   var allUsersList=$('allUsersList'),allUsersStatus=$('allUsersStatus'),allUsersCount=$('allUsersCount'),allUsersRefresh=$('allUsersRefresh');
+  var chatUid='',chatPeers=[],chatPeer='',chatPoll=null,chatUnreadShown=0;
+  var chatStatusEl=$('chatStatus'),chatUserList=$('chatUserList'),chatConversation=$('chatConversation'),chatWithTitle=$('chatWithTitle'),chatMessagesEl=$('chatMessages'),chatInputEl=$('chatInput'),chatSendBtn=$('chatSend');
+  function chatUpdateBadge(){
+    var n=Number(window.osokaChatUnread)||0;if(n===chatUnreadShown)return;chatUnreadShown=n;if(typeof renderHome==='function')renderHome();
+  }
+  async function chatRefreshUnread(){
+    if(!chatUid)return;
+    try{var r=await client.from('chat_messages').select('id',{count:'exact',head:true}).eq('recipient_id',chatUid).is('read_at',null);if(!r.error){window.osokaChatUnread=Number(r.count)||0;chatUpdateBadge()}}catch(e){}
+  }
+  function chatRenderPeers(){
+    if(!chatUserList)return;
+    if(!chatPeers.length){chatUserList.innerHTML='<div class="hint">还没有其他已注册用户。</div>';return}
+    chatUserList.innerHTML=chatPeers.map(function(p){
+      var av=p.avatar||'icon.png?v=29',name=p.username||'用户',oid=oidText(p.oid);
+      return '<button type="button" class="chat-user-row" data-chat-peer="'+esc(p.user_id)+'"><img src="'+esc(av)+'" alt=""><span><strong>'+esc(name)+'</strong> <span class="hint">Oid '+esc(oid)+'</span></span></button>';
+    }).join('');
+  }
+  async function chatLoadPeers(){
+    if(!chatUid)return;
+    try{var r=await client.rpc('osoka_public_member_cards');if(r.error)throw r.error;chatPeers=(r.data||[]).filter(function(p){return p.user_id!==chatUid});chatRenderPeers()}catch(e){if(chatStatusEl)chatStatusEl.textContent='读取用户失败：'+describeError(e)}
+  }
+  function chatPeerCard(){return chatPeers.find(function(p){return p.user_id===chatPeer})||null}
+  async function chatLoadMessages(silent){
+    if(!chatUid||!chatPeer||!chatMessagesEl)return;
+    try{
+      var r=await client.from('chat_messages').select('id,sender_id,recipient_id,body,created_at,read_at').or('sender_id.eq.'+chatUid+',recipient_id.eq.'+chatUid).order('created_at',{ascending:true}).limit(1000);
+      if(r.error)throw r.error;
+      var rows=(r.data||[]).filter(function(m){return (m.sender_id===chatUid&&m.recipient_id===chatPeer)||(m.sender_id===chatPeer&&m.recipient_id===chatUid)});
+      var pc=chatPeerCard(),other=pc?(pc.username||'用户'):'用户';
+      chatMessagesEl.innerHTML=rows.length?rows.map(function(m){var mine=m.sender_id===chatUid;return '<div class="chat-msg'+(mine?' mine':'')+'"><div class="chat-meta">'+esc(mine?'我':other)+' · '+esc(formatTime(m.created_at))+'</div>'+esc(m.body)+'</div>'}).join(''):'<div class="hint">还没有消息，发一条开始聊天吧。</div>';
+      chatMessagesEl.scrollTop=chatMessagesEl.scrollHeight;
+      if(rows.some(function(m){return m.recipient_id===chatUid&&m.sender_id===chatPeer&&!m.read_at})){
+        var mr=await client.rpc('osoka_chat_mark_read',{p_peer:chatPeer});if(!mr.error)await chatRefreshUnread();
+      }
+    }catch(e){if(chatStatusEl)chatStatusEl.textContent='读取消息失败：'+describeError(e)}
+  }
+  async function chatSend(){
+    if(!chatUid||!chatPeer||!chatInputEl||!chatSendBtn)return;
+    var body=String(chatInputEl.value||'').trim();if(!body){if(chatStatusEl)chatStatusEl.textContent='请输入消息';return}
+    chatSendBtn.disabled=true;
+    try{var r=await client.from('chat_messages').insert({sender_id:chatUid,recipient_id:chatPeer,body:body});if(r.error)throw r.error;chatInputEl.value='';if(chatStatusEl)chatStatusEl.textContent='已发送';await chatLoadMessages(false)}catch(e){if(chatStatusEl)chatStatusEl.textContent='发送失败：'+describeError(e)}
+    finally{chatSendBtn.disabled=false}
+  }
+  window.osokaChatOpen=function(){if(!chatUid){if(chatStatusEl)chatStatusEl.textContent='请先登录邮箱账号';return}chatLoadPeers();chatRefreshUnread();if(chatPeer)chatLoadMessages(true)};
+  function chatSetSession(s){
+    var uid=s&&s.user?s.user.id:'';
+    if(uid===chatUid&&uid)return;
+    chatUid=uid;chatPeer='';window.osokaChatUnread=0;chatUnreadShown=0;
+    if(chatConversation)chatConversation.hidden=true;if(chatMessagesEl)chatMessagesEl.innerHTML='';if(chatStatusEl)chatStatusEl.textContent='';
+    if(typeof renderHome==='function')renderHome();
+    if(!uid){if(chatUserList)chatUserList.innerHTML='';return}
+    chatLoadPeers();chatRefreshUnread();
+    if(!chatPoll)chatPoll=setInterval(function(){if(!chatUid)return;chatRefreshUnread();if(typeof activeView!=='undefined'&&activeView==='chat'&&chatPeer)chatLoadMessages(true)},3000);
+  }
+  if(chatUserList)chatUserList.addEventListener('click',function(e){
+    var b=e.target.closest('button[data-chat-peer]');if(!b)return;chatPeer=b.dataset.chatPeer;var pc=chatPeerCard();
+    if(chatConversation)chatConversation.hidden=false;if(chatWithTitle)chatWithTitle.textContent='与 '+(pc?(pc.username||'用户')+' · Oid '+oidText(pc.oid):'用户')+' 聊天';
+    chatLoadMessages(false);
+  });
+  if(chatSendBtn)chatSendBtn.addEventListener('click',chatSend);
+  if(chatInputEl)chatInputEl.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();chatSend()}});
   async function loadAdminUsers(){
     if(!allUsersList||typeof guestMode==='undefined'||guestMode)return;
     if(allUsersStatus){allUsersStatus.className='hint';allUsersStatus.textContent='正在读取所有用户…'}
