@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0f1714">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-osoka-note-inline-v28' 'unsafe-eval' https://cdn.jsdelivr.net https://api.bilibili.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-src 'self' https: about: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self' blob:">
-<meta name="app-version" content="2026-12-25-v64">
+<meta name="app-version" content="2026-12-25-v65">
 <link rel="icon" type="image/png" href="icon.png?v=29">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=29">
 <title>Осока的笔记本</title>
@@ -1141,7 +1141,7 @@ body.essay-compose-open #sharedEssayComposer{position:fixed;inset:0;z-index:1000
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2026-12-25 · 17:47 (v64)</div>
+      <div>№ 2026-12-25 · 17:50 (v65)</div>
     </div>
   </div>
 </section>
@@ -3279,16 +3279,7 @@ function _openDeepSeekKey(){
   let out='';for(let i=0;i<bin.length;i++)out+=String.fromCharCode(bin.charCodeAt(i)^_aiSealKey.charCodeAt(i%_aiSealKey.length));
   return out;
 }
-const _smtpSealKey='Osoka-SMTP-2026-12-25';
-const _smtpSealParts=[
-  'WFUZYHsxZhwDAgdUHgcDTlYCdxUJWFQVY3U2ZgBiZgFdeUVDH1h7OksaEi9l',
-  'NwACHxFeOi95NhlUBlYFFAAEHQAHf0oJXAceYn9hM09TCAtSTAYBHAsFKhFY'
-];
-function _openSmtpKey(){
-  const bin=atob(_smtpSealParts.slice().reverse().join(''));
-  let out='';for(let i=0;i<bin.length;i++)out+=String.fromCharCode(bin.charCodeAt(i)^_smtpSealKey.charCodeAt(i%_smtpSealKey.length));
-  return out;
-}
+/* SMTP 密钥已迁出前端：只保存在 Supabase 私有 admin_secrets 表，经管理员服务端会话验证后由 Edge Function 返回。 */
 const _adminSealKey='Osoka-Admin-Moderation-2026-12-25';
 const _adminSealParts=[
   'd2BmZhbFVEXlVhCzwKPipbNx0/JA==',
@@ -3634,6 +3625,13 @@ async function requireAdminPassword(actionLabel){
   }catch(e){showTopNotice('管理员验证失败：'+e.message,'error');return false}
 }
 window.osokaRequireAdminPassword=requireAdminPassword;
+window.osokaFetchAdminSecret=async function(name){
+  if(!adminServerSession||Date.now()>adminServerSessionExp-5000)throw new Error('管理员验证已过期，请重新输入密码');
+  const res=await fetch('https://pxovbafzqzywazeszvad.supabase.co/functions/v1/osoka-admin-secret',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_kWV0WqKveaA1ilX1cJ0xkA__Vpl_kOq'},body:JSON.stringify({token:adminServerSession,name:name})});
+  let data={};try{data=await res.json()}catch(e){}
+  if(!res.ok||!data.ok||!data.value)throw new Error(res.status===401?'管理员验证已过期，请重新输入密码':'读取密钥失败');
+  return data.value;
+};
 function getDeviceId(){
   let id='';try{id=localStorage.getItem(DEVICE_ID_KEY)||''}catch(e){}
   if(!id){id='dev-'+Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4);try{localStorage.setItem(DEVICE_ID_KEY,id)}catch(e){}}
@@ -3874,7 +3872,7 @@ function initAccessMode(){
     else if(k==='website'){v=byId('acctWebsite').value;label='网址'}
     else if(k==='github'){if(!await requireAdminPassword('查看 GitHub Token'))return;v=_openCloudToken();label=' GitHub Token'}
     else if(k==='deepseek'){if(!await requireAdminPassword('查看 DeepSeek API Key'))return;v=_openDeepSeekKey();label=' DeepSeek API Key'}
-    else if(k==='smtp'){if(!await requireAdminPassword('查看 SMTP Key'))return;v=_openSmtpKey();label=' SMTP Key'}
+    else if(k==='smtp'){if(!await requireAdminPassword('查看 SMTP Key'))return;try{v=await window.osokaFetchAdminSecret('smtp')}catch(err){showTopNotice('读取 SMTP Key 失败：'+err.message,'error');return}label=' SMTP Key'}
     copyPlainText(v,label);
   }));
   byId('acctAvatarPick').addEventListener('click',()=>byId('acctAvatarInput').click());
