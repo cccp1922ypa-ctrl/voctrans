@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0f1714">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-osoka-note-inline-v28' 'unsafe-eval' https://cdn.jsdelivr.net https://api.bilibili.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-src 'self' https: about: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self' blob:">
-<meta name="app-version" content="2026-12-25-v57">
+<meta name="app-version" content="2026-12-25-v58">
 <link rel="icon" type="image/png" href="icon.png?v=29">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=29">
 <title>Осока的笔记本</title>
@@ -1138,7 +1138,7 @@ body.essay-compose-open #sharedEssayComposer{position:fixed;inset:0;z-index:1000
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2026-12-25 · 15:11 (v57)</div>
+      <div>№ 2026-12-25 · 15:18 (v58)</div>
     </div>
   </div>
 </section>
@@ -4502,14 +4502,14 @@ window.addEventListener('focus',()=>syncTick());
     setInterval(function(){if(document.hidden||typeof activeView==='undefined'||activeView!=='essays'||sharedSaving)return;refreshSharedEssays(true).catch(function(){})},5000);
   }
   var allUsersList=$('allUsersList'),allUsersStatus=$('allUsersStatus'),allUsersCount=$('allUsersCount'),allUsersRefresh=$('allUsersRefresh');
-  var chatUid='',chatPeers=[],chatPeer='',chatPoll=null,chatUnreadShown=0;
+  var ADMIN_CHAT_ID='00000000-0000-4000-8000-000000000001',chatUid='',chatPeers=[],chatPeer='',chatPoll=null,chatUnreadShown=0;
   var chatStatusEl=$('chatStatus'),chatUserList=$('chatUserList'),chatConversation=$('chatConversation'),chatWithTitle=$('chatWithTitle'),chatMessagesEl=$('chatMessages'),chatInputEl=$('chatInput'),chatSendBtn=$('chatSend');
   function chatUpdateBadge(){
     var n=Number(window.osokaChatUnread)||0;if(n===chatUnreadShown)return;chatUnreadShown=n;if(typeof renderHome==='function')renderHome();
   }
   async function chatRefreshUnread(){
     if(!chatUid)return;
-    try{var r=await client.from('chat_messages').select('id',{count:'exact',head:true}).eq('recipient_id',chatUid).is('read_at',null);if(!r.error){window.osokaChatUnread=Number(r.count)||0;chatUpdateBadge()}}catch(e){}
+    try{if(sharedAdminMode()){var ar=await client.rpc('osoka_admin_chat_unread',{p_token:window._openAdminToken()});if(!ar.error){window.osokaChatUnread=Number(ar.data)||0;chatUpdateBadge()}}else{var r=await client.from('chat_messages').select('id',{count:'exact',head:true}).eq('recipient_id',chatUid).is('read_at',null);if(!r.error){window.osokaChatUnread=Number(r.count)||0;chatUpdateBadge()}}}catch(e){}
   }
   function chatRenderPeers(){
     if(!chatUserList)return;
@@ -4521,20 +4521,20 @@ window.addEventListener('focus',()=>syncTick());
   }
   async function chatLoadPeers(){
     if(!chatUid)return;
-    try{var r=await client.rpc('osoka_public_member_cards');if(r.error)throw r.error;chatPeers=(r.data||[]).filter(function(p){return p.user_id!==chatUid});chatRenderPeers()}catch(e){if(chatStatusEl)chatStatusEl.textContent='读取用户失败：'+describeError(e)}
+    try{var r=await client.rpc('osoka_public_member_cards');if(r.error)throw r.error;chatPeers=(r.data||[]).filter(function(p){return p.user_id!==chatUid});if(!sharedAdminMode()){var ac=(typeof authConfig!=='undefined'&&authConfig)?authConfig:{};chatPeers.unshift({user_id:ADMIN_CHAT_ID,oid:ac.oid||'001',username:(ac.username||'Osokin')+'（管理员）',avatar:ac.avatar||'icon.png?v=29',_admin:true})}chatRenderPeers()}catch(e){if(chatStatusEl)chatStatusEl.textContent='读取用户失败：'+describeError(e)}
   }
   function chatPeerCard(){return chatPeers.find(function(p){return p.user_id===chatPeer})||null}
   async function chatLoadMessages(silent){
     if(!chatUid||!chatPeer||!chatMessagesEl)return;
     try{
-      var r=await client.from('chat_messages').select('id,sender_id,recipient_id,body,created_at,read_at').or('sender_id.eq.'+chatUid+',recipient_id.eq.'+chatUid).order('created_at',{ascending:true}).limit(1000);
+      var r=sharedAdminMode()?await client.rpc('osoka_admin_chat_list',{p_token:window._openAdminToken()}):await client.from('chat_messages').select('id,sender_id,recipient_id,body,created_at,read_at').or('sender_id.eq.'+chatUid+',recipient_id.eq.'+chatUid).order('created_at',{ascending:true}).limit(1000);
       if(r.error)throw r.error;
       var rows=(r.data||[]).filter(function(m){return (m.sender_id===chatUid&&m.recipient_id===chatPeer)||(m.sender_id===chatPeer&&m.recipient_id===chatUid)});
       var pc=chatPeerCard(),other=pc?(pc.username||'用户'):'用户';
       chatMessagesEl.innerHTML=rows.length?rows.map(function(m){var mine=m.sender_id===chatUid;return '<div class="chat-msg'+(mine?' mine':'')+'"><div class="chat-meta">'+esc(mine?'我':other)+' · '+esc(formatTime(m.created_at))+'</div>'+esc(m.body)+'</div>'}).join(''):'<div class="hint">还没有消息，发一条开始聊天吧。</div>';
       chatMessagesEl.scrollTop=chatMessagesEl.scrollHeight;
       if(rows.some(function(m){return m.recipient_id===chatUid&&m.sender_id===chatPeer&&!m.read_at})){
-        var mr=await client.rpc('osoka_chat_mark_read',{p_peer:chatPeer});if(!mr.error)await chatRefreshUnread();
+        var mr=sharedAdminMode()?await client.rpc('osoka_admin_chat_mark_read',{p_token:window._openAdminToken(),p_peer:chatPeer}):await client.rpc('osoka_chat_mark_read',{p_peer:chatPeer});if(!mr.error)await chatRefreshUnread();
       }
     }catch(e){if(chatStatusEl)chatStatusEl.textContent='读取消息失败：'+describeError(e)}
   }
@@ -4542,12 +4542,12 @@ window.addEventListener('focus',()=>syncTick());
     if(!chatUid||!chatPeer||!chatInputEl||!chatSendBtn)return;
     var body=String(chatInputEl.value||'').trim();if(!body){if(chatStatusEl)chatStatusEl.textContent='请输入消息';return}
     chatSendBtn.disabled=true;
-    try{var r=await client.from('chat_messages').insert({sender_id:chatUid,recipient_id:chatPeer,body:body});if(r.error)throw r.error;chatInputEl.value='';if(chatStatusEl)chatStatusEl.textContent='已发送';await chatLoadMessages(false)}catch(e){if(chatStatusEl)chatStatusEl.textContent='发送失败：'+describeError(e)}
+    try{var r=sharedAdminMode()?await client.rpc('osoka_admin_chat_send',{p_token:window._openAdminToken(),p_recipient:chatPeer,p_body:body}):await client.from('chat_messages').insert({sender_id:chatUid,recipient_id:chatPeer,body:body});if(r.error)throw r.error;chatInputEl.value='';if(chatStatusEl)chatStatusEl.textContent='已发送';await chatLoadMessages(false)}catch(e){if(chatStatusEl)chatStatusEl.textContent='发送失败：'+describeError(e)}
     finally{chatSendBtn.disabled=false}
   }
   window.osokaChatOpen=function(){if(!chatUid){if(chatStatusEl)chatStatusEl.textContent='请先登录邮箱账号';return}chatLoadPeers();chatRefreshUnread();if(chatPeer)chatLoadMessages(true)};
   function chatSetSession(s){
-    var uid=s&&s.user?s.user.id:'';
+    var uid=sharedAdminMode()?ADMIN_CHAT_ID:(s&&s.user?s.user.id:'');
     if(uid===chatUid&&uid)return;
     chatUid=uid;chatPeer='';window.osokaChatUnread=0;chatUnreadShown=0;
     if(chatConversation)chatConversation.hidden=true;if(chatMessagesEl)chatMessagesEl.innerHTML='';if(chatStatusEl)chatStatusEl.textContent='';
@@ -4627,6 +4627,7 @@ window.addEventListener('focus',()=>syncTick());
   });
   startSharedEssaysRealtime();
   loadSharedEssays();
+  if(sharedAdminMode())chatSetSession(null);
 })();
 </script>
 </body>
