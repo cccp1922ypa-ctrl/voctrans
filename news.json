@@ -1,0 +1,202 @@
+{
+  "schema": 1,
+  "date": "2026-12-25",
+  "schedule": "13:30 Asia/Shanghai",
+  "updatedAt": "2026-12-25T12:07:32+08:00",
+  "source": "新华网（www.news.cn）",
+  "note": "项目仅链接并标题摘录官方报道，版权归原作者及新华网所有。",
+  "items": [
+    {
+      "title": "4乡村入选联合国“最佳旅游乡村” 中国乡村何以成为“旅游范本”",
+      "url": "http://www.news.cn/politics/20261225/cd53a5ca8597402cb2fc287057a26037/c.html",
+      "category": "politics",
+      "categoryName": "政治",
+      "source": "新华网",
+      "publishedAt": "2026-12-25"
+    },
+    {
+      "title": "年末寒潮最冷时段到来！冰冻线将直抵华南 大部地区雨雪稀少",
+      "url": "http://www.news.cn/politics/20261225/98202cec13fd4fa8bb17617ec8fae6b9/c.html",
+      "category": "politics",
+      "categoryName": "政治",
+      "source": "新华网",
+      "publishedAt": "2026-12-25"
+    },
+    {
+      "title": "公安机关依法严打元旦春节期间食品领域突出犯罪",
+      "url": "https://www.news.cn/legal/20261225/72c4382744564ecbabacc87e053c479e/c.html",
+      "category": "politics",
+      "categoryName": "政治",
+      "source": "新华网",
+      "publishedAt": "2026-12-25"
+    },
+    {
+      "title": "长图丨荆楚“桥”世界",
+      "url": "https://www.news.cn/local/20261225/5d0187b8269a4c37b88ad822c6a51471/c.html",
+      "category": "politics",
+      "categoryName": "政治",
+      "source": "新华网",
+      "publishedAt": "2026-12-25"
+    },
+    {
+      "title": "财政部：明年将强化重点领域民生投入保障",
+      "url": "https://www.news.cn/fortune/20261225/b4f3f2216ef04d3a8087c04ee05d0a5c/c.html",
+      "category": "economy",
+      "categoryName": "经济",
+      "source": "新华网",
+      "publishedAt": "2026-12-25"
+    },
+    {
+      "title": "财政部：将持续深化财税体制改革",
+      "url": "https://www.news.cn/fortune/20261225/f5f885ff1e244e3d9002acdf613f4e24/c.html",
+      "category": "economy",
+      "categoryName": "经济",
+      "source": "新华网",
+      "publishedAt": "2026-12-25"
+    },
+    {
+      "title": "财政部：明年财政既要持续用力更要突出提效",
+      "url": "https://www.news.cn/fortune/20261225/59f0caa459244c47867217854c58d226/c.html",
+      "category": "economy",
+      "categoryName": "经济",
+      "source": "新华网",
+      "publishedAt": "2026-12-25"
+    },
+    {
+      "title": "新华网财经观察丨“城市矿山”如何点废成金",
+      "url": "https://www.news.cn/fortune/20261225/1177860c343f4af69149bab425e75580/c.html",
+      "category": "economy",
+      "categoryName": "经济",
+      "source": "新华网",
+      "publishedAt": "2026-12-25"
+    },
+    {
+      "title": "国资委划定中央企业2027年六大重点任务",
+      "url": "https://www.news.cn/fortune/20261225/19a3f20649124da798cfa8059290ce6c/c.html",
+      "category": "economy",
+      "categoryName": "经济",
+      "source": "新华网",
+      "publishedAt": "2026-12-25"
+    },
+    {
+      "title": "拓宽市场空间 零食赛道比拼“鲜”意",
+      "url": "https://www.news.cn/fortune/20261225/5dd43fa00d67479799f1ebb5d370b40b/c.html",
+      "category": "economy",
+      "categoryName": "经济",
+      "source": "新华网",
+      "publishedAt": "2026-12-25"
+    },
+    {
+      "title": "在巴黎，走进古蜀文明的世界",
+      "url": "https://www.news.cn/world/20261225/19ecbce7013d4846abb3b908bbafe5ef/c.html",
+      "category": "international",
+      "categoryName": "国际",
+      "source": "新华网",
+      "publishedAt": "2026-12-25"
+    },
+    {
+      "title": "意大利罗马：节日缤纷",
+      "url": "https://www.news.cn/world/20261225/1e4de1cf66bf4b8f92f28970daa263fa/c.html",
+      "category": "international",
+      "categoryName": "国际",
+      "source": "新华网",
+      "publishedAt": "2026-12-25"
+    },
+    {
+      "title": "特朗普称将在几周内决定是否对古巴采取军事行动",
+      "url": "https://www.news.cn/world/20261225/7f12a64d111940559346ce2f83ba3f21/c.html",
+      "category": "international",
+      "categoryName": "国际",
+      "source": "新华网",
+      "publishedAt": "2026-12-25"
+    },
+    {
+      "title": "千钧一发，武警战士连救3人",
+      "url": "https://www.news.cn/milpro/20261225/fcc39aee69094d78b14c32dcfc014984/c.html",
+      "category": "military",
+      "categoryName": "军事",
+      "source": "新华网",
+      "publishedAt": "2026-12-25"
+    },
+    {
+      "title": "第902医院成功举办蚌埠市乳腺癌综合诊疗继续教育学习班",
+      "url": "https://www.news.cn/milpro/20261225/46920d1fe6ec43328e136d29387db02d/c.html",
+      "category": "military",
+      "categoryName": "军事",
+      "source": "新华网",
+      "publishedAt": "2026-12-25"
+    },
+    {
+      "title": "以军称在加沙地带打死一名哈马斯连级指挥官",
+      "url": "https://www.news.cn/milpro/20261225/58962fffe71d43dd9888f7f21822dc68/c.html",
+      "category": "military",
+      "categoryName": "军事",
+      "source": "新华网",
+      "publishedAt": "2026-12-25"
+    },
+    {
+      "title": "SpaceX证实对乌军无人机“限速”",
+      "url": "https://www.news.cn/milpro/20261225/840d75aaefef43099bb56350c00f2876/c.html",
+      "category": "military",
+      "categoryName": "军事",
+      "source": "新华网",
+      "publishedAt": "2026-12-25"
+    },
+    {
+      "title": "加军高官称美方将加拿大排除在两场军演之外",
+      "url": "https://www.news.cn/milpro/20261225/c6a12979c3ab4214ac597564e07aca13/c.html",
+      "category": "military",
+      "categoryName": "军事",
+      "source": "新华网",
+      "publishedAt": "2026-12-25"
+    },
+    {
+      "title": "华北首座500千伏重建变电站投运",
+      "url": "https://www.news.cn/tech/20261225/1c99d93135994a9cb93d3c9f79575d52/c.html",
+      "category": "technology",
+      "categoryName": "科技",
+      "source": "新华网",
+      "publishedAt": "2026-12-25"
+    },
+    {
+      "title": "大模型收费这笔账怎么算",
+      "url": "https://www.news.cn/tech/20261225/f357646cb57c4d0fa4236b4e5c9129aa/c.html",
+      "category": "technology",
+      "categoryName": "科技",
+      "source": "新华网",
+      "publishedAt": "2026-12-25"
+    },
+    {
+      "title": "我国研发出己二酸绿色合成新技术",
+      "url": "https://www.news.cn/tech/20261225/b369d927713b4a0988d05361fed65d63/c.html",
+      "category": "technology",
+      "categoryName": "科技",
+      "source": "新华网",
+      "publishedAt": "2026-12-25"
+    },
+    {
+      "title": "商务部：明年将进一步优化消费品以旧换新实施机制",
+      "url": "https://www.news.cn/tech/20261225/488a844ddcb94ebeaad8781f2fd294fd/c.html",
+      "category": "technology",
+      "categoryName": "科技",
+      "source": "新华网",
+      "publishedAt": "2026-12-25"
+    },
+    {
+      "title": "DeepSeek或将收费，普通用户的账怎么算",
+      "url": "https://www.news.cn/tech/20261225/5894935cff5446b59c6d8e65917542fc/c.html",
+      "category": "technology",
+      "categoryName": "科技",
+      "source": "新华网",
+      "publishedAt": "2026-12-25"
+    },
+    {
+      "title": "人形机器人有了全国标准化技术组织",
+      "url": "https://www.news.cn/tech/20261225/0442404cc07d468595354d54b076ea11/c.html",
+      "category": "technology",
+      "categoryName": "科技",
+      "source": "新华网",
+      "publishedAt": "2026-12-25"
+    }
+  ]
+}
