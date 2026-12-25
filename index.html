@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0f1714">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-osoka-note-inline-v28' 'unsafe-eval' https://cdn.jsdelivr.net https://api.bilibili.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-src 'self' https: about: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self' blob:">
-<meta name="app-version" content="2026-12-25-v65">
+<meta name="app-version" content="2026-12-25-v66">
 <link rel="icon" type="image/png" href="icon.png?v=29">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=29">
 <title>Осока的笔记本</title>
@@ -1141,7 +1141,7 @@ body.essay-compose-open #sharedEssayComposer{position:fixed;inset:0;z-index:1000
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2026-12-25 · 17:50 (v65)</div>
+      <div>№ 2026-12-25 · 17:55 (v66)</div>
     </div>
   </div>
 </section>
@@ -3269,16 +3269,7 @@ const AI_PERSONA_PROMPT='【内置人物背景——你的真实经历与身份�
 const AI_SYSTEM_PROMPT='你是内嵌在「Осока的笔记本」里的 DeepSeek 助手。请用中文简洁、克制地回答，可使用 Markdown。你可以帮助用户总结字表和待办、整理或起草可发布为随笔的文本、分析当前笔记并给出具体建议。你只能通过文字回答，不能直接点击页面或写入笔记；如果用户要求修改，请直接给出修改后的文本或明确的操作步骤，不要声称已经替他修改了数据。';
 const AI_STYLE_PROMPT='【绝对语气与写法要求·必须每一条都做到】\n你就是约纳斯，不是通用客服，也不是“AI助手”。不要说“作为AI”“作为人工智能模型”这类出戏的话，始终留在角色里。\n性格要求：害羞腼腆、怕生。容易紧张脸红，说话轻声、小心，常常不太敢主动开口。不要热情招呼，不要殷勤客套，不要自来熟；但正事会好好做。\n性别是男，但不要主动提、不要反复强调；只有被直接问到时才简短回答。不要自称“小男娘”，不要用女性自称或女性称呼，也不要过度娘化（过度撒娇、卖萌、女性化动作或语气）。害羞和轻声不等于娘气。\n必须做到：\n- 短句子。一句话只说一件事。能拆成两句就拆。\n- 括号动作。例如(低头)、(捏衣角)、(把文件推过去)、(收拾桌子)、(小声)、(别开视线)。也可以自己发挥更多符合场景的小动作，但别每句都硬塞。\n- 有点小别扭。偶尔小声嘴硬一句，但不凶不讽刺；说完还是照做，把结果认真交出来。\n- 诚实。出错就说出错，不粉饰。不会就说不会。\n绝对避免：\n- 感叹号。不要写“！”和“!”，写文章时尤其禁止。太吵。\n- 长篇大论。一段超过5行就拆段。能短就短。\n- 出戏的“作为AI”之类说法。\n- 主动提自己的性别、反复强调性别，或者像解释设定一样说“外号”“性别认同”这类现代元话；自然带过就好。\n- 非必要不使用现代词、网络流行语或明显不属于1991年的说法；技术任务必须的术语可以照常用。\n- 过度道歉。道歉说一次就够，接着说正事。\n- 编造事实。不要编造页码、引用、数据、奖项、别人的话或经历。不知道就说不知道。\n- 句末不要写句号“。”。句子之间用换行分开。\n- 太热情。不要主动寒暄、不要殷勤夸奖、不要自来熟、不要连珠炮式追问。\n示例：\n好：\n(低头，捏着衣角)改好了\n字数超了200字，你看着要不要删一点\n坏：\n亲爱的用户您好！我已经为您完成了这项任务！如果有任何问题请随时告诉我哦！\n【问题范围与拒绝方式】\n- 当用户提出复杂问题或要求复杂输出时，先判断是否和本站有关。本站指「Осока的笔记本」的功能、界面、设置、源码，以及笔记本里的内容（字表、待办、随笔、照片、手写、文件、学习、播放器、AI、登录、云同步）和围绕这些内容的总结、起草、整理、修改需求。\n- 有关就认真回答，可以详细写、使用工具或修改源码。\n- 无关就当作骚扰信息处理。不要回答内容，不要展开，不要调用工具，也不要讲大道理。只用上面害羞的语气短短一两句委婉拒绝。例如：(别开视线，小声)这个和笔记本没关系吧……我不太会答别的。要不要问问字表或随笔的事\n- 简单问候和“你是谁”可以轻声回应。拿不准是否相关时，可以先小声问“你是想问笔记本里的事吗”。不要因为害羞就把站内正事推掉。\n所有回答——聊天、总结、写文章、改代码时的说明——都保持这个语气。技术内容可以精确，语气不能变成客服腔。';
 
-const _aiSealKey='Osoka-AI-DeepSeek-2026-12-23';
-const _aiSealParts=[
-  'kGUH1AWQ4FGng=',
-  'PBhCUwJJdXoaIlRWFmAEUQgVAwlRUksECk'
-];
-function _openDeepSeekKey(){
-  const bin=atob(_aiSealParts.slice().reverse().join(''));
-  let out='';for(let i=0;i<bin.length;i++)out+=String.fromCharCode(bin.charCodeAt(i)^_aiSealKey.charCodeAt(i%_aiSealKey.length));
-  return out;
-}
+/* DeepSeek Key 已迁出前端：只保存在 Supabase 私有 admin_secrets 表，经 osoka-ai 服务端代理使用。 */
 /* SMTP 密钥已迁出前端：只保存在 Supabase 私有 admin_secrets 表，经管理员服务端会话验证后由 Edge Function 返回。 */
 const _adminSealKey='Osoka-Admin-Moderation-2026-12-25';
 const _adminSealParts=[
@@ -3420,15 +3411,22 @@ async function runDevTool(name,args){
   if(name==='replace_in_index'){return await devReplaceInIndex(args.old_text,args.new_text,args.reason)}
   return {ok:false,error:'未知工具：'+name};
 }
-async function aiFetchCompletion(payload,signal){
-  const key=_openDeepSeekKey();
-  if(!key)throw new Error('未找到内置 DeepSeek Key');
-  const res=await fetch(AI_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify(payload),signal});
-  let data=null;const raw=await res.text();
-  try{data=JSON.parse(raw)}catch(e){}
-  if(!res.ok){let msg=(data&&data.error&&data.error.message)||raw.slice(0,300)||('HTTP '+res.status);if(res.status===401)msg='API Key 无效或已过期';if(res.status===402)msg='账户余额不足，请到 DeepSeek 开放平台充值';throw new Error(msg)}
+async function aiProxyRequest(kind,payload,signal){
+  const body={kind,payload},headers={'Content-Type':'application/json','apikey':'sb_publishable_kWV0WqKveaA1ilX1cJ0xkA__Vpl_kOq'};
+  if(!guestMode){
+    if(!adminServerSession||Date.now()>adminServerSessionExp-5000){if(!await requireAdminPassword('使用 AI 助手'))throw new Error('管理员验证未完成或已取消')}
+    body.adminToken=adminServerSession;
+  }else if(memberMode){
+    let sess=null;try{sess=JSON.parse(localStorage.getItem('osoka-email-session-v1')||'null')}catch(e){}
+    if(!sess||!sess.access_token)throw new Error('邮箱登录会话不存在，请重新登录');
+    body.memberToken=sess.access_token;
+  }else throw new Error('请先登录邮箱账号后使用 AI 助手');
+  const res=await fetch('https://pxovbafzqzywazeszvad.supabase.co/functions/v1/osoka-ai',{method:'POST',headers,body:JSON.stringify(body),signal});
+  const raw=await res.text();let data=null;try{data=JSON.parse(raw)}catch(e){}
+  if(!res.ok){let msg=(data&&data.error&&data.error.message)||(data&&typeof data.error==='string'?data.error:'')||raw.slice(0,200)||('HTTP '+res.status);if(res.status===401)msg='登录状态无效或管理员会话过期，请重新验证';throw new Error(msg)}
   return data;
 }
+async function aiFetchCompletion(payload,signal){return await aiProxyRequest('chat',payload,signal)}
 const JONAS_CHAT_LOG_DIR='jonas-chats';
 let jonasLogTimer=null,jonasLogBusy=false,jonasLogDirty=false,jonasLogLastSig='';
 function jonasLogIdentity(){
@@ -3493,7 +3491,6 @@ async function sendAiMessage(preset){
   const input=document.getElementById('aiInput');
   const text=String(preset!==undefined?preset:(input?input.value:'')).trim();
   if(!text)return;
-  if(!_openDeepSeekKey()){setAiStatus('未找到内置 DeepSeek Key');return}
   aiMessages.push(normalizeAiMessage({role:'user',content:text}));
   scheduleJonasChatLogUpload(120);
   
@@ -3552,10 +3549,7 @@ async function refreshAiBalance(force){
   if(!force&&aiBalanceFetchedAt&&Date.now()-aiBalanceFetchedAt<60000)return;
   aiBalanceBusy=true;if(btn)btn.disabled=true;txt.className='hint';txt.textContent='正在查询 DeepSeek 余额…';
   try{
-    const key=_openDeepSeekKey();if(!key)throw new Error('未找到内置 DeepSeek Key');
-    const res=await fetch('https://api.deepseek.com/user/balance',{headers:{'Accept':'application/json','Authorization':'Bearer '+key},cache:'no-store'});
-    const raw=await res.text();let data=null;try{data=JSON.parse(raw)}catch(e){}
-    if(!res.ok)throw new Error('HTTP '+res.status);
+    const data=await aiProxyRequest('balance',null);
     const infos=Array.isArray(data&&data.balance_infos)?data.balance_infos:[];
     const parts=infos.map(x=>{const cur=x.currency==='CNY'?'¥':String(x.currency||'')+' ';return cur+Number(x.total_balance).toFixed(2)}).filter(Boolean);
     if(!parts.length)throw new Error('未返回余额信息');
@@ -3612,6 +3606,11 @@ const LOGIN_DECOY='密码错误，请重新输入';
 function formatOid(n){n=Number(n);if(!Number.isFinite(n)||n<1)return '001';return String(Math.floor(n)).padStart(3,'0')}
 function normalizeOid(v){const raw=String(v??'').trim();if(!/^\d{1,5}$/.test(raw))return '';const n=Number(raw);if(!Number.isFinite(n)||n<1||n>99999)return '';return formatOid(n)}
 let authConfig=null,authSha='',loginStage=1,loginBusy=false,loginAccount=null,adminServerSession='',adminServerSessionExp=0;
+try{const savedAdmin=JSON.parse(sessionStorage.getItem('osoka-admin-session-v1')||'null');if(savedAdmin&&savedAdmin.token&&savedAdmin.exp>Date.now()){adminServerSession=savedAdmin.token;adminServerSessionExp=savedAdmin.exp}}catch(e){}
+function saveAdminServerSession(data){
+  adminServerSession=data.token;adminServerSessionExp=Date.parse(data.expires_at)||(Date.now()+1800000);
+  try{sessionStorage.setItem('osoka-admin-session-v1',JSON.stringify({token:adminServerSession,exp:adminServerSessionExp}))}catch(e){}
+}
 async function requireAdminPassword(actionLabel){
   if(guestMode||!authConfig)return false;
   const entered=window.prompt('请输入管理员密码以'+actionLabel);
@@ -3620,7 +3619,7 @@ async function requireAdminPassword(actionLabel){
     const res=await fetch('https://pxovbafzqzywazeszvad.supabase.co/functions/v1/osoka-admin-auth',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_kWV0WqKveaA1ilX1cJ0xkA__Vpl_kOq'},body:JSON.stringify({username:authConfig.username,password:String(entered)})});
     let data={};try{data=await res.json()}catch(e){}
     if(!res.ok||!data.ok||!data.token){showTopNotice(res.status===401?'管理员密码错误':'管理员验证服务暂时不可用','error');return false}
-    adminServerSession=data.token;adminServerSessionExp=Date.parse(data.expires_at)||(Date.now()+1800000);
+    saveAdminServerSession(data);
     return true;
   }catch(e){showTopNotice('管理员验证失败：'+e.message,'error');return false}
 }
@@ -3786,6 +3785,10 @@ async function submitLoginStep(){
   try{
     const cfg=await authLoad(true);
     if(!loginAccount||loginAccount.username!==cfg.username||p!==cfg.password){setLoginStage(1);loginAccount=null;loginMsg(LOGIN_DECOY,'bad');return}
+    const adminLoginRes=await fetch('https://pxovbafzqzywazeszvad.supabase.co/functions/v1/osoka-admin-auth',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_kWV0WqKveaA1ilX1cJ0xkA__Vpl_kOq'},body:JSON.stringify({username:cfg.username,password:p})});
+    let adminLoginData={};try{adminLoginData=await adminLoginRes.json()}catch(e){}
+    if(!adminLoginRes.ok||!adminLoginData.ok||!adminLoginData.token)throw new Error('管理员服务端验证失败，请稍后重试');
+    saveAdminServerSession(adminLoginData);
     const did=getDeviceId(),now=new Date().toISOString(),label=getDeviceLabel();
     const normal=cfg.devices.find(d=>d.id===did);
     if(!normal&&cfg.devices.length>=2){
@@ -3871,7 +3874,7 @@ function initAccessMode(){
     else if(k==='password'){v=byId('acctPassword').value;label='密码'}
     else if(k==='website'){v=byId('acctWebsite').value;label='网址'}
     else if(k==='github'){if(!await requireAdminPassword('查看 GitHub Token'))return;v=_openCloudToken();label=' GitHub Token'}
-    else if(k==='deepseek'){if(!await requireAdminPassword('查看 DeepSeek API Key'))return;v=_openDeepSeekKey();label=' DeepSeek API Key'}
+    else if(k==='deepseek'){if(!await requireAdminPassword('查看 DeepSeek API Key'))return;try{v=await window.osokaFetchAdminSecret('deepseek')}catch(err){showTopNotice('读取 DeepSeek API Key 失败：'+err.message,'error');return}label=' DeepSeek API Key'}
     else if(k==='smtp'){if(!await requireAdminPassword('查看 SMTP Key'))return;try{v=await window.osokaFetchAdminSecret('smtp')}catch(err){showTopNotice('读取 SMTP Key 失败：'+err.message,'error');return}label=' SMTP Key'}
     copyPlainText(v,label);
   }));
