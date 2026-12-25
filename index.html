@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0f1714">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-osoka-note-inline-v28' 'unsafe-eval' https://cdn.jsdelivr.net https://api.bilibili.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-src 'self' https: about: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self' blob:">
-<meta name="app-version" content="2026-12-25-v56">
+<meta name="app-version" content="2026-12-25-v57">
 <link rel="icon" type="image/png" href="icon.png?v=29">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=29">
 <title>Осока的笔记本</title>
@@ -1138,7 +1138,7 @@ body.essay-compose-open #sharedEssayComposer{position:fixed;inset:0;z-index:1000
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2026-12-25 · 15:08 (v56)</div>
+      <div>№ 2026-12-25 · 15:11 (v57)</div>
     </div>
   </div>
 </section>
@@ -4019,6 +4019,15 @@ window.addEventListener('focus',()=>syncTick());
   }
   setInterval(refreshMemberSignedMediaUrls,6*3600000);
   document.addEventListener('visibilitychange',function(){if(!document.hidden)refreshMemberSignedMediaUrls()});
+  async function flushStorageCleanupQueue(){
+    if(!memberMode||!currentUserId)return;
+    try{
+      var r=await client.rpc('osoka_claim_storage_cleanup');if(r.error||!Array.isArray(r.data)||!r.data.length)return;
+      var groups={};(r.data||[]).forEach(function(x){if(x.bucket_id&&x.object_name)(groups[x.bucket_id]=groups[x.bucket_id]||[]).push(x.object_name)});
+      for(var b in groups){var rm=await client.storage.from(b).remove(groups[b]);if(!rm.error){var ack=await client.rpc('osoka_ack_storage_cleanup',{p_bucket:b,p_paths:groups[b]});if(ack.error)console.warn('storage cleanup ack failed',ack.error)}}
+    }catch(e){console.warn('storage cleanup skipped',e)}
+  }
+  setInterval(flushStorageCleanupQueue,600000);
   function renderProfile(p){
     currentProfile=p||null;
     if(!p)return;
@@ -4104,6 +4113,7 @@ window.addEventListener('focus',()=>syncTick());
       if(sketchRows.length||!(data.sketches||[]).length)data.sketches=sketchRows.map(function(x){return{id:x.legacy_id||x.storage_path.split('/').pop().replace(/\.[^.]+$/,''),title:x.title||'',createdAt:x.created_at,updatedAt:x.updated_at||x.created_at,dataUrl:signed[x.storage_path]||'',storagePath:x.storage_path}});
       if(seq!==memberLoadSeq)return;
       memberMode=true;document.body.classList.add('member-mode');memberLoaded=true;
+      flushStorageCleanupQueue();
       if(typeof applyMemberWorkspaceData!=='function')throw new Error('空间渲染组件未就绪');
       applyMemberWorkspaceData(data);
       if(typeof renderHome==='function')renderHome();
