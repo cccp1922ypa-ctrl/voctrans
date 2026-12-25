@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0f1714">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-osoka-note-inline-v28' 'unsafe-eval' https://cdn.jsdelivr.net https://api.bilibili.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-src 'self' https: about: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self' blob:">
-<meta name="app-version" content="2026-12-25-v58">
+<meta name="app-version" content="2026-12-25-v59">
 <link rel="icon" type="image/png" href="icon.png?v=29">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=29">
 <title>Осока的笔记本</title>
@@ -1138,7 +1138,7 @@ body.essay-compose-open #sharedEssayComposer{position:fixed;inset:0;z-index:1000
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2026-12-25 · 15:18 (v58)</div>
+      <div>№ 2026-12-25 · 15:28 (v59)</div>
     </div>
   </div>
 </section>
@@ -4155,7 +4155,7 @@ window.addEventListener('focus',()=>syncTick());
         var mtab=mp[0],mrows=mp[1];if(mrows.length){var ur=await client.from(mtab).upsert(mrows,{onConflict:'user_id,legacy_id'});if(ur.error)throw ur.error}
         var ee=await client.from(mtab).select('legacy_id,storage_path').eq('user_id',uid);if(ee.error)throw ee.error;
         var mk=new Set(mrows.map(function(x){return x.legacy_id})),staleRows=(ee.data||[]).filter(function(x){return x.legacy_id&&!mk.has(x.legacy_id)}),mm=staleRows.map(function(x){return x.legacy_id}),stalePaths=staleRows.map(function(x){return x.storage_path}).filter(Boolean);
-        if(stalePaths.length){var sr=await client.storage.from('member-media').remove(stalePaths);if(sr.error)throw sr.error}
+        if(stalePaths.length){try{var sr=await client.storage.from('member-media').remove(stalePaths);if(sr.error)console.warn('member media cleanup deferred',sr.error)}catch(cleanupErr){console.warn('member media cleanup deferred',cleanupErr)}}
         if(mm.length){var md=await client.from(mtab).delete().eq('user_id',uid).in('legacy_id',mm);if(md.error)throw md.error}
       }
       ['photos','files','sketches'].forEach(function(k){snap[k]=(snap[k]||[]).map(function(x){var c=Object.assign({},x);delete c.dataUrl;return c})});
