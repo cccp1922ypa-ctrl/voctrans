@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0f1714">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-osoka-note-inline-v28' 'unsafe-eval' https://cdn.jsdelivr.net https://api.bilibili.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-src 'self' https: about: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self' blob:">
-<meta name="app-version" content="2026-12-25-v47">
+<meta name="app-version" content="2026-12-25-v48">
 <link rel="icon" type="image/png" href="icon.png?v=29">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=29">
 <title>Осока的笔记本</title>
@@ -545,6 +545,9 @@ body.guest-mode #aiBalanceBox{display:none!important}
 .shared-author-name{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14px;color:var(--text)}
 .shared-author-info .hint{font-size:11px;margin-top:2px}
 .shared-author-meta{font-size:12px;color:var(--muted);margin:6px 0 0}
+#adminEssayComposer,#essayList{display:none!important}
+body.essay-compose-open{overflow:hidden}
+body.essay-compose-open #sharedEssayComposer{position:fixed;inset:0;z-index:10000;margin:0;border-radius:0;max-height:none;min-height:100vh;overflow:auto;padding:24px;background:var(--paper)}
 </style>
 </head>
 <body>
@@ -656,7 +659,7 @@ body.guest-mode #aiBalanceBox{display:none!important}
     <div class="essay-list" id="essayList"></div>
     <div id="sharedEssaysWrap">
       <div class="form-card shared-composer" id="sharedEssayComposer" hidden>
-        <div class="video-section-title" id="sharedEssayComposerTitle">发布随笔</div>
+        <div class="video-section-title" style="display:flex;align-items:center;gap:10px"><span id="sharedEssayComposerTitle">发布随笔</span><button type="button" id="sharedEssayComposeBack" hidden>← 返回</button></div>
         <div class="form-row"><input type="text" id="sharedEssayTitle" maxlength="200" placeholder="标题（可选）"></div>
         <div class="form-row"><textarea id="sharedEssayBody" maxlength="20000" placeholder="写点什么……默认公开给所有访客，也可以设为仅自己可见。"></textarea></div>
         <div class="composer-images" id="sharedEssayMediaPreview"></div>
@@ -675,6 +678,7 @@ body.guest-mode #aiBalanceBox{display:none!important}
       </div>
       <div id="sharedEssayFeedPage">
         <div class="form-row" style="justify-content:space-between">
+          <button type="button" id="openEssayComposeBtn" class="primary" hidden>＋ 发布随笔</button>
           <button type="button" id="essayManageBtn" hidden>我的私密 / 已删除随笔</button>
           <span class="hint" id="essayFeedHint"></span>
         </div>
@@ -1115,7 +1119,7 @@ body.guest-mode #aiBalanceBox{display:none!important}
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2026-12-25 · 13:05 (v47)</div>
+      <div>№ 2026-12-25 · 13:52 (v48)</div>
     </div>
   </div>
 </section>
@@ -3951,6 +3955,7 @@ window.addEventListener('focus',()=>syncTick());
   var avatarImg=$('memberAvatar'),avatarPick=$('memberAvatarPick'),avatarClear=$('memberAvatarClear'),avatarInput=$('memberAvatarInput'),memberUsername=$('memberUsername'),memberOid=$('memberOid'),memberPassword=$('memberPassword'),memberWebsite=$('memberWebsite'),memberSaveBtn=$('memberSaveBtn'),memberSaveMsg=$('memberSaveMsg'),memberWsStatus=$('memberWorkspaceStatus');
   var sharedEssaysWrap=$('sharedEssaysWrap'),sharedEssayComposer=$('sharedEssayComposer'),sharedEssayTitle=$('sharedEssayTitle'),sharedEssayBody=$('sharedEssayBody'),sharedEssayPrivate=$('sharedEssayPrivate'),sharedEssayEditHint=$('sharedEssayEditHint'),sharedEssayCancel=$('sharedEssayCancel'),sharedEssaySave=$('sharedEssaySave'),sharedEssayComposerMsg=$('sharedEssayComposerMsg'),sharedEssayStatus=$('sharedEssayStatus'),sharedEssayList=$('sharedEssayList');
   var sharedEssayMediaPreview=$('sharedEssayMediaPreview'),sharedEssayMediaInput=$('sharedEssayMediaInput'),sharedEssayPickMedia=$('sharedEssayPickMedia'),sharedEssayComposerTitle=$('sharedEssayComposerTitle');
+  var openEssayComposeBtn=$('openEssayComposeBtn'),sharedEssayComposeBack=$('sharedEssayComposeBack');
   var sharedEssayFeedPage=$('sharedEssayFeedPage'),sharedEssayManagePage=$('sharedEssayManagePage'),sharedEssayManageStatus=$('sharedEssayManageStatus'),sharedEssayManageList=$('sharedEssayManageList'),essayManageBtn=$('essayManageBtn'),essayManageBackBtn=$('essayManageBackBtn'),essayManageTitle=$('essayManageTitle'),essayFeedHint=$('essayFeedHint');
   var authorProfileModal=$('authorProfileModal'),authorProfileBody=$('authorProfileBody'),authorProfileClose=$('authorProfileClose');
   var sharedEssays=[],managedEssays=[],publicMemberCards={},publicCardsLoadedAt=0,currentAuthorProfile=null,essayPane='feed',editingSharedId=null,sharedSaving=false,sharedMedia=[],sharedFeedSig='',sharedManageSig='',sharedListSeq=0,sharedManageSeq=0,sharedRealtimeChannel=null,sharedRefreshTimer=null;
@@ -4159,7 +4164,7 @@ window.addEventListener('focus',()=>syncTick());
   function syncSharedComposerVisibility(){
     if(!sharedEssayComposer)return;
     var canWrite=sharedAdminMode()||(memberMode&&!!currentUserId);
-    sharedEssayComposer.hidden=!(canWrite&&(!!editingSharedId||essayPane==='feed'));
+    sharedEssayComposer.hidden=!(canWrite&&(!!editingSharedId||essayPane==='compose'));
   }
   function resetSharedComposer(){
     editingSharedId=null;sharedMedia=[];
@@ -4167,6 +4172,7 @@ window.addEventListener('focus',()=>syncTick());
     if(sharedEssayComposerTitle)sharedEssayComposerTitle.textContent='发布随笔';
     if(sharedEssayEditHint)sharedEssayEditHint.textContent='';if(sharedEssayCancel)sharedEssayCancel.hidden=true;if(sharedEssaySave)sharedEssaySave.textContent='发布';
     if(sharedEssayComposerMsg){sharedEssayComposerMsg.textContent='';sharedEssayComposerMsg.className='hint login-msg'}
+    if(essayPane!=='compose')document.body.classList.remove('essay-compose-open');
     renderSharedMediaPreview();syncSharedComposerVisibility();
   }
   function renderSharedMediaPreview(){
@@ -4189,6 +4195,7 @@ window.addEventListener('focus',()=>syncTick());
     if(sharedEssaysWrap)sharedEssaysWrap.hidden=false;
     var admin=sharedAdminMode(),canWrite=!!(admin||(memberMode&&currentUserId));
     updateEssayManageButton();
+    if(openEssayComposeBtn)openEssayComposeBtn.hidden=!canWrite;
     if(essayFeedHint)essayFeedHint.textContent=admin?'管理员发布的随笔会自动标注「管理员」。':'登录后可以发布、编辑和删除自己的公开随笔。';
     syncSharedComposerVisibility();
     if(!sharedEssays.length){
@@ -4242,7 +4249,13 @@ window.addEventListener('focus',()=>syncTick());
   async function refreshSharedEssays(silent){if(essayPane==='manage')return loadSharedManager(!!silent);return loadSharedEssays(!!silent)}
   window.osokaRefreshSharedEssays=function(){return refreshSharedEssays(false)};
   function setEssayPane(pane){
-    essayPane=pane==='manage'?'manage':'feed';
+    essayPane=pane==='manage'?'manage':(pane==='compose'?'compose':'feed');
+    if(essayPane==='compose'){
+      if(sharedEssayFeedPage)sharedEssayFeedPage.hidden=true;if(sharedEssayManagePage)sharedEssayManagePage.hidden=true;
+      document.body.classList.add('essay-compose-open');if(sharedEssayComposeBack)sharedEssayComposeBack.hidden=false;
+      resetSharedComposer();sharedEssayTitle.focus();return;
+    }
+    document.body.classList.remove('essay-compose-open');if(sharedEssayComposeBack)sharedEssayComposeBack.hidden=true;
     if(sharedEssayFeedPage)sharedEssayFeedPage.hidden=essayPane!=='feed';
     if(sharedEssayManagePage)sharedEssayManagePage.hidden=essayPane!=='manage';
     resetSharedComposer();
@@ -4253,6 +4266,7 @@ window.addEventListener('focus',()=>syncTick());
   function fillSharedComposer(es,label){
     editingSharedId=es.id;sharedEssayTitle.value=es.title||'';sharedEssayBody.value=es.body||'';sharedEssayPrivate.checked=es.visibility==='private';
     sharedMedia=sharedImagesOf(es);renderSharedMediaPreview();
+    essayPane='compose';if(sharedEssayFeedPage)sharedEssayFeedPage.hidden=true;if(sharedEssayManagePage)sharedEssayManagePage.hidden=true;document.body.classList.add('essay-compose-open');if(sharedEssayComposeBack)sharedEssayComposeBack.hidden=false;
     if(sharedEssayComposerTitle)sharedEssayComposerTitle.textContent='编辑共享随笔';
     if(sharedEssayEditHint)sharedEssayEditHint.textContent=label||'正在编辑';if(sharedEssayCancel)sharedEssayCancel.hidden=false;if(sharedEssaySave)sharedEssaySave.textContent=sharedAdminMode()?'保存管理员修改':'更新';
     if(sharedEssayComposerMsg){sharedEssayComposerMsg.textContent='';sharedEssayComposerMsg.className='hint login-msg'}
@@ -4284,6 +4298,8 @@ window.addEventListener('focus',()=>syncTick());
     var media=e.target.closest('[data-shared-draft-media]');if(media){var m=normalizeEssayMedia(sharedMedia[Number(media.dataset.sharedDraftMedia)]);if(m.src)openLightbox(m.src,m.type)}
   });
   if(essayManageBtn)essayManageBtn.addEventListener('click',function(){setEssayPane('manage')});
+  if(openEssayComposeBtn)openEssayComposeBtn.addEventListener('click',function(){setEssayPane('compose')});
+  if(sharedEssayComposeBack)sharedEssayComposeBack.addEventListener('click',function(){setEssayPane('feed')});
   if(essayManageBackBtn)essayManageBackBtn.addEventListener('click',function(){setEssayPane('feed')});
   if(sharedEssaySave)sharedEssaySave.addEventListener('click',async function(){
     if(sharedSaving)return;
@@ -4304,9 +4320,10 @@ window.addEventListener('focus',()=>syncTick());
       else{res=await client.from('shared_essays').insert({title:title,body:body,visibility:visibility,images:images}).select('id').single()}
       if(res.error)throw res.error;
       var done=admin?(wasEditing?'管理员修改已保存。':'管理员随笔已发布。'):(wasEditing?'已更新随笔。':'随笔已发布。');
+      essayPane='feed';document.body.classList.remove('essay-compose-open');if(sharedEssayFeedPage)sharedEssayFeedPage.hidden=false;if(sharedEssayManagePage)sharedEssayManagePage.hidden=true;if(sharedEssayComposeBack)sharedEssayComposeBack.hidden=true;
       resetSharedComposer();
       await loadSharedEssays(true);await loadSharedManager(false);
-      if(essayPane==='manage'){sharedEssayManageStatus.className='hint login-msg good';sharedEssayManageStatus.textContent=done}else{sharedEssayComposerMsg.textContent=done;sharedEssayComposerMsg.className='hint login-msg good'}
+      sharedEssayStatus.className='hint login-msg good';sharedEssayStatus.textContent=done;
     }catch(e){sharedEssayComposerMsg.textContent='保存失败：'+describeError(e);sharedEssayComposerMsg.className='hint login-msg bad'}
     finally{sharedSaving=false;sharedEssaySave.disabled=false}
   });
