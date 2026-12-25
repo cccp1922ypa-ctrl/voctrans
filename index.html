@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0f1714">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-osoka-note-inline-v28' 'unsafe-eval' https://cdn.jsdelivr.net https://api.bilibili.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-src 'self' https: about: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self' blob:">
-<meta name="app-version" content="2026-12-25-v67">
+<meta name="app-version" content="2026-12-25-v68">
 <link rel="icon" type="image/png" href="icon.png?v=29">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=29">
 <title>Осока的笔记本</title>
@@ -1141,7 +1141,7 @@ body.essay-compose-open #sharedEssayComposer{position:fixed;inset:0;z-index:1000
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2026-12-25 · 18:00 (v67)</div>
+      <div>№ 2026-12-25 · 18:04 (v68)</div>
     </div>
   </div>
 </section>
@@ -1276,9 +1276,8 @@ const _osokaNativeFetch=window.fetch.bind(window);
 window.fetch=async function(input,init){
   const u=typeof input==='string'?input:(input&&input.url)||'';
   if(u.startsWith('https://api.github.com/repos/cccp1922ypa-ctrl/voctrans')){
-    if(!adminServerSession||Date.now()>adminServerSessionExp-5000)return new Response(JSON.stringify({message:'管理员服务端会话已失效，请重新登录隐藏入口'}),{status:401,headers:{'Content-Type':'application/json'}});
     const method=String((init&&init.method)||'GET').toUpperCase(),h=init&&init.headers?new Headers(init.headers):new Headers(),useBody=method!=='GET'&&method!=='HEAD'&&typeof init.body==='string';
-    const body={token:adminServerSession,method,path:u.slice('https://api.github.com'.length),accept:h.get('accept')||'',body:useBody?init.body:null};
+    const body={token:adminServerSession||'',method,path:u.slice('https://api.github.com'.length),accept:h.get('accept')||'',body:useBody?init.body:null};
     return _osokaNativeFetch('https://pxovbafzqzywazeszvad.supabase.co/functions/v1/osoka-github',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_kWV0WqKveaA1ilX1cJ0xkA__Vpl_kOq'},body:JSON.stringify(body)});
   }
   return _osokaNativeFetch(input,init);
@@ -3726,7 +3725,7 @@ async function loadAuthForAccount(){
 }
 async function refreshGuestAiPolicy(){
   if(!guestMode)return;
-  try{const cfg=await authLoad(true);guestAiBlocked=cfg.blockGuestAi===true}catch(e){guestAiBlocked=true}
+  guestAiBlocked=true;
   if(activeView==='ai'&&guestAiBlocked&&!memberMode)showView('home');
   if(document.getElementById('homeGrid'))renderHome();
 }
@@ -3767,7 +3766,6 @@ async function openLoginModal(){
   resetLogin(1);loginMsg('');updateLoginDeviceHint('');
   const un=document.getElementById('loginUsername');if(un)un.value=(authConfig&&authConfig.username)||DEFAULT_USERNAME;
   modal.hidden=false;setTimeout(()=>{if(un)un.focus()},80);
-  try{const cfg=await authLoad(true);if(un&&document.activeElement!==un)un.value=cfg.username}catch(e){loginMsg('读取登录信息失败：'+e.message,'bad')}
   updateLoginDeviceHint('');
 }
 async function submitLoginStep(){
@@ -3776,8 +3774,12 @@ async function submitLoginStep(){
     const un=document.getElementById('loginUsername').value.trim(),p=document.getElementById('unlockCode').value;
     setLoginBusy(true);
     try{
+      const lr=await fetch('https://pxovbafzqzywazeszvad.supabase.co/functions/v1/osoka-admin-auth',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_kWV0WqKveaA1ilX1cJ0xkA__Vpl_kOq'},body:JSON.stringify({username:un,password:p})});
+      let ld={};try{ld=await lr.json()}catch(e){}
+      if(!lr.ok||!ld.ok||!ld.token){loginMsg(LOGIN_DECOY,'bad');document.getElementById('unlockCode').value='';document.getElementById('unlockCode').focus();return}
+      saveAdminServerSession(ld);
       const cfg=await authLoad(true);
-      if(un!==cfg.username||p!==cfg.password){loginMsg(LOGIN_DECOY,'bad');document.getElementById('unlockCode').value='';document.getElementById('unlockCode').focus();return}
+      if(un!==cfg.username){adminServerSession='';adminServerSessionExp=0;try{sessionStorage.removeItem('osoka-admin-session-v1')}catch(e){}loginMsg(LOGIN_DECOY,'bad');return}
       loginAccount={username:un};setLoginStage(2);loginMsg(LOGIN_DECOY,'good');setTimeout(()=>{const x=document.getElementById('loginPassword2');if(x)x.focus()},60);
     }catch(e){loginMsg('读取登录信息失败：'+e.message,'bad')}
     finally{setLoginBusy(false)}
@@ -3787,7 +3789,7 @@ async function submitLoginStep(){
   setLoginBusy(true);
   try{
     const cfg=await authLoad(true);
-    if(!loginAccount||loginAccount.username!==cfg.username||p!==cfg.password){setLoginStage(1);loginAccount=null;loginMsg(LOGIN_DECOY,'bad');return}
+    if(!loginAccount||loginAccount.username!==cfg.username||!adminServerSession||Date.now()>adminServerSessionExp-5000){setLoginStage(1);loginAccount=null;loginMsg(LOGIN_DECOY,'bad');return}
     const adminLoginRes=await fetch('https://pxovbafzqzywazeszvad.supabase.co/functions/v1/osoka-admin-auth',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_kWV0WqKveaA1ilX1cJ0xkA__Vpl_kOq'},body:JSON.stringify({username:cfg.username,password:p})});
     let adminLoginData={};try{adminLoginData=await adminLoginRes.json()}catch(e){}
     if(!adminLoginRes.ok||!adminLoginData.ok||!adminLoginData.token)throw new Error('管理员服务端验证失败，请稍后重试');
