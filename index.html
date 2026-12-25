@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0f1714">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-osoka-note-inline-v28' 'unsafe-eval' https://cdn.jsdelivr.net https://api.bilibili.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-src 'self' https: about: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self' blob:">
-<meta name="app-version" content="2026-12-25-v63">
+<meta name="app-version" content="2026-12-25-v64">
 <link rel="icon" type="image/png" href="icon.png?v=29">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=29">
 <title>Осока的笔记本</title>
@@ -1141,7 +1141,7 @@ body.essay-compose-open #sharedEssayComposer{position:fixed;inset:0;z-index:1000
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2026-12-25 · 17:22 (v63)</div>
+      <div>№ 2026-12-25 · 17:47 (v64)</div>
     </div>
   </div>
 </section>
@@ -3620,13 +3620,18 @@ const AUTH_FILE_NAME='auth.json';
 const LOGIN_DECOY='密码错误，请重新输入';
 function formatOid(n){n=Number(n);if(!Number.isFinite(n)||n<1)return '001';return String(Math.floor(n)).padStart(3,'0')}
 function normalizeOid(v){const raw=String(v??'').trim();if(!/^\d{1,5}$/.test(raw))return '';const n=Number(raw);if(!Number.isFinite(n)||n<1||n>99999)return '';return formatOid(n)}
-let authConfig=null,authSha='',loginStage=1,loginBusy=false,loginAccount=null;
-function requireAdminPassword(actionLabel){
+let authConfig=null,authSha='',loginStage=1,loginBusy=false,loginAccount=null,adminServerSession='',adminServerSessionExp=0;
+async function requireAdminPassword(actionLabel){
   if(guestMode||!authConfig)return false;
   const entered=window.prompt('请输入管理员密码以'+actionLabel);
   if(entered===null)return false;
-  if(String(entered)!==String(authConfig.password||'')){showTopNotice('管理员密码错误','error');return false}
-  return true;
+  try{
+    const res=await fetch('https://pxovbafzqzywazeszvad.supabase.co/functions/v1/osoka-admin-auth',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_kWV0WqKveaA1ilX1cJ0xkA__Vpl_kOq'},body:JSON.stringify({username:authConfig.username,password:String(entered)})});
+    let data={};try{data=await res.json()}catch(e){}
+    if(!res.ok||!data.ok||!data.token){showTopNotice(res.status===401?'管理员密码错误':'管理员验证服务暂时不可用','error');return false}
+    adminServerSession=data.token;adminServerSessionExp=Date.parse(data.expires_at)||(Date.now()+1800000);
+    return true;
+  }catch(e){showTopNotice('管理员验证失败：'+e.message,'error');return false}
 }
 window.osokaRequireAdminPassword=requireAdminPassword;
 function getDeviceId(){
@@ -3861,15 +3866,15 @@ function initAccessMode(){
       msg.textContent='保存中…';authConfig.username=uname;authConfig.password=pwd;authConfig.website=nextSite;await authSave('编辑账号名 / 密码 / 网址');renderAccountUI();msg.textContent='已保存';showTopNotice('登录信息已保存','ok')
     }catch(e){msg.textContent='保存失败：'+e.message}
   });
-  document.querySelectorAll('[data-acct-copy]').forEach(btn=>btn.addEventListener('click',()=>{
+  document.querySelectorAll('[data-acct-copy]').forEach(btn=>btn.addEventListener('click',async()=>{
     const k=btn.dataset.acctCopy;let v='',label='';
     if(k==='oid'){v=byId('acctOid').value;label=' Oid'}
     else if(k==='username'){v=byId('acctUsername').value;label='账号名'}
     else if(k==='password'){v=byId('acctPassword').value;label='密码'}
     else if(k==='website'){v=byId('acctWebsite').value;label='网址'}
-    else if(k==='github'){if(!requireAdminPassword('查看 GitHub Token'))return;v=_openCloudToken();label=' GitHub Token'}
-    else if(k==='deepseek'){if(!requireAdminPassword('查看 DeepSeek API Key'))return;v=_openDeepSeekKey();label=' DeepSeek API Key'}
-    else if(k==='smtp'){if(!requireAdminPassword('查看 SMTP Key'))return;v=_openSmtpKey();label=' SMTP Key'}
+    else if(k==='github'){if(!await requireAdminPassword('查看 GitHub Token'))return;v=_openCloudToken();label=' GitHub Token'}
+    else if(k==='deepseek'){if(!await requireAdminPassword('查看 DeepSeek API Key'))return;v=_openDeepSeekKey();label=' DeepSeek API Key'}
+    else if(k==='smtp'){if(!await requireAdminPassword('查看 SMTP Key'))return;v=_openSmtpKey();label=' SMTP Key'}
     copyPlainText(v,label);
   }));
   byId('acctAvatarPick').addEventListener('click',()=>byId('acctAvatarInput').click());
@@ -4441,11 +4446,11 @@ window.addEventListener('focus',()=>syncTick());
     if(thumb){var art=thumb.closest('[data-shared-essay-id]'),es=art?findSharedEssay(art.dataset.sharedEssayId):null;if(es){var imgs=sharedImagesOf(es),m=imgs[Number(thumb.dataset.sharedMediaOpen)];if(m&&m.src)openLightbox(m.src,m.type)}return}
     function showActionError(text){var el=essayPane==='manage'?sharedEssayManageStatus:sharedEssayStatus;if(el){el.className='hint login-msg bad';el.textContent=text}}
     var adminEdit=e.target.closest('button[data-shared-admin-edit]');
-    if(admin&&adminEdit){if(!window.osokaRequireAdminPassword('修改共享随笔'))return;var ae=findSharedEssay(adminEdit.dataset.sharedAdminEdit);if(ae)fillSharedComposer(ae,'管理员编辑');return}
+    if(admin&&adminEdit){if(!await window.osokaRequireAdminPassword('修改共享随笔'))return;var ae=findSharedEssay(adminEdit.dataset.sharedAdminEdit);if(ae)fillSharedComposer(ae,'管理员编辑');return}
     var adminDel=e.target.closest('button[data-shared-admin-delete]');
     if(admin&&adminDel){
       var ad=findSharedEssay(adminDel.dataset.sharedAdminDelete);if(!ad)return;
-      if(!window.osokaRequireAdminPassword('删除共享随笔'))return;
+      if(!await window.osokaRequireAdminPassword('删除共享随笔'))return;
       if(!confirm('管理员删除这篇共享随笔？删除后由管理员保留7天，期间管理员可恢复。'))return;
       try{var rd=await client.rpc('osoka_admin_essay_delete',{p_token:window._openAdminToken(),p_id:ad.id});if(rd.error)throw rd.error;if(editingSharedId===ad.id)resetSharedComposer();await loadSharedEssays(true);await loadSharedManager(false);if(typeof showTopNotice==='function')showTopNotice('管理员已删除该随笔','ok')}
       catch(err){showActionError('删除失败：'+describeError(err))}
@@ -4467,7 +4472,7 @@ window.addEventListener('focus',()=>syncTick());
     if(edit){
       var es=findSharedEssay(edit.dataset.sharedEssayEdit);if(!es)return;
       if(!admin&&(!memberMode||!currentUserId||es.author_user_id!==currentUserId))return;
-      if(admin&&!window.osokaRequireAdminPassword('修改共享随笔'))return;
+      if(admin&&!await window.osokaRequireAdminPassword('修改共享随笔'))return;
       fillSharedComposer(es,admin?'管理员编辑':(essayPane==='manage'?'我的私密 / 已删除 · 编辑':'正在编辑'));return;
     }
     var del=e.target.closest('button[data-shared-essay-delete]');
@@ -4475,7 +4480,7 @@ window.addEventListener('focus',()=>syncTick());
       var id=del.dataset.sharedEssayDelete;
       try{
         var res;
-        if(admin){if(!window.osokaRequireAdminPassword('删除共享随笔'))return;if(!confirm('管理员删除这篇共享随笔？删除后由管理员保留7天，期间管理员可恢复。'))return;res=await client.rpc('osoka_admin_essay_delete',{p_token:window._openAdminToken(),p_id:id})}
+        if(admin){if(!await window.osokaRequireAdminPassword('删除共享随笔'))return;if(!confirm('管理员删除这篇共享随笔？删除后由管理员保留7天，期间管理员可恢复。'))return;res=await client.rpc('osoka_admin_essay_delete',{p_token:window._openAdminToken(),p_id:id})}
         else{if(!memberMode||!currentUserId)return;if(!confirm('删除这篇随笔？删除后保留7天，期间你和管理员仍可在「我的私密 / 已删除」查看。'))return;res=await client.rpc('osoka_member_delete_essay',{p_id:id})}
         if(res.error)throw res.error;if(editingSharedId===id)resetSharedComposer();await loadSharedEssays(true);await loadSharedManager(false);
         if(typeof showTopNotice==='function')showTopNotice(admin?'管理员已删除该随笔':'随笔已删除，保留7天','ok');
