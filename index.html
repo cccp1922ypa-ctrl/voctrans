@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0f1714">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-osoka-note-inline-v28' 'unsafe-eval' https://cdn.jsdelivr.net https://api.bilibili.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-src 'self' https: about: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self' blob:">
-<meta name="app-version" content="2026-12-25-v60">
+<meta name="app-version" content="2026-12-25-v61">
 <link rel="icon" type="image/png" href="icon.png?v=29">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=29">
 <title>Осока的笔记本</title>
@@ -548,6 +548,9 @@ body.guest-mode #aiBalanceBox{display:none!important}
 .chat-unread-dot{position:absolute;top:6px;right:34px;width:10px;height:10px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 2px var(--surface-2)}
 .chat-user-row{display:flex;align-items:center;gap:9px;width:100%;text-align:left}
 .chat-user-row img{width:34px;height:34px;border-radius:50%;object-fit:cover}
+.chat-avatar-wrap{position:relative;display:inline-flex;flex:0 0 auto}
+.chat-avatar-dot{position:absolute;top:-2px;right:-2px;width:10px;height:10px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 2px var(--surface-2);display:none}
+.chat-user-row.has-unread .chat-avatar-dot{display:block}
 .chat-messages{display:flex;flex-direction:column;gap:8px;max-height:50vh;overflow:auto;padding:8px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px;background:var(--surface-2)}
 .chat-msg{max-width:82%;padding:8px 10px;border-radius:10px;border:1px solid var(--border);white-space:pre-wrap;word-break:break-word}
 .chat-msg.mine{align-self:flex-end;background:var(--mint-focus)}
@@ -1138,7 +1141,7 @@ body.essay-compose-open #sharedEssayComposer{position:fixed;inset:0;z-index:1000
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2026-12-25 · 17:15 (v60)</div>
+      <div>№ 2026-12-25 · 17:17 (v61)</div>
     </div>
   </div>
 </section>
@@ -4503,22 +4506,39 @@ window.addEventListener('focus',()=>syncTick());
     setInterval(function(){if(document.hidden||typeof activeView==='undefined'||activeView!=='essays'||sharedSaving)return;refreshSharedEssays(true).catch(function(){})},5000);
   }
   var allUsersList=$('allUsersList'),allUsersStatus=$('allUsersStatus'),allUsersCount=$('allUsersCount'),allUsersRefresh=$('allUsersRefresh');
-  var ADMIN_CHAT_ID='00000000-0000-4000-8000-000000000001',chatUid='',chatPeers=[],chatPeer='',chatPoll=null,chatUnreadShown=0;
+  var ADMIN_CHAT_ID='00000000-0000-4000-8000-000000000001',chatUid='',chatPeers=[],chatPeer='',chatPoll=null,chatUnreadShown=0,chatUnreadBySender={};
   var chatStatusEl=$('chatStatus'),chatUserList=$('chatUserList'),chatConversation=$('chatConversation'),chatWithTitle=$('chatWithTitle'),chatMessagesEl=$('chatMessages'),chatInputEl=$('chatInput'),chatSendBtn=$('chatSend');
   function chatUpdateBadge(){
     var n=Number(window.osokaChatUnread)||0;if(n===chatUnreadShown)return;chatUnreadShown=n;if(typeof renderHome==='function')renderHome();
   }
   async function chatRefreshUnread(){
     if(!chatUid)return;
-    try{if(sharedAdminMode()){var ar=await client.rpc('osoka_admin_chat_unread',{p_token:window._openAdminToken()});if(!ar.error){window.osokaChatUnread=Number(ar.data)||0;chatUpdateBadge()}}else{var r=await client.from('chat_messages').select('id',{count:'exact',head:true}).eq('recipient_id',chatUid).is('read_at',null);if(!r.error){window.osokaChatUnread=Number(r.count)||0;chatUpdateBadge()}}}catch(e){}
+    try{
+      var rows=[],total=0;
+      if(sharedAdminMode()){
+        var ar=await client.rpc('osoka_admin_chat_list',{p_token:window._openAdminToken()});if(ar.error)return;
+        rows=(ar.data||[]).filter(function(m){return m.recipient_id===chatUid&&!m.read_at});
+        var ur=await client.rpc('osoka_admin_chat_unread',{p_token:window._openAdminToken()});total=ur.error?rows.length:(Number(ur.data)||rows.length);
+      }else{
+        var r=await client.from('chat_messages').select('sender_id',{count:'exact'}).eq('recipient_id',chatUid).is('read_at',null).limit(1000);if(r.error)return;
+        rows=r.data||[];total=Number(r.count)||rows.length;
+      }
+      var map={};rows.forEach(function(m){if(m.sender_id!==chatUid)map[m.sender_id]=(map[m.sender_id]||0)+1});
+      chatUnreadBySender=map;window.osokaChatUnread=total;chatUpdateBadge();chatPaintUnreadDots();
+    }catch(e){}
+  }
+  function chatPaintUnreadDots(){
+    if(!chatUserList)return;
+    chatUserList.querySelectorAll('button[data-chat-peer]').forEach(function(b){var has=Number(chatUnreadBySender[b.dataset.chatPeer]||0)>0;b.classList.toggle('has-unread',has);if(has)b.setAttribute('aria-label',(b.textContent.trim()||'用户')+'，有未读消息');else b.removeAttribute('aria-label')});
   }
   function chatRenderPeers(){
     if(!chatUserList)return;
     if(!chatPeers.length){chatUserList.innerHTML='<div class="hint">还没有其他已注册用户。</div>';return}
     chatUserList.innerHTML=chatPeers.map(function(p){
       var av=p.avatar||'icon.png?v=29',name=p.username||'用户',oid=oidText(p.oid);
-      return '<button type="button" class="chat-user-row" data-chat-peer="'+esc(p.user_id)+'"><img src="'+esc(av)+'" alt=""><span><strong>'+esc(name)+'</strong> <span class="hint">Oid '+esc(oid)+'</span></span></button>';
+      return '<button type="button" class="chat-user-row" data-chat-peer="'+esc(p.user_id)+'"><span class="chat-avatar-wrap"><img src="'+esc(av)+'" alt=""><span class="chat-avatar-dot" aria-label="有未读消息"></span></span><span><strong>'+esc(name)+'</strong> <span class="hint">Oid '+esc(oid)+'</span></span></button>';
     }).join('');
+    chatPaintUnreadDots();
   }
   async function chatLoadPeers(){
     if(!chatUid)return;
@@ -4550,7 +4570,7 @@ window.addEventListener('focus',()=>syncTick());
   function chatSetSession(s){
     var uid=sharedAdminMode()?ADMIN_CHAT_ID:(s&&s.user?s.user.id:'');
     if(uid===chatUid&&uid)return;
-    chatUid=uid;chatPeer='';window.osokaChatUnread=0;chatUnreadShown=0;
+    chatUid=uid;chatPeer='';window.osokaChatUnread=0;chatUnreadShown=0;chatUnreadBySender={};
     if(chatConversation)chatConversation.hidden=true;if(chatMessagesEl)chatMessagesEl.innerHTML='';if(chatStatusEl)chatStatusEl.textContent='';
     if(typeof renderHome==='function')renderHome();
     if(!uid){if(chatUserList)chatUserList.innerHTML='';return}
