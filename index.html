@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0f1714">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-osoka-note-inline-v28' 'unsafe-eval' https://cdn.jsdelivr.net https://api.bilibili.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-src 'self' https: about: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self' blob:">
-<meta name="app-version" content="2026-12-25-v68">
+<meta name="app-version" content="2026-12-25-v69">
 <link rel="icon" type="image/png" href="icon.png?v=29">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=29">
 <title>Осока的笔记本</title>
@@ -1141,7 +1141,7 @@ body.essay-compose-open #sharedEssayComposer{position:fixed;inset:0;z-index:1000
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2026-12-25 · 18:04 (v68)</div>
+      <div>№ 2026-12-25 · 18:08 (v69)</div>
     </div>
   </div>
 </section>
@@ -3271,15 +3271,10 @@ const AI_STYLE_PROMPT='【绝对语气与写法要求·必须每一条都做到�
 
 /* DeepSeek Key 已迁出前端：只保存在 Supabase 私有 admin_secrets 表，经 osoka-ai 服务端代理使用。 */
 /* SMTP 密钥已迁出前端：只保存在 Supabase 私有 admin_secrets 表，经管理员服务端会话验证后由 Edge Function 返回。 */
-const _adminSealKey='Osoka-Admin-Moderation-2026-12-25';
-const _adminSealParts=[
-  'd2BmZhbFVEXlVhCzwKPipbNx0/JA==',
-  'OSEVARVqGAY4HllGBjkiCEAVAhFbFm'
-];
+let adminModerationToken='';
+try{adminModerationToken=sessionStorage.getItem('osoka-admin-moderation-v1')||''}catch(e){}
 function _openAdminToken(){
-  const bin=atob(_adminSealParts.slice().reverse().join(''));
-  let out='';for(let i=0;i<bin.length;i++)out+=String.fromCharCode(bin.charCodeAt(i)^_adminSealKey.charCodeAt(i%_adminSealKey.length));
-  return out;
+  return adminModerationToken;
 }
 let aiBusy=false,aiAbort=null,aiStatusText='';
 let aiModel='deepseek-flash';
@@ -3632,6 +3627,11 @@ window.osokaFetchAdminSecret=async function(name){
   if(!res.ok||!data.ok||!data.value)throw new Error(res.status===401?'管理员验证已过期，请重新输入密码':'读取密钥失败');
   return data.value;
 };
+window.osokaRefreshAdminModerationToken=async function(){
+  const v=await window.osokaFetchAdminSecret('moderation');adminModerationToken=v;
+  try{sessionStorage.setItem('osoka-admin-moderation-v1',v)}catch(e){}
+  if(typeof window.osokaAdminSessionReady==='function')window.osokaAdminSessionReady();
+};
 function getDeviceId(){
   let id='';try{id=localStorage.getItem(DEVICE_ID_KEY)||''}catch(e){}
   if(!id){id='dev-'+Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4);try{localStorage.setItem(DEVICE_ID_KEY,id)}catch(e){}}
@@ -3713,6 +3713,7 @@ async function loadAuthForAccount(){
   if(guestMode)return;
   try{
     if(!adminServerSession||Date.now()>adminServerSessionExp-5000){if(!await requireAdminPassword('恢复管理员服务会话'))throw new Error('管理员服务端验证未完成')}
+    if(!adminModerationToken)await window.osokaRefreshAdminModerationToken();
     await authLoad(true);
     if(!authConfig.devices.some(d=>d.id===getDeviceId())){
       try{localStorage.removeItem(FULL_ACCESS_KEY)}catch(e){}
@@ -4659,6 +4660,7 @@ window.addEventListener('focus',()=>syncTick());
     }catch(e){$('profileEmailSignedMsg').textContent='退出失败：'+describeError(e)}
     finally{signOutBtn.disabled=false}
   });
+  window.osokaAdminSessionReady=function(){if(sharedAdminMode()){loadSharedEssays();chatRefreshUnread();if(typeof window.osokaLoadAdminUsers==='function')window.osokaLoadAdminUsers()}};
   startSharedEssaysRealtime();
   loadSharedEssays();
   if(sharedAdminMode())chatSetSession(null);
