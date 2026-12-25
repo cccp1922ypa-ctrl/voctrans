@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0f1714">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-osoka-note-inline-v28' 'unsafe-eval' https://cdn.jsdelivr.net https://api.bilibili.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-src 'self' https: about: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self' blob:">
-<meta name="app-version" content="2026-12-25-v53">
+<meta name="app-version" content="2026-12-25-v54">
 <link rel="icon" type="image/png" href="icon.png?v=29">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=29">
 <title>Осока的笔记本</title>
@@ -1138,7 +1138,7 @@ body.essay-compose-open #sharedEssayComposer{position:fixed;inset:0;z-index:1000
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2026-12-25 · 14:26 (v53)</div>
+      <div>№ 2026-12-25 · 14:45 (v54)</div>
     </div>
   </div>
 </section>
@@ -3998,6 +3998,19 @@ window.addEventListener('focus',()=>syncTick());
     if(!/^[a-z][a-z0-9+.-]*:/i.test(v))v='https://'+v;
     try{var u=new URL(v);if(u.protocol!=='http:'&&u.protocol!=='https:')return '';return u.href}catch(e){return ''}
   }
+  function memberDataUrlBlob(dataUrl){
+    var parts=String(dataUrl).split(','),mime=(/data:([^;]+)/.exec(parts[0])||[])[1]||'application/octet-stream',raw=atob(parts[1]||''),bytes=new Uint8Array(raw.length);
+    for(var i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);return new Blob([bytes],{type:mime});
+  }
+  async function uploadMemberMediaIfNeeded(kind,item){
+    if(!memberMode||!currentUserId||item.storagePath||!/^data:/.test(String(item.dataUrl||'')))return;
+    var blob=memberDataUrlBlob(item.dataUrl),ext=(blob.type.split('/')[1]||'bin').split(';')[0].replace(/[^a-zA-Z0-9]/g,'').replace('jpeg','jpg'),path=currentUserId+'/'+kind+'/'+item.id+'.'+ext;
+    var up=await client.storage.from('member-media').upload(path,blob,{contentType:blob.type,upsert:true});if(up.error)throw up.error;item.storagePath=path;
+  }
+  async function signedMemberMedia(paths){
+    if(!paths.length)return{};
+    var res=await client.storage.from('member-media').createSignedUrls(paths,604800);if(res.error)throw res.error;var map={};(res.data||[]).forEach(function(x){if(x.path&&x.signedUrl)map[x.path]=x.signedUrl});return map;
+  }
   function renderProfile(p){
     currentProfile=p||null;
     if(!p)return;
@@ -4072,6 +4085,15 @@ window.addEventListener('focus',()=>syncTick());
         if(wr.error)throw wr.error;
         data=wr.data.data;
       }
+      var prq=await client.from('member_photos').select('legacy_id,name,caption,note,tags,media_type,source,storage_path,created_at').eq('user_id',uid).order('created_at',{ascending:false});
+      var frq=await client.from('member_files').select('legacy_id,name,mime_type,size,storage_path,created_at').eq('user_id',uid).order('created_at',{ascending:false});
+      var srq=await client.from('member_sketches').select('legacy_id,title,storage_path,created_at,updated_at').eq('user_id',uid).order('created_at',{ascending:false});
+      if(prq.error||frq.error||srq.error)throw(prq.error||frq.error||srq.error);
+      var photosRows=prq.data||[],filesRows=frq.data||[],sketchRows=srq.data||[];
+      var signPaths=[].concat(photosRows.map(function(x){return x.storage_path}),filesRows.map(function(x){return x.storage_path}),sketchRows.map(function(x){return x.storage_path})),signed=await signedMemberMedia(signPaths);
+      if(photosRows.length||!(data.photos||[]).length)data.photos=photosRows.map(function(x){return{id:x.legacy_id||x.storage_path.split('/').pop().replace(/\.[^.]+$/,''),name:x.name||'',caption:x.caption||'',note:x.note||x.caption||'',tags:x.tags||[],mediaType:x.media_type||'image',source:x.source||'upload',createdAt:x.created_at,dataUrl:signed[x.storage_path]||'',storagePath:x.storage_path}});
+      if(filesRows.length||!(data.files||[]).length)data.files=filesRows.map(function(x){return{id:x.legacy_id||x.storage_path.split('/').pop().replace(/\.[^.]+$/,''),name:x.name||'未命名文件',type:x.mime_type||'application/octet-stream',size:Number(x.size)||0,createdAt:x.created_at,dataUrl:signed[x.storage_path]||'',storagePath:x.storage_path}});
+      if(sketchRows.length||!(data.sketches||[]).length)data.sketches=sketchRows.map(function(x){return{id:x.legacy_id||x.storage_path.split('/').pop().replace(/\.[^.]+$/,''),title:x.title||'',createdAt:x.created_at,updatedAt:x.updated_at||x.created_at,dataUrl:signed[x.storage_path]||'',storagePath:x.storage_path}});
       if(seq!==memberLoadSeq)return;
       memberMode=true;document.body.classList.add('member-mode');memberLoaded=true;
       if(typeof applyMemberWorkspaceData!=='function')throw new Error('空间渲染组件未就绪');
@@ -4105,6 +4127,19 @@ window.addEventListener('focus',()=>syncTick());
       var ex=await client.from('member_todos').select('legacy_id').eq('user_id',uid);if(ex.error)throw ex.error;
       var keepIds=new Set(todoRows.map(function(t){return t.legacy_id})),stale=(ex.data||[]).map(function(t){return t.legacy_id}).filter(function(id){return id&&!keepIds.has(id)});
       if(stale.length){var td=await client.from('member_todos').delete().eq('user_id',uid).in('legacy_id',stale);if(td.error)throw td.error}
+      for(var p of (snap.photos||[]))await uploadMemberMediaIfNeeded('photos',p);
+      for(var sf of (snap.files||[]))await uploadMemberMediaIfNeeded('files',sf);
+      for(var sk of (snap.sketches||[]))await uploadMemberMediaIfNeeded('sketches',sk);
+      var photoRows=(snap.photos||[]).filter(function(p){return !!p.storagePath}).map(function(p){return{user_id:uid,legacy_id:String(p.id),name:p.name||'',caption:p.caption||'',note:p.note||p.caption||'',tags:Array.isArray(p.tags)?p.tags:[],media_type:p.mediaType||'image',source:p.source||'upload',storage_path:p.storagePath,created_at:p.createdAt||nowIso,updated_at:nowIso}});
+      var fileRows=(snap.files||[]).filter(function(f){return !!f.storagePath}).map(function(f){return{user_id:uid,legacy_id:String(f.id),name:f.name||'未命名文件',mime_type:f.type||'application/octet-stream',size:Number(f.size)||0,storage_path:f.storagePath,created_at:f.createdAt||nowIso}});
+      var sketchRowsSave=(snap.sketches||[]).filter(function(s){return !!s.storagePath}).map(function(s){return{user_id:uid,legacy_id:String(s.id),title:s.title||'',storage_path:s.storagePath,created_at:s.createdAt||nowIso,updated_at:s.updatedAt||s.createdAt||nowIso}});
+      for(var mp of [['member_photos',photoRows],['member_files',fileRows],['member_sketches',sketchRowsSave]]){
+        var mtab=mp[0],mrows=mp[1];if(mrows.length){var ur=await client.from(mtab).upsert(mrows,{onConflict:'user_id,legacy_id'});if(ur.error)throw ur.error}
+        var ee=await client.from(mtab).select('legacy_id').eq('user_id',uid);if(ee.error)throw ee.error;
+        var mk=new Set(mrows.map(function(x){return x.legacy_id})),mm=(ee.data||[]).map(function(x){return x.legacy_id}).filter(function(id){return id&&!mk.has(id)});
+        if(mm.length){var md=await client.from(mtab).delete().eq('user_id',uid).in('legacy_id',mm);if(md.error)throw md.error}
+      }
+      ['photos','files','sketches'].forEach(function(k){snap[k]=(snap[k]||[]).map(function(x){var c=Object.assign({},x);delete c.dataUrl;return c})});
       var res=await client.from('member_workspaces').upsert({user_id:uid,data:snap,updated_at:new Date().toISOString()},{onConflict:'user_id'});
       if(res.error)throw res.error;
       if(uid===currentUserId)setMemberWsStatus('独立空间已保存 '+new Date().toLocaleTimeString('zh-CN',{hour12:false}),'good');
