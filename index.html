@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0f1714">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-osoka-note-inline-v28' 'unsafe-eval' https://cdn.jsdelivr.net https://api.bilibili.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-src 'self' https: about: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self' blob:">
-<meta name="app-version" content="2026-12-25-v51">
+<meta name="app-version" content="2026-12-25-v52">
 <link rel="icon" type="image/png" href="icon.png?v=29">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=29">
 <title>Осока的笔记本</title>
@@ -1138,7 +1138,7 @@ body.essay-compose-open #sharedEssayComposer{position:fixed;inset:0;z-index:1000
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2026-12-25 · 14:17 (v51)</div>
+      <div>№ 2026-12-25 · 14:23 (v52)</div>
     </div>
   </div>
 </section>
@@ -4328,9 +4328,17 @@ window.addEventListener('focus',()=>syncTick());
   if(authorProfileClose)authorProfileClose.addEventListener('click',closeAuthorProfile);
   if(authorProfileModal)authorProfileModal.addEventListener('click',function(e){if(e.target===authorProfileModal)closeAuthorProfile()});
   if(sharedEssayPickMedia&&sharedEssayMediaInput)sharedEssayPickMedia.addEventListener('click',function(){sharedEssayMediaInput.click()});
+  async function uploadSharedMedia(item){
+    if(!memberMode||!currentUserId)return item;
+    var blob=await (await fetch(item.src)).blob(),mime=blob.type||(item.type==='video'?'video/mp4':item.type==='gif'?'image/gif':'image/jpeg');
+    var ext=mime.split('/')[1].split(';')[0].replace('jpeg','jpg').replace('quicktime','mov'),path=currentUserId+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,10)+'.'+ext;
+    var up=await client.storage.from('essay-media').upload(path,blob,{contentType:mime,upsert:false});if(up.error)throw up.error;
+    var pub=client.storage.from('essay-media').getPublicUrl(path);if(!pub||!pub.data||!pub.data.publicUrl)throw new Error('未取得媒体地址');
+    return{type:item.type,src:pub.data.publicUrl};
+  }
   if(sharedEssayMediaInput)sharedEssayMediaInput.addEventListener('change',async function(e){
     var picked=Array.from(e.target.files||[]);e.target.value='';
-    for(var f of picked){if(sharedMedia.length>=12){alert('每篇共享随笔最多 12 个媒体文件。');break}try{sharedMedia.push(await mediaFromUpload(f,1600))}catch(err){alert('媒体处理失败：'+err.message)}}
+    for(var f of picked){if(sharedMedia.length>=12){alert('每篇共享随笔最多 12 个媒体文件。');break}try{sharedMedia.push(await uploadSharedMedia(await mediaFromUpload(f,1600)))}catch(err){alert('媒体处理失败：'+err.message)}}
     renderSharedMediaPreview();
   });
   if(sharedEssayMediaPreview)sharedEssayMediaPreview.addEventListener('click',function(e){
