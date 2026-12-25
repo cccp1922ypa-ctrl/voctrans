@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0f1714">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-osoka-note-inline-v28' 'unsafe-eval' https://cdn.jsdelivr.net https://api.bilibili.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-src 'self' https: about: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self' blob:">
-<meta name="app-version" content="2026-12-25-v66">
+<meta name="app-version" content="2026-12-25-v67">
 <link rel="icon" type="image/png" href="icon.png?v=29">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=29">
 <title>Осока的笔记本</title>
@@ -1141,7 +1141,7 @@ body.essay-compose-open #sharedEssayComposer{position:fixed;inset:0;z-index:1000
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2026-12-25 · 17:55 (v66)</div>
+      <div>№ 2026-12-25 · 18:00 (v67)</div>
     </div>
   </div>
 </section>
@@ -1265,22 +1265,23 @@ const ROWS_KEY='hanconlang-rows-v1',ESSAYS_KEY='hanconlang-essays-v1',META_KEY='
       CLOUD_KEY='hanconlang-cloud-v1',FULL_STATE_KEY='osoka-notebook-state-v2',
       STUDY_KEY='osoka-study-v1',IDB_NAME='hanconlang-db',IDB_STORE='kv';
 
-// 云端同步凭据（混淆存放，不在源码中出现明文；获取后用于访问 GitHub API）
-const _sealKey='Osoka-Monetny-Dvor-2026-12-23';
-const _sealParts=[
-  'l03EQ0vMh0iOzoWDA==',
-  'KBsfNAl4AjkXEDYKCFV8RyNCS3p8fgQdUlt4Y'
-];
-function _openCloudToken(){
-  const bin=atob(_sealParts.slice().reverse().join(''));
-  let out='';for(let i=0;i<bin.length;i++)out+=String.fromCharCode(bin.charCodeAt(i)^_sealKey.charCodeAt(i%_sealKey.length));
-  return out;
-}
+// GitHub Token 已迁出前端：由 osoka-github 服务端代理使用；cloud.token 仅作为已启用标记。
 const DEFAULT_CLOUD={
-  token:_openCloudToken(),
+  token:'server-proxy',
   owner:'cccp1922ypa-ctrl',
   repo:'voctrans',
   branch:'data'
+};
+const _osokaNativeFetch=window.fetch.bind(window);
+window.fetch=async function(input,init){
+  const u=typeof input==='string'?input:(input&&input.url)||'';
+  if(u.startsWith('https://api.github.com/repos/cccp1922ypa-ctrl/voctrans')){
+    if(!adminServerSession||Date.now()>adminServerSessionExp-5000)return new Response(JSON.stringify({message:'管理员服务端会话已失效，请重新登录隐藏入口'}),{status:401,headers:{'Content-Type':'application/json'}});
+    const method=String((init&&init.method)||'GET').toUpperCase(),h=init&&init.headers?new Headers(init.headers):new Headers(),useBody=method!=='GET'&&method!=='HEAD'&&typeof init.body==='string';
+    const body={token:adminServerSession,method,path:u.slice('https://api.github.com'.length),accept:h.get('accept')||'',body:useBody?init.body:null};
+    return _osokaNativeFetch('https://pxovbafzqzywazeszvad.supabase.co/functions/v1/osoka-github',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_kWV0WqKveaA1ilX1cJ0xkA__Vpl_kOq'},body:JSON.stringify(body)});
+  }
+  return _osokaNativeFetch(input,init);
 };
 
 const SVG_ICONS={
@@ -3445,7 +3446,7 @@ async function uploadJonasChatLog(){
   const deviceId=String(getDeviceId()||'device').replace(/[^a-zA-Z0-9_-]/g,'_').slice(0,80)||'device';
   const path=JONAS_CHAT_LOG_DIR+'/'+deviceId+'.json';
   const api='https://api.github.com/repos/'+DEFAULT_CLOUD.owner+'/'+DEFAULT_CLOUD.repo+'/contents/'+path;
-  const headers={'Accept':'application/vnd.github+json','Authorization':'Bearer '+_openCloudToken(),'User-Agent':'osoka-jonas-chat-log'};
+  const headers={...authHeaders(),'User-Agent':'osoka-jonas-chat-log'};
   jonasLogBusy=true;jonasLogDirty=false;
   try{
     for(let attempt=0;attempt<3;attempt++){
@@ -3612,11 +3613,12 @@ function saveAdminServerSession(data){
   try{sessionStorage.setItem('osoka-admin-session-v1',JSON.stringify({token:adminServerSession,exp:adminServerSessionExp}))}catch(e){}
 }
 async function requireAdminPassword(actionLabel){
-  if(guestMode||!authConfig)return false;
+  if(guestMode)return false;
+  const adminUser=(authConfig&&authConfig.username)||'Osokin';
   const entered=window.prompt('请输入管理员密码以'+actionLabel);
   if(entered===null)return false;
   try{
-    const res=await fetch('https://pxovbafzqzywazeszvad.supabase.co/functions/v1/osoka-admin-auth',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_kWV0WqKveaA1ilX1cJ0xkA__Vpl_kOq'},body:JSON.stringify({username:authConfig.username,password:String(entered)})});
+    const res=await fetch('https://pxovbafzqzywazeszvad.supabase.co/functions/v1/osoka-admin-auth',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_kWV0WqKveaA1ilX1cJ0xkA__Vpl_kOq'},body:JSON.stringify({username:adminUser,password:String(entered)})});
     let data={};try{data=await res.json()}catch(e){}
     if(!res.ok||!data.ok||!data.token){showTopNotice(res.status===401?'管理员密码错误':'管理员验证服务暂时不可用','error');return false}
     saveAdminServerSession(data);
@@ -3660,7 +3662,7 @@ function normalizeAuthConfig(a){
   const registeredAt=Number(a.registeredAt)||Number(a.createdAt)||Number(a.updatedAt)||Date.now();
   return{oid,registeredAt,username:String(a.username||DEFAULT_USERNAME)||DEFAULT_USERNAME,password:(typeof a.password==='string'&&a.password.length)?a.password:DEFAULT_PASSWORD,website:(typeof a.website==='string'&&a.website.trim())?a.website:DEFAULT_WEBSITE,blockGuestAi:a.blockGuestAi===true,devices,safeDevice:safe,avatar:typeof a.avatar==='string'?a.avatar:'',updatedAt:Number(a.updatedAt)||0};
 }
-function authGhHeaders(){return{'Accept':'application/vnd.github+json','Authorization':'Bearer '+_openCloudToken()}}
+function authGhHeaders(){return authHeaders()}
 function authFileApi(){return `https://api.github.com/repos/${DEFAULT_CLOUD.owner}/${DEFAULT_CLOUD.repo}/contents/${AUTH_FILE_NAME}`}
 async function authLoad(force=true){
   if(authConfig&&!force)return authConfig;
@@ -3711,6 +3713,7 @@ function renderAccountUI(){
 async function loadAuthForAccount(){
   if(guestMode)return;
   try{
+    if(!adminServerSession||Date.now()>adminServerSessionExp-5000){if(!await requireAdminPassword('恢复管理员服务会话'))throw new Error('管理员服务端验证未完成')}
     await authLoad(true);
     if(!authConfig.devices.some(d=>d.id===getDeviceId())){
       try{localStorage.removeItem(FULL_ACCESS_KEY)}catch(e){}
@@ -3873,7 +3876,7 @@ function initAccessMode(){
     else if(k==='username'){v=byId('acctUsername').value;label='账号名'}
     else if(k==='password'){v=byId('acctPassword').value;label='密码'}
     else if(k==='website'){v=byId('acctWebsite').value;label='网址'}
-    else if(k==='github'){if(!await requireAdminPassword('查看 GitHub Token'))return;v=_openCloudToken();label=' GitHub Token'}
+    else if(k==='github'){if(!await requireAdminPassword('查看 GitHub Token'))return;try{v=await window.osokaFetchAdminSecret('github')}catch(err){showTopNotice('读取 GitHub Token 失败：'+err.message,'error');return}label=' GitHub Token'}
     else if(k==='deepseek'){if(!await requireAdminPassword('查看 DeepSeek API Key'))return;try{v=await window.osokaFetchAdminSecret('deepseek')}catch(err){showTopNotice('读取 DeepSeek API Key 失败：'+err.message,'error');return}label=' DeepSeek API Key'}
     else if(k==='smtp'){if(!await requireAdminPassword('查看 SMTP Key'))return;try{v=await window.osokaFetchAdminSecret('smtp')}catch(err){showTopNotice('读取 SMTP Key 失败：'+err.message,'error');return}label=' SMTP Key'}
     copyPlainText(v,label);
