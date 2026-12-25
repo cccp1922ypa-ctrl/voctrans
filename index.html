@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0f1714">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-osoka-note-inline-v28' 'unsafe-eval' https://cdn.jsdelivr.net https://api.bilibili.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-src 'self' https: about: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self' blob:">
-<meta name="app-version" content="2026-12-25-v55">
+<meta name="app-version" content="2026-12-25-v56">
 <link rel="icon" type="image/png" href="icon.png?v=29">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=29">
 <title>Осока的笔记本</title>
@@ -1138,7 +1138,7 @@ body.essay-compose-open #sharedEssayComposer{position:fixed;inset:0;z-index:1000
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2026-12-25 · 14:57 (v55)</div>
+      <div>№ 2026-12-25 · 15:08 (v56)</div>
     </div>
   </div>
 </section>
@@ -4007,10 +4007,18 @@ window.addEventListener('focus',()=>syncTick());
     var blob=memberDataUrlBlob(item.dataUrl),ext=(blob.type.split('/')[1]||'bin').split(';')[0].replace(/[^a-zA-Z0-9]/g,'').replace('jpeg','jpg'),path=currentUserId+'/'+kind+'/'+item.id+'.'+ext;
     var up=await client.storage.from('member-media').upload(path,blob,{contentType:blob.type,upsert:true});if(up.error)throw up.error;item.storagePath=path;
   }
+  var memberSignedAt=0;
   async function signedMemberMedia(paths){
     if(!paths.length)return{};
-    var res=await client.storage.from('member-media').createSignedUrls(paths,604800);if(res.error)throw res.error;var map={};(res.data||[]).forEach(function(x){if(x.path&&x.signedUrl)map[x.path]=x.signedUrl});return map;
+    var res=await client.storage.from('member-media').createSignedUrls(paths,604800);if(res.error)throw res.error;var map={};(res.data||[]).forEach(function(x){if(x.path&&x.signedUrl)map[x.path]=x.signedUrl});memberSignedAt=Date.now();return map;
   }
+  async function refreshMemberSignedMediaUrls(){
+    if(!memberMode||!currentUserId||memberSaving||!memberSignedAt||Date.now()-memberSignedAt<6*86400000)return;
+    var items=[].concat(photos||[],files||[],sketches||[]).filter(function(x){return !!x.storagePath}),paths=items.map(function(x){return x.storagePath});if(!paths.length)return;
+    try{var map=await signedMemberMedia(paths);items.forEach(function(x){if(map[x.storagePath])x.dataUrl=map[x.storagePath]});renderPhotos();renderFiles();renderSketches()}catch(e){}
+  }
+  setInterval(refreshMemberSignedMediaUrls,6*3600000);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)refreshMemberSignedMediaUrls()});
   function renderProfile(p){
     currentProfile=p||null;
     if(!p)return;
