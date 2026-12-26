@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0f1714">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-osoka-note-inline-v28' 'unsafe-eval' https://cdn.jsdelivr.net https://api.bilibili.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-src 'self' https: about: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self' blob:">
-<meta name="app-version" content="2026-12-26-v78">
+<meta name="app-version" content="2026-12-26-v79">
 <link rel="icon" type="image/png" href="icon.png?v=29">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=29">
 <title>Осока的笔记本</title>
@@ -1147,14 +1147,18 @@ body.essay-compose-open #sharedEssayComposer{position:fixed;inset:0;z-index:1000
         <input type="checkbox" id="settingBlockGuestAi">
         <span>禁止未登录用户使用 AI 助手</span>
       </label>
-      <div class="hint">开启后，未解锁的访问者在首页看不到 AI 助手，也无法打开 AI 页面；仅完整登录后可修改。设置保存在账号云端配置中，跨设备生效。</div>
+      <label class="settings-row" style="cursor:pointer">
+        <input type="checkbox" id="settingBlockAllAi">
+        <span>禁止所有用户使用 AI 助手</span>
+      </label>
+      <div class="hint">第一项只限制未登录访客；第二项开启后，管理员和普通会员也都看不到、用不了 AI 助手。仅完整登录后可修改。设置保存在账号云端配置中，跨设备生效。</div>
     </div>
 
     <div class="settings-signature">
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2026-12-26 · 23:45 (v78)</div>
+      <div>№ 2026-12-26 · 23:54 (v79)</div>
     </div>
   </div>
 </section>
@@ -1332,7 +1336,7 @@ let aiMessages=[];
 let featureOrder=DEFAULT_ORDER.slice();
 let allowedUps=[],videos=[],currentVideoId='',videoMode=0;
 let studyState={month:'',quotes:[],lastCheck:'',index:0,lastChannel:''};
-let settings=defaultSettings();let guestAiBlocked=true;
+let settings=defaultSettings();let guestAiBlocked=true,allAiBlocked=false;
 let activeView='home';
 let filter='',editingEssayId=null,essayDraftImages=[],prevPersistedStr='',persistTimer=null;
 let photoQuery='',photoTagFilter='',editingPhotoId=null;
@@ -1605,10 +1609,11 @@ function applyAppearance(){
   applyZoomLock();applyMusicSettings();
 }
 
+function isAiAllowed(){if(allAiBlocked)return false;if(isAiBlockedForViewer())return false;if(!guestMode)return true;if(memberMode)return true;return !guestAiBlocked}
 function renderHome(){
   const grid=document.getElementById('homeGrid');
   grid.innerHTML=featureOrder.filter(id=>{
-    if(id==='ai'&&isAiBlockedForViewer())return false;
+    if(id==='ai'&&!isAiAllowed())return false;
     if(!guestMode)return true;
     if(id==='ai'&&memberMode)return true;
     if(GUEST_FEATURE_IDS.includes(id))return !(id==='ai'&&guestAiBlocked);
@@ -1662,7 +1667,10 @@ function setAiPageLock(active){
   }
 }
 function showView(name){
-  if(name==='ai'&&isAiBlockedForViewer()){name='home';showTopNotice('当前账号已被禁止使用 AI 助手','warn')}
+  if(name==='ai'&&!isAiAllowed()){
+    const blockMsg=allAiBlocked?'管理员已禁止所有用户使用 AI 助手':(isAiBlockedForViewer()?'当前账号已被禁止使用 AI 助手':'未登录用户暂不可使用 AI 助手');
+    if(typeof showTopNotice==='function')showTopNotice(blockMsg,'warn');name='home';
+  }
   const memberAllowed=memberMode&&(MEMBER_FEATURE_IDS.includes(name)||name==='ai');
   if(guestMode&&!memberAllowed&&(!GUEST_VIEW_IDS.includes(name)||(name==='ai'&&guestAiBlocked)))name='home';
   if(name!=='video')exitVideoFullscreenIfNeeded();
@@ -2805,6 +2813,7 @@ function renderSettingsUI(){
   if(fw)fw.value=settings.fontWeight;
   if(lz)lz.checked=settings.lockZoom;
   const bga=document.getElementById('settingBlockGuestAi');if(bga)bga.checked=!!(authConfig&&authConfig.blockGuestAi);
+  const baa=document.getElementById('settingBlockAllAi');if(baa)baa.checked=!!(authConfig&&authConfig.blockAllAi);
   const ws=document.getElementById('settingWordScope');if(ws)ws.value=settings.wordScope||'both';
   document.querySelectorAll('#accentSwatches .accent-swatch').forEach(btn=>btn.classList.toggle('active',btn.dataset.accent===settings.accent));
   const prev=document.getElementById('bgPreview');
@@ -3318,8 +3327,8 @@ window.osokaRefreshAiBlockList=async function(){
     const res=await fetch(authFileApi()+'?ref=data&t='+Date.now(),{headers:{'Accept':'application/vnd.github+json'},cache:'no-store'});
     if(!res.ok)return;
     const j=await res.json();
-    if(!j||!j.content||j.encoding!=='base64')return;
-    const raw=JSON.parse(b64DecodeUnicode(j.content)||'{}');
+    let raw=j||{};
+    if(j&&j.content&&j.encoding==='base64')raw=JSON.parse(b64DecodeUnicode(j.content)||'{}');
     const arr=Array.isArray(raw.aiBlockedOids)?raw.aiBlockedOids.map(v=>normalizeOid(v)).filter(Boolean):[];
     aiBlockedOidCache=arr;
     if(activeView==='ai'&&isAiBlockedForViewer())showView('home');
@@ -3456,6 +3465,7 @@ async function runDevTool(name,args){
   return {ok:false,error:'未知工具：'+name};
 }
 async function aiProxyRequest(kind,payload,signal){
+  if(allAiBlocked)throw new Error('管理员已禁止所有用户使用 AI 助手');
   const body={kind,payload},headers={'Content-Type':'application/json','apikey':'sb_publishable_kWV0WqKveaA1ilX1cJ0xkA__Vpl_kOq'};
   if(!guestMode){
     if(!adminServerSession||Date.now()>adminServerSessionExp-5000){if(!await requireAdminPassword('使用 AI 助手'))throw new Error('管理员验证未完成或已取消')}
@@ -3470,7 +3480,10 @@ async function aiProxyRequest(kind,payload,signal){
   if(!res.ok){let msg=(data&&data.error&&data.error.message)||(data&&typeof data.error==='string'?data.error:'')||raw.slice(0,200)||('HTTP '+res.status);if(res.status===401)msg='登录状态无效或管理员会话过期，请重新验证';throw new Error(msg)}
   return data;
 }
-async function aiFetchCompletion(payload,signal){return await aiProxyRequest('chat',payload,signal)}
+async function aiFetchCompletion(payload,signal){
+  const tuned=Object.assign({},payload,{reasoning_effort:'low',thinking:{type:'disabled'}});
+  return await aiProxyRequest('chat',tuned,signal);
+}
 const JONAS_CHAT_LOG_DIR='jonas-chats';
 let jonasLogTimer=null,jonasLogBusy=false,jonasLogDirty=false,jonasLogLastSig='';
 function jonasLogIdentity(){
@@ -3531,8 +3544,7 @@ function autoGrowAiInput(){
 }
 async function sendAiMessage(preset){
   if(aiBusy)return;
-  if(isAiBlockedForViewer()){setAiStatus('当前账号已被禁止使用 AI 助手。');showTopNotice('当前账号已被禁止使用 AI 助手','warn');return}
-  if(guestMode&&guestAiBlocked&&!memberMode){setAiStatus('未登录用户暂不可使用 AI 助手。');return}
+  if(!isAiAllowed()){const msg=allAiBlocked?'管理员已禁止所有用户使用 AI 助手。':(isAiBlockedForViewer()?'当前账号已被禁止使用 AI 助手。':'未登录用户暂不可使用 AI 助手。');setAiStatus(msg);if(allAiBlocked||isAiBlockedForViewer())showTopNotice(msg,'warn');return}
   const input=document.getElementById('aiInput');
   const text=String(preset!==undefined?preset:(input?input.value:'')).trim();
   if(!text)return;
@@ -3540,7 +3552,7 @@ async function sendAiMessage(preset){
   scheduleJonasChatLogUpload(120);
   
   if(input&&preset===undefined){input.value='';autoGrowAiInput();}
-  aiBusy=true;aiAbort=new AbortController();aiStatusText=(aiDevMode&&!guestMode)?'DeepSeek 正在思考…':'正在等待 DeepSeek 回复…';
+  aiBusy=true;aiAbort=new AbortController();aiStatusText='DeepSeek 正在回复…';
   updateAiControls();renderAiMessages();requestSave();
   const started=Date.now();let changed=false;
   const sys=((aiDevMode&&!guestMode)?AI_DEV_PROMPT:AI_SYSTEM_PROMPT)+'\n\n'+AI_PERSONA_PROMPT+(aiIncludeContext?'\n\n'+buildAiNotebookSummary():'')+'\n\n'+AI_STYLE_PROMPT;
@@ -3699,7 +3711,7 @@ function getDeviceLabel(){
   let br='浏览器';if(/Edg\//.test(ua))br='Edge';else if(/CriOS|Chrome\//.test(ua))br='Chrome';else if(/FxiOS|Firefox\//.test(ua))br='Firefox';else if(/Safari\//.test(ua))br='Safari';
   return os+' · '+br;
 }
-function defaultAuthConfig(){return{oid:'001',registeredAt:Date.now(),username:DEFAULT_USERNAME,password:DEFAULT_PASSWORD,website:DEFAULT_WEBSITE,blockGuestAi:false,aiBlockedOids:[],devices:[],safeDevice:null,avatar:'',updatedAt:0}}
+function defaultAuthConfig(){return{oid:'001',registeredAt:Date.now(),username:DEFAULT_USERNAME,password:DEFAULT_PASSWORD,website:DEFAULT_WEBSITE,blockGuestAi:false,blockAllAi:false,aiBlockedOids:[],devices:[],safeDevice:null,avatar:'',updatedAt:0}}
 function normalizeAuthConfig(a){
   a=a||{};
   const devices=Array.isArray(a.devices)?a.devices.filter(d=>d&&typeof d.id==='string'&&d.id).map(d=>({id:d.id,name:String(d.name||'设备'),addedAt:d.addedAt||d.firstLoginAt||new Date().toISOString(),lastLoginAt:d.lastLoginAt||d.addedAt||''})).slice(0,2):[];
@@ -3710,7 +3722,7 @@ function normalizeAuthConfig(a){
   }
   const oid=normalizeOid(a.oid)||'001';
   const registeredAt=Number(a.registeredAt)||Number(a.createdAt)||Number(a.updatedAt)||Date.now();
-  return{oid,registeredAt,username:String(a.username||DEFAULT_USERNAME)||DEFAULT_USERNAME,password:(typeof a.password==='string'&&a.password.length)?a.password:DEFAULT_PASSWORD,website:(typeof a.website==='string'&&a.website.trim())?a.website:DEFAULT_WEBSITE,blockGuestAi:a.blockGuestAi===true,aiBlockedOids:Array.from(new Set((Array.isArray(a.aiBlockedOids)?a.aiBlockedOids:[]).map(x=>normalizeOid(x)).filter(Boolean))),devices,safeDevice:safe,avatar:typeof a.avatar==='string'?a.avatar:'',updatedAt:Number(a.updatedAt)||0};
+  return{oid,registeredAt,username:String(a.username||DEFAULT_USERNAME)||DEFAULT_USERNAME,password:(typeof a.password==='string'&&a.password.length)?a.password:DEFAULT_PASSWORD,website:(typeof a.website==='string'&&a.website.trim())?a.website:DEFAULT_WEBSITE,blockGuestAi:a.blockGuestAi===true,blockAllAi:a.blockAllAi===true,aiBlockedOids:Array.from(new Set((Array.isArray(a.aiBlockedOids)?a.aiBlockedOids:[]).map(x=>normalizeOid(x)).filter(Boolean))),devices,safeDevice:safe,avatar:typeof a.avatar==='string'?a.avatar:'',updatedAt:Number(a.updatedAt)||0};
 }
 function authGhHeaders(){return authHeaders()}
 function authFileApi(){return `https://api.github.com/repos/${DEFAULT_CLOUD.owner}/${DEFAULT_CLOUD.repo}/contents/${AUTH_FILE_NAME}`}
@@ -3772,13 +3784,22 @@ async function loadAuthForAccount(){
     }
     renderAccountUI();
     const bga=document.getElementById('settingBlockGuestAi');if(bga)bga.checked=authConfig.blockGuestAi===true;
+    const baa=document.getElementById('settingBlockAllAi');if(baa)baa.checked=authConfig.blockAllAi===true;
+    allAiBlocked=authConfig.blockAllAi===true;
+    if(activeView==='ai'&&!isAiAllowed())showView('home');
+    if(document.getElementById('homeGrid'))renderHome();
     if(aiMessages.length)scheduleJonasChatLogUpload(200);
   }catch(e){const m=document.getElementById('acctSaveMsg');if(m)m.textContent='读取登录信息失败：'+e.message}
 }
 async function refreshGuestAiPolicy(){
   if(!guestMode)return;
-  guestAiBlocked=true;
-  if(activeView==='ai'&&guestAiBlocked&&!memberMode)showView('home');
+  try{
+    const res=await fetch('https://api.github.com/repos/cccp1922ypa-ctrl/voctrans/contents/auth.json?ref=data&t='+Date.now(),{headers:{'Accept':'application/vnd.github+json'},cache:'no-store'});
+    let data=await res.json();if(!res.ok)throw new Error('policy unavailable');if(data&&typeof data.content==='string')data=JSON.parse(b64DecodeUnicode(data.content));if(typeof data.blockGuestAi!=='boolean')throw new Error('policy unavailable');
+    guestAiBlocked=data.blockGuestAi===true;allAiBlocked=data.blockAllAi===true;
+    aiBlockedOidCache=Array.from(new Set((Array.isArray(data.aiBlockedOids)?data.aiBlockedOids:[]).map(x=>normalizeOid(x)).filter(Boolean)));
+  }catch(e){guestAiBlocked=true}
+  if(activeView==='ai'&&!isAiAllowed())showView('home');
   if(document.getElementById('homeGrid'))renderHome();
 }
 function applyAccessMode(){
@@ -3971,7 +3992,20 @@ function initAccessMode(){
       await authLoad(true);authConfig.blockGuestAi=val;
       await authSave(val?'设置：禁止未登录用户使用 AI 助手':'设置：允许未登录用户使用 AI 助手');
       guestAiBlocked=val;
+      renderHome();
       showTopNotice(val?'已禁止未登录用户使用 AI 助手':'已允许未登录用户使用 AI 助手','ok');
+    }catch(err){e.target.checked=!val;alert('保存失败：'+err.message)}
+  });
+  byId('settingBlockAllAi').addEventListener('change',async e=>{
+    if(guestMode){e.target.checked=false;return}
+    const val=!!e.target.checked;
+    try{
+      await authLoad(true);authConfig.blockAllAi=val;
+      await authSave(val?'设置：禁止所有用户使用 AI 助手':'设置：允许所有用户使用 AI 助手');
+      allAiBlocked=val;
+      if(val&&activeView==='ai')showView('home');
+      renderHome();
+      showTopNotice(val?'已禁止所有用户使用 AI 助手':'已允许所有用户使用 AI 助手','ok');
     }catch(err){e.target.checked=!val;alert('保存失败：'+err.message)}
   });
 }
