@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0f1714">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-osoka-note-inline-v28' 'unsafe-eval' https://cdn.jsdelivr.net https://api.bilibili.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-src 'self' https: about: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self' blob:">
-<meta name="app-version" content="2026-12-26-v74">
+<meta name="app-version" content="2026-12-26-v75">
 <link rel="icon" type="image/png" href="icon.png?v=29">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=29">
 <title>Осока的笔记本</title>
@@ -1154,7 +1154,7 @@ body.essay-compose-open #sharedEssayComposer{position:fixed;inset:0;z-index:1000
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2026-12-26 · 23:44 (v74)</div>
+      <div>№ 2026-12-26 · 23:45 (v75)</div>
     </div>
   </div>
 </section>
@@ -3290,6 +3290,40 @@ function _openAdminToken(){
   return adminModerationToken;
 }
 let aiBusy=false,aiAbort=null,aiStatusText='';
+let aiBlockedOidCache=[];
+function aiBlockedOidList(){
+  const fromCfg=authConfig&&Array.isArray(authConfig.aiBlockedOids)?authConfig.aiBlockedOids:[];
+  return fromCfg.length?fromCfg:aiBlockedOidCache;
+}
+function currentViewerOid(){
+  if(memberMode)return normalizeOid((window.osokaMemberIdentity||{}).oid)||'';
+  if(guestMode)return '';
+  return normalizeOid(authConfig&&authConfig.oid)||'';
+}
+function isAiBlockedForViewer(){
+  const oid=currentViewerOid();
+  if(!oid)return false;
+  return aiBlockedOidList().includes(oid);
+}
+function renderAiBlockedOids(){
+  const list=document.getElementById('aiBlockOidList');if(!list)return;
+  const arr=aiBlockedOidList();
+  list.innerHTML=arr.length?arr.map(oid=>'<span class="up-chip">Oid '+esc(oid)+'<button type="button" data-unblock-oid="'+esc(oid)+'">✕</button></span>').join(''):'<span class="hint">没有被禁止的 Oid。</span>';
+}
+window.osokaRefreshAiBlockList=async function(){
+  if(!memberMode)return;
+  try{
+    const res=await fetch(authFileApi()+'?ref=data&t='+Date.now(),{headers:{'Accept':'application/vnd.github+json'},cache:'no-store'});
+    if(!res.ok)return;
+    const j=await res.json();
+    if(!j||!j.content||j.encoding!=='base64')return;
+    const raw=JSON.parse(b64DecodeUnicode(j.content)||'{}');
+    const arr=Array.isArray(raw.aiBlockedOids)?raw.aiBlockedOids.map(v=>normalizeOid(v)).filter(Boolean):[];
+    aiBlockedOidCache=arr;
+    if(activeView==='ai'&&isAiBlockedForViewer())showView('home');
+    renderHome();
+  }catch(e){}
+};
 let aiModel='deepseek-flash';
 let aiIncludeContext=true;
 let aiDevMode=true;
