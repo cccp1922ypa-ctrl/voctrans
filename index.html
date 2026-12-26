@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0f1714">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-osoka-note-inline-v28' 'unsafe-eval' https://cdn.jsdelivr.net https://api.bilibili.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-src 'self' https: about: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self' blob:">
-<meta name="app-version" content="2026-12-26-v79">
+<meta name="app-version" content="2026-12-27-v80">
 <link rel="icon" type="image/png" href="icon.png?v=29">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=29">
 <title>Осока的笔记本</title>
@@ -524,6 +524,20 @@ body.study-view-active .bottom-nav button.active{color:#ff9f90!important}
 .essay-comment-form input{flex:1;min-width:0}
 .essay-comment-form button{white-space:nowrap}
 @media(max-width:560px){.essay-comment-form{flex-direction:column}}
+.pomodoro-card{text-align:center}
+.pomodoro-phase{color:var(--muted);letter-spacing:.18em;font-size:13px;margin-top:4px}
+.pomodoro-time{font-size:clamp(58px,15vw,104px);font-weight:800;letter-spacing:.04em;line-height:1.15;font-variant-numeric:tabular-nums}
+.pomodoro-progress{height:8px;border:1px solid var(--border);border-radius:999px;background:var(--surface-2);overflow:hidden;max-width:520px;margin:12px auto 18px}
+#pomodoroProgress{height:100%;width:0;background:linear-gradient(90deg,var(--mint),var(--mint-strong));transition:width .25s linear}
+.pomodoro-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.pomodoro-settings{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;margin:22px auto 6px}
+.pomodoro-settings label{display:flex;align-items:center;gap:5px}
+.pomodoro-settings input{width:72px;text-align:center}
+.pomodoro-rounds{margin-top:12px}
+.timetable-drop{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.timetable-preview{max-width:100%;max-height:260px;border-radius:8px;border:1px solid var(--border);margin:8px 0}
+.timetable-result{white-space:pre-wrap;word-break:break-word;line-height:1.8;min-height:72px;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2)}
+.timetable-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 </style>
 <style>
 #aiSend{min-width:90px;min-height:40px;padding:8px 18px!important;border:0!important;border-radius:999px!important;background:linear-gradient(135deg,var(--mint),var(--mint-strong))!important;color:var(--primary-text)!important;font-weight:800;letter-spacing:.06em;box-shadow:0 4px 14px rgba(46,184,134,.24);transition:transform .15s ease,filter .15s ease,opacity .15s ease}
@@ -980,6 +994,37 @@ body.essay-compose-open #sharedEssayComposer{position:fixed;inset:0;z-index:1000
   </div>
 </section>
 
+<section id="view-pomodoro" class="feature-view" hidden>
+  <div class="feature-bar"><span class="feature-title">番茄钟</span><span class="spacer"></span><span class="hint" id="pomodoroStatus"></span></div>
+  <div class="panel-inner"><div class="form-card pomodoro-card">
+    <div class="pomodoro-phase" id="pomodoroPhase">专注时间</div>
+    <div class="pomodoro-time" id="pomodoroTime">25:00</div>
+    <div class="pomodoro-progress"><div id="pomodoroProgress"></div></div>
+    <div class="pomodoro-actions"><button type="button" class="primary" id="pomodoroToggle">开始</button><button type="button" id="pomodoroReset">重置</button><button type="button" id="pomodoroSkip">跳过本轮</button></div>
+    <div class="pomodoro-settings"><label>专注 <input type="number" id="pomodoroWork" min="1" max="120" step="1" value="25"> 分钟</label><label>休息 <input type="number" id="pomodoroBreak" min="1" max="60" step="1" value="5"> 分钟</label><button type="button" id="pomodoroApply">应用</button></div>
+    <div class="hint pomodoro-rounds">完成一个专注时段自动转入休息；完成休息后自动回到专注。已完成 <strong id="pomodoroRounds">0</strong> 个专注时段。</div>
+  </div></div>
+</section>
+
+<section id="view-timetable" class="feature-view" hidden>
+  <div class="feature-bar"><span class="feature-title">时间表</span><span class="spacer"></span><span class="hint" id="timetableStatus"></span></div>
+  <div class="panel-inner">
+    <div class="form-card">
+      <div class="video-section-title">上传时间表 / 课表</div>
+      <div class="hint">支持 JPG、PNG、GIF、WebP 图片，或 TXT、MD、CSV、TSV、ICS 文本文件。AI 会先识别你的课表，再结合待办里的截止日期，按接下来的 7 天排出可执行时间表。其他格式可以截图或把内容粘贴到下面。</div>
+      <div class="timetable-drop"><input type="file" id="timetableFile" accept="image/jpeg,image/png,image/gif,image/webp,.txt,.md,.csv,.tsv,.ics,text/plain,text/csv,text/calendar"><span class="hint" id="timetableSourceName">尚未选择时间表</span></div>
+      <img id="timetableImagePreview" class="timetable-preview" alt="上传的时间表预览" hidden>
+      <textarea id="timetableText" rows="5" maxlength="30000" placeholder="也可以直接粘贴课表文字、课程时间或 ICS 内容…"></textarea>
+      <div class="timetable-actions"><button type="button" class="primary" id="timetableGenerate">AI 结合日历生成时间表</button><button type="button" id="timetableClearInput">清除已选</button></div>
+    </div>
+    <div class="form-card">
+      <div class="video-section-title">我的时间表</div>
+      <div class="timetable-result" id="timetableResult">还没有生成时间表。</div>
+      <div class="timetable-actions"><button type="button" id="timetableCopy">复制时间表</button><button type="button" id="timetableClear">清空结果</button><span class="hint" id="timetableMeta"></span></div>
+    </div>
+  </div>
+</section>
+
 <section id="view-profile" class="feature-view" hidden>
   <div class="feature-bar"><span class="feature-title">个人</span></div>
   <div class="panel-inner">
@@ -1158,7 +1203,7 @@ body.essay-compose-open #sharedEssayComposer{position:fixed;inset:0;z-index:1000
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2026-12-26 · 23:54 (v79)</div>
+      <div>№ 2026-12-27 · 00:55 (v80)</div>
     </div>
   </div>
 </section>
@@ -1313,6 +1358,8 @@ const SVG_ICONS={
   study:'<svg viewBox="0 0 24 24"><path d="M5 5h6v14H5zM13 5h6v14h-6"/><path d="M8 9h1M16 9h1"/></svg>',
   ai:'<svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="13" rx="3"/><path d="M12 3v3M8 12h.01M16 12h.01M8 16h8"/></svg>'
   ,chat:'<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5z"/><path d="M8 9h8M8 12h5"/></svg>'
+  ,pomodoro:'<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>'
+  ,timetable:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h4M14 14h3M7 17h3"/></svg>'
 };
 
 const FEATURES={
@@ -1327,15 +1374,18 @@ const FEATURES={
   video:{name:'播放器',desc:'仅名单内 UP 主'},
   study:{name:'学习',desc:'重要论述摘抄'},
   ai:{name:'AI 助手',desc:'DeepSeek 聊天与修改建议'},
-  chat:{name:'聊天',desc:'用户之间私信聊天'}
+  chat:{name:'聊天',desc:'用户之间私信聊天'},
+  pomodoro:{name:'番茄钟',desc:'专注计时与休息提醒'},
+  timetable:{name:'时间表',desc:'上传时间表，AI 结合日历排期'}
 };
-const DEFAULT_ORDER=['chars','todos','essays','photos','sketches','web','files','camera','video','study','ai','chat'];
+const DEFAULT_ORDER=['chars','todos','essays','photos','sketches','web','files','camera','video','study','ai','chat','pomodoro','timetable'];
 
 let rows=[],essays=[],todos=[],photos=[],sketches=[],bookmarks=[],files=[];
 let aiMessages=[];
 let featureOrder=DEFAULT_ORDER.slice();
 let allowedUps=[],videos=[],currentVideoId='',videoMode=0;
 let studyState={month:'',quotes:[],lastCheck:'',index:0,lastChannel:''};
+let pomodoroState=normalizePomodoroState(null),timetableState=normalizeTimetableState(null);
 let settings=defaultSettings();let guestAiBlocked=true,allAiBlocked=false;
 let activeView='home';
 let filter='',editingEssayId=null,essayDraftImages=[],prevPersistedStr='',persistTimer=null;
@@ -1349,9 +1399,9 @@ const DEFAULT_WEBSITE='https://cccp1922ypa-ctrl.github.io/voctrans/';
 let guestMode=true;
 try{guestMode=localStorage.getItem(FULL_ACCESS_KEY)!=='1'}catch(e){}
 let memberMode=false;
-const GUEST_FEATURE_IDS=['essays','web','video','study','ai'];
-const GUEST_VIEW_IDS=['home','essays','web','video','study','settings','profile','ai'];
-const MEMBER_FEATURE_IDS=['todos','camera','photos','sketches','files','chat'];
+const GUEST_FEATURE_IDS=['essays','web','video','study','ai','pomodoro'];
+const GUEST_VIEW_IDS=['home','essays','web','video','study','settings','profile','ai','pomodoro','timetable'];
+const MEMBER_FEATURE_IDS=['todos','camera','photos','sketches','files','chat','timetable'];
 
 const uid=()=>Math.random().toString(36).slice(2,10);
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
@@ -1373,6 +1423,14 @@ function normalizeSettings(s){
     lockZoom:s.lockZoom===false?false:true,
     wordScope:['both','ru','en'].includes(s.wordScope)?s.wordScope:'both'
   };
+}
+function normalizePomodoroState(p){
+  p=p||{};
+  const work=Math.max(1,Math.min(120,Math.round(Number(p.work)||25))),rest=Math.max(1,Math.min(60,Math.round(Number(p.break)||5))),phase=p.phase==='break'?'break':'focus',total=(phase==='focus'?work:rest)*60;
+  return{work,break:rest,phase,remaining:Math.max(0,Math.min(total,Math.round(Number(p.remaining)))||0)||total,rounds:Math.max(0,Math.round(Number(p.rounds)||0)),running:false};
+}
+function normalizeTimetableState(t){
+  t=t||{};return{text:String(t.text||'').slice(0,100000),sourceName:String(t.sourceName||'').slice(0,200),updatedAt:Number(t.updatedAt)||0};
 }
 function normalizeOrder(arr){
   const valid=new Set(DEFAULT_ORDER),out=[];
@@ -1444,7 +1502,7 @@ function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open
 async function idbSet(key,value){try{const db=await openDB();return new Promise((res,rej)=>{const tx=db.transaction(IDB_STORE,'readwrite');tx.objectStore(IDB_STORE).put(value,key);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)})}catch(e){}}
 async function idbGet(key){try{const db=await openDB();return new Promise((res,rej)=>{const tx=db.transaction(IDB_STORE,'readonly');const req=tx.objectStore(IDB_STORE).get(key);req.onsuccess=()=>res(req.result);req.onerror=()=>rej(req.error)})}catch(e){}}
 
-function getState(){return{rows,essays,todos,photos,sketches,bookmarks,files,featureOrder,allowedUps,videos,settings,studyState,aiMessages}}
+function getState(){return{rows,essays,todos,photos,sketches,bookmarks,files,featureOrder,allowedUps,videos,settings,studyState,aiMessages,pomodoro:normalizePomodoroState(pomodoroState),timetable:normalizeTimetableState(timetableState)}}
 function applyState(s){
   s=s||{};
   rows=Array.isArray(s.rows)?s.rows.map(normalizeRow):[];
@@ -1460,6 +1518,7 @@ function applyState(s){
   settings=normalizeSettings(s.settings);
   studyState=normalizeStudy(s.studyState);
   aiMessages=Array.isArray(s.aiMessages)?s.aiMessages.map(normalizeAiMessage):[];
+  pomodoroState=normalizePomodoroState(s.pomodoro);timetableState=normalizeTimetableState(s.timetable);
   if(currentVideoId&&!videos.some(v=>v.id===currentVideoId))currentVideoId='';
 }
 function loadLocal(){
@@ -1471,7 +1530,7 @@ function loadLocal(){
       essays=re?JSON.parse(re).map(normalizeEssay):[];
     }catch(e){rows=[];essays=[]}
     todos=[];photos=[];sketches=[];bookmarks=[];files=[];allowedUps=[];videos=[];
-    featureOrder=DEFAULT_ORDER.slice();settings=defaultSettings();studyState=normalizeStudy({});aiMessages=[];
+    featureOrder=DEFAULT_ORDER.slice();settings=defaultSettings();studyState=normalizeStudy({});aiMessages=[];pomodoroState=normalizePomodoroState(null);timetableState=normalizeTimetableState(null);
   }
   try{const raw=localStorage.getItem(STUDY_KEY);if(raw&&(!studyState.quotes.length))studyState=normalizeStudy(JSON.parse(raw))}catch(e){}
   prevPersistedStr=JSON.stringify(getState());
@@ -1763,9 +1822,9 @@ homeGrid.addEventListener('pointerdown',e=>{
 
 function renderAll(){
   renderHome();renderRows();renderTodos();renderEssays();renderPhotos();
-  renderSketches();renderBookmarks();renderFiles();renderVideoAll();renderSettingsUI();renderStudy();renderAiMessages();
+  renderSketches();renderBookmarks();renderFiles();renderVideoAll();renderSettingsUI();renderStudy();renderAiMessages();renderPomodoro();renderTimetable();
 }
-function memberWorkspaceSnapshot(){return{todos,photos,sketches,files,aiMessages,featureOrder}}
+function memberWorkspaceSnapshot(){return{todos,photos,sketches,files,aiMessages,featureOrder,pomodoro:normalizePomodoroState(pomodoroState),timetable:normalizeTimetableState(timetableState)}}
 function applyMemberWorkspaceData(data){
   data=data||{};
   todos=Array.isArray(data.todos)?data.todos.map(normalizeTodo):[];
@@ -1774,7 +1833,8 @@ function applyMemberWorkspaceData(data){
   files=Array.isArray(data.files)?data.files.map(normalizeFile):[];
   aiMessages=Array.isArray(data.aiMessages)?data.aiMessages.map(normalizeAiMessage):[];
   featureOrder=Array.isArray(data.featureOrder)?normalizeOrder(data.featureOrder):DEFAULT_ORDER.slice();
-  renderTodos();renderPhotos();renderSketches();renderFiles();renderAiMessages();renderHome();
+  pomodoroState=normalizePomodoroState(data.pomodoro);timetableState=normalizeTimetableState(data.timetable);
+  renderTodos();renderPhotos();renderSketches();renderFiles();renderAiMessages();renderPomodoro();renderTimetable();renderHome();
 }
 
 function makeCanvasController(canvasId,viewportId,transformId,zoomLabelId){
@@ -3465,7 +3525,7 @@ async function runDevTool(name,args){
   return {ok:false,error:'未知工具：'+name};
 }
 async function aiProxyRequest(kind,payload,signal){
-  if(allAiBlocked)throw new Error('管理员已禁止所有用户使用 AI 助手');
+  if(!isAiAllowed())throw new Error(allAiBlocked?'管理员已禁止所有用户使用 AI 助手':(isAiBlockedForViewer()?'当前账号已被禁止使用 AI 助手':'请先登录邮箱账号后使用 AI 助手'));
   const body={kind,payload},headers={'Content-Type':'application/json','apikey':'sb_publishable_kWV0WqKveaA1ilX1cJ0xkA__Vpl_kOq'};
   if(!guestMode){
     if(!adminServerSession||Date.now()>adminServerSessionExp-5000){if(!await requireAdminPassword('使用 AI 助手'))throw new Error('管理员验证未完成或已取消')}
@@ -4009,6 +4069,113 @@ function initAccessMode(){
     }catch(err){e.target.checked=!val;alert('保存失败：'+err.message)}
   });
 }
+/* ================= 番茄钟 ================= */
+let pomodoroEndAt=0;
+function pomodoroTotalSeconds(){return (pomodoroState.phase==='focus'?pomodoroState.work:pomodoroState.break)*60}
+function renderPomodoro(){
+  const time=document.getElementById('pomodoroTime'),phaseEl=document.getElementById('pomodoroPhase'),bar=document.getElementById('pomodoroProgress'),toggle=document.getElementById('pomodoroToggle'),rounds=document.getElementById('pomodoroRounds'),status=document.getElementById('pomodoroStatus');
+  if(!time||!phaseEl||!bar||!toggle)return;
+  const sec=Math.max(0,Math.round(pomodoroState.remaining)),m=Math.floor(sec/60),s=sec%60,total=pomodoroTotalSeconds();
+  time.textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  phaseEl.textContent=pomodoroState.phase==='focus'?'专注时间':'休息时间';
+  bar.style.width=Math.max(0,Math.min(100,(total-sec)/total*100))+'%';
+  toggle.textContent=pomodoroState.running?'暂停':'开始';
+  if(rounds)rounds.textContent=String(pomodoroState.rounds||0);
+  if(status)status.textContent=pomodoroState.running?(pomodoroState.phase==='focus'?'专注中…':'休息中…'):'已暂停';
+  const wi=document.getElementById('pomodoroWork'),bi=document.getElementById('pomodoroBreak');if(wi&&document.activeElement!==wi)wi.value=pomodoroState.work;if(bi&&document.activeElement!==bi)bi.value=pomodoroState.break;
+}
+function pomodoroTick(){
+  if(!pomodoroState.running)return;
+  const rem=Math.max(0,Math.ceil((pomodoroEndAt-Date.now())/1000));
+  if(rem!==pomodoroState.remaining){pomodoroState.remaining=rem;renderPomodoro()}
+  if(rem<=0)pomodoroFinishPhase(false);
+}
+function pomodoroFinishPhase(skipped){
+  const wasFocus=pomodoroState.phase==='focus';
+  if(wasFocus&&!skipped)pomodoroState.rounds=(pomodoroState.rounds||0)+1;
+  pomodoroState.phase=wasFocus?'break':'focus';pomodoroState.remaining=pomodoroTotalSeconds();
+  if(skipped){pomodoroState.running=false;pomodoroEndAt=0}
+  else{pomodoroState.running=true;pomodoroEndAt=Date.now()+pomodoroState.remaining*1000;try{if(navigator.vibrate)navigator.vibrate([180,80,180])}catch(e){};showTopNotice(wasFocus?'专注完成，休息一下。':'休息结束，开始下一轮专注。','ok')}
+  requestSave();renderPomodoro();
+}
+function initPomodoroUI(){
+  const work=document.getElementById('pomodoroWork'),rest=document.getElementById('pomodoroBreak'),toggle=document.getElementById('pomodoroToggle'),reset=document.getElementById('pomodoroReset'),skip=document.getElementById('pomodoroSkip'),apply=document.getElementById('pomodoroApply');
+  if(!toggle||!work||!rest)return;
+  work.value=pomodoroState.work;rest.value=pomodoroState.break;
+  toggle.addEventListener('click',function(){
+    if(pomodoroState.running){
+      pomodoroState.remaining=Math.max(0,Math.ceil((pomodoroEndAt-Date.now())/1000));pomodoroState.running=false;pomodoroEndAt=0;requestSave();
+    }else{
+      if(!pomodoroState.remaining)pomodoroState.remaining=pomodoroTotalSeconds();
+      pomodoroState.running=true;pomodoroEndAt=Date.now()+pomodoroState.remaining*1000;
+    }
+    renderPomodoro();
+  });
+  if(reset)reset.addEventListener('click',function(){pomodoroState.running=false;pomodoroEndAt=0;pomodoroState.remaining=pomodoroTotalSeconds();requestSave();renderPomodoro()});
+  if(skip)skip.addEventListener('click',function(){pomodoroFinishPhase(true)});
+  if(apply)apply.addEventListener('click',function(){
+    const w=Math.max(1,Math.min(120,Math.round(Number(work.value)||25))),b=Math.max(1,Math.min(60,Math.round(Number(rest.value)||5)));
+    pomodoroState.work=w;pomodoroState.break=b;pomodoroState.running=false;pomodoroEndAt=0;pomodoroState.remaining=(pomodoroState.phase==='focus'?w:b)*60;
+    work.value=w;rest.value=b;requestSave();renderPomodoro();showTopNotice('番茄钟时长已更新','ok');
+  });
+  setInterval(pomodoroTick,250);renderPomodoro();
+}
+
+/* ================= 时间表 ================= */
+let timetablePending=null;
+function timetableUpdateSourceLabel(){
+  const el=document.getElementById('timetableSourceName');if(!el)return;
+  el.textContent=timetablePending?('已选择：'+timetablePending.name):(timetableState.sourceName?'上次来源：'+timetableState.sourceName:'尚未选择时间表');
+}
+function renderTimetable(){
+  const out=document.getElementById('timetableResult'),meta=document.getElementById('timetableMeta');if(!out)return;
+  out.textContent=timetableState.text||'还没有生成时间表。';
+  if(meta)meta.textContent=timetableState.updatedAt?('生成于 '+formatTime(timetableState.updatedAt)):'';
+  timetableUpdateSourceLabel();
+}
+function initTimetableUI(){
+  const file=document.getElementById('timetableFile'),preview=document.getElementById('timetableImagePreview'),text=document.getElementById('timetableText'),status=document.getElementById('timetableStatus'),go=document.getElementById('timetableGenerate'),copy=document.getElementById('timetableCopy'),clear=document.getElementById('timetableClear'),clearInput=document.getElementById('timetableClearInput');
+  if(!file||!go)return;
+  function setStatus(msg,kind){if(status){status.textContent=msg||'';status.className='hint'+(kind?' '+kind:'')} }
+  file.addEventListener('change',async function(e){
+    const f=(e.target.files||[])[0];if(!f)return;
+    const name=f.name||'时间表',isImage=/^image\/(jpeg|png|gif|webp)$/i.test(f.type)||/\.(jpe?g|png|gif|webp)$/i.test(name);
+    try{
+      if(isImage){
+        if(f.size>20*1024*1024)throw new Error('图片不能超过 20MB');
+        const dataUrl=await compressImageFile(f,1600,0.86);timetablePending={kind:'image',dataUrl,name};preview.src=dataUrl;preview.hidden=false;if(text)text.value='';setStatus('已选择图片，点下方按钮让 AI 识别并排期','good');
+      }else{
+        if(!/\.(txt|md|csv|tsv|ics)$/i.test(name)&&!/^text\//i.test(f.type||''))throw new Error('暂支持图片或 TXT / MD / CSV / TSV / ICS 文本文件；其他格式请截图或粘贴文字');
+        if(f.size>500*1024)throw new Error('文本时间表太大，请截取到 500KB 以内');const txt=await f.text();if(!txt.trim())throw new Error('文件内容为空');timetablePending={kind:'text',name};if(text)text.value=txt.slice(0,30000);preview.hidden=true;preview.removeAttribute('src');setStatus('已读取文本时间表，可以生成','good');
+      }
+      timetableUpdateSourceLabel();e.target.value='';
+    }catch(err){setStatus('读取时间表失败：'+err.message,'bad');showTopNotice('读取时间表失败：'+err.message,'error')}
+  });
+  go.addEventListener('click',async function(){
+    if(!isAiAllowed()){const msg=allAiBlocked?'管理员已禁止所有用户使用 AI 助手。':(isAiBlockedForViewer()?'当前账号已被禁止使用 AI 助手。':'请先登录邮箱账号后使用时间表 AI。');setStatus(msg,'bad');showTopNotice(msg,'warn');return}
+    const textValue=text?text.value.trim():'',pending=timetablePending;
+    if(!pending&&!textValue){showTopNotice('请先上传时间表图片/文本文件，或粘贴时间表内容','warn');return}
+    const now=new Date(),pad=n=>String(n).padStart(2,'0'),today=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate()),week='日一二三四五六'[now.getDay()];
+    const due=todos.filter(t=>t&&t.text).sort((a,b)=>String(a.due||'9999').localeCompare(String(b.due||'9999'))).map(t=>'- '+(t.done?'[已完成] ':'')+(t.due?'截止 '+t.due:'未定日期')+'：'+String(t.text).slice(0,160)).join('\n')||'（待办里暂时没有日程或截止日期）';
+    const prompt='现在是本地时间 '+today+'（星期'+week+'）。请根据用户上传的时间表/课表，并结合下面“待办日历”里的截止日期，为用户制作接下来 7 天的可执行时间表。\n规则：1. 先准确识别上传内容中的固定课程、日期或时间段，不要虚构未出现的课程/考试；2. 保留固定时段，把待办安排进空档并尽量早于截止时间，优先安排即将到期和未完成的；3. 每天分时段列出具体事项，留出休息与缓冲，不要排得过满；4. 若信息不足或存在冲突，明确标注假设并给备选安排；5. 只输出中文时间表，按日期分段，每行一个时间段与事项，不要输出解释过程。\n\n待办日历：\n'+due;
+    let userContent;
+    if(pending&&pending.kind==='image')userContent=[{type:'text',text:prompt+'\n\n下面是用户上传的时间表图片，请先识别图片，再据此排期。'},{type:'image_url',image_url:{url:pending.dataUrl,detail:'high'}}];
+    else{const sourceText=pending&&pending.kind==='text'?textValue:textValue;userContent=prompt+'\n\n用户提供的时间表内容：\n'+sourceText.slice(0,30000)}
+    go.disabled=true;setStatus('AI 正在识别时间表并结合日历排期…','');
+    try{
+      const data=await aiFetchCompletion({model:'deepseek-flash',messages:[{role:'system',content:'你是严谨的时间规划助手，只依据用户上传的时间表和待办日历排期。'},{role:'user',content:userContent}],max_tokens:4096,stream:false});
+      let reply=data&&data.choices&&data.choices[0]&&data.choices[0].message?data.choices[0].message.content:'';
+      if(Array.isArray(reply))reply=reply.map(x=>x&&x.text?x.text:'').join('');
+      if(!String(reply).trim())throw new Error('AI 没有返回可用时间表');
+      timetableState=normalizeTimetableState({text:String(reply).trim(),sourceName:pending?pending.name:(timetableState.sourceName||'粘贴的时间表'),updatedAt:Date.now()});requestSave();renderTimetable();setStatus('时间表已生成并保存','good');showTopNotice('AI 时间表已生成','ok');
+    }catch(err){setStatus('生成失败：'+err.message,'bad');showTopNotice('生成时间表失败：'+err.message,'error')}
+    finally{go.disabled=false}
+  });
+  if(copy)copy.addEventListener('click',function(){if(!timetableState.text)return showTopNotice('还没有可复制的时间表','warn');copyPlainText(timetableState.text,'时间表')});
+  if(clear)clear.addEventListener('click',function(){if(!timetableState.text)return;if(!confirm('清空已生成的时间表？'))return;timetableState=normalizeTimetableState(null);requestSave();renderTimetable();showTopNotice('时间表已清空','ok')});
+  if(clearInput)clearInput.addEventListener('click',function(){timetablePending=null;file.value='';if(text)text.value='';if(preview){preview.hidden=true;preview.removeAttribute('src')}timetableUpdateSourceLabel();setStatus('已清除已选内容','')});
+  renderTimetable();
+}
 applyAccessMode();initAccessMode();
 if(!guestMode)setTimeout(loadAuthForAccount,0);else setTimeout(refreshGuestAiPolicy,0);
 
@@ -4016,6 +4183,7 @@ loadCloudConfig();
 loadLocal();
 applyAppearance();
 renderAll();
+initPomodoroUI();initTimetableUI();
 updateEssayEditorState();
 renderComposerImages();
 updateDrawTools();
