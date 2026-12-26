@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0f1714">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-osoka-note-inline-v28' 'unsafe-eval' https://cdn.jsdelivr.net https://api.bilibili.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-src 'self' https: about: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self' blob:">
-<meta name="app-version" content="2026-12-26-v77">
+<meta name="app-version" content="2026-12-26-v78">
 <link rel="icon" type="image/png" href="icon.png?v=29">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=29">
 <title>Осока的笔记本</title>
@@ -1154,7 +1154,7 @@ body.essay-compose-open #sharedEssayComposer{position:fixed;inset:0;z-index:1000
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2026-12-26 · 23:45 (v77)</div>
+      <div>№ 2026-12-26 · 23:45 (v78)</div>
     </div>
   </div>
 </section>
@@ -3531,6 +3531,7 @@ function autoGrowAiInput(){
 }
 async function sendAiMessage(preset){
   if(aiBusy)return;
+  if(isAiBlockedForViewer()){setAiStatus('当前账号已被禁止使用 AI 助手。');showTopNotice('当前账号已被禁止使用 AI 助手','warn');return}
   if(guestMode&&guestAiBlocked&&!memberMode){setAiStatus('未登录用户暂不可使用 AI 助手。');return}
   const input=document.getElementById('aiInput');
   const text=String(preset!==undefined?preset:(input?input.value:'')).trim();
