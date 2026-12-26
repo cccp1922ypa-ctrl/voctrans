@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0f1714">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-osoka-note-inline-v28' 'unsafe-eval' https://cdn.jsdelivr.net https://api.bilibili.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-src 'self' https: about: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self' blob:">
-<meta name="app-version" content="2026-12-27-v80">
+<meta name="app-version" content="2026-12-27-v81">
 <link rel="icon" type="image/png" href="icon.png?v=29">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=29">
 <title>Осока的笔记本</title>
@@ -814,7 +814,7 @@ body.essay-compose-open #sharedEssayComposer{position:fixed;inset:0;z-index:1000
         <button class="danger" id="fileClearBtn">清空全部</button>
         <span class="spacer"></span><span class="hint" id="fileCount"></span>
       </div>
-      <div class="hint" style="margin-top:6px">支持任意格式。文件保存在本机 IndexedDB，并随 JSON 备份/云同步保存。GitHub 云同步有大小限制，大文件建议只存本机。</div>
+      <div class="hint" style="margin-top:6px">支持任意格式。未登录时保存在本机；邮箱登录后，照片、手写和文件（单个不超过 20MB）会自动存入独立的 Backblaze B2 私有存储桶，免费额度 10GB，旧文件仍保留在原处。超过 20MB 的文件继续使用原 Supabase 存储。</div>
     </div>
     <div class="file-list" id="fileList"></div>
   </div>
@@ -1203,7 +1203,7 @@ body.essay-compose-open #sharedEssayComposer{position:fixed;inset:0;z-index:1000
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2026-12-27 · 00:55 (v80)</div>
+      <div>№ 2026-12-27 · 01:42 (v81)</div>
     </div>
   </div>
 </section>
@@ -4271,15 +4271,38 @@ window.addEventListener('focus',()=>syncTick());
     var parts=String(dataUrl).split(','),mime=(/data:([^;]+)/.exec(parts[0])||[])[1]||'application/octet-stream',raw=atob(parts[1]||''),bytes=new Uint8Array(raw.length);
     for(var i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);return new Blob([bytes],{type:mime});
   }
+  function memberBlobToBase64(blob){
+    return new Promise(function(resolve,reject){var r=new FileReader();r.onerror=function(){reject(new Error('读取文件失败'))};r.onload=function(){var s=String(r.result||''),i=s.indexOf(',');resolve(i>=0?s.slice(i+1):'')};r.readAsDataURL(blob)});
+  }
+  async function memberB2Action(kind,payload){
+    var gs=await client.auth.getSession(),sess=gs&&gs.data?gs.data.session:null;
+    if(!sess||!sess.access_token)throw new Error('邮箱登录会话不存在，请重新登录');
+    var r=await fetch(PROJECT_URL+'/functions/v1/osoka-ai',{method:'POST',headers:{'Content-Type':'application/json','apikey':PUBLISHABLE_KEY,'Authorization':'Bearer '+sess.access_token},body:JSON.stringify(Object.assign({kind:kind,memberToken:sess.access_token},payload||{}))});
+    var j=null;try{j=await r.json()}catch(e){}
+    if(!r.ok||!j||j.error)throw new Error((j&&j.error&&j.error.message)||(j&&typeof j.error==='string'?j.error:'')||('存储服务错误 '+r.status));
+    return j;
+  }
   async function uploadMemberMediaIfNeeded(kind,item){
     if(!memberMode||!currentUserId||item.storagePath||!/^data:/.test(String(item.dataUrl||'')))return;
     var blob=memberDataUrlBlob(item.dataUrl),ext=(blob.type.split('/')[1]||'bin').split(';')[0].replace(/[^a-zA-Z0-9]/g,'').replace('jpeg','jpg'),path=currentUserId+'/'+kind+'/'+item.id+'.'+ext;
+    if(blob.size<=20*1024*1024){
+      try{
+        var dataBase64=await memberBlobToBase64(blob),stored=await memberB2Action('b2_upload',{path:path,mime:blob.type||'application/octet-stream',dataBase64:dataBase64});
+        if(!stored||!stored.ok)throw new Error('B2 upload failed');
+        item.storagePath='b2:'+path;return;
+      }catch(b2err){console.warn('B2 upload failed, falling back to Supabase Storage:',b2err&&b2err.message||b2err)}
+    }
     var up=await client.storage.from('member-media').upload(path,blob,{contentType:blob.type,upsert:true});if(up.error)throw up.error;item.storagePath=path;
   }
   var memberSignedAt=0;
   async function signedMemberMedia(paths){
     if(!paths.length)return{};
-    var res=await client.storage.from('member-media').createSignedUrls(paths,604800);if(res.error)throw res.error;var map={};(res.data||[]).forEach(function(x){if(x.path&&x.signedUrl)map[x.path]=x.signedUrl});memberSignedAt=Date.now();return map;
+    var map={},oldPaths=paths.filter(function(p){return p.indexOf('b2:')!==0}),b2Paths=paths.filter(function(p){return p.indexOf('b2:')===0}),ok=true;
+    if(oldPaths.length){var res=await client.storage.from('member-media').createSignedUrls(oldPaths,604800);if(res.error)throw res.error;(res.data||[]).forEach(function(x){if(x.path&&x.signedUrl)map[x.path]=x.signedUrl})}
+    if(b2Paths.length){
+      try{var b2res=await memberB2Action('b2_download_urls',{paths:b2Paths.map(function(p){return p.slice(3)})}),by={};(b2res.urls||[]).forEach(function(x){if(x&&x.path&&x.url)by[x.path]=x.url});b2Paths.forEach(function(p){if(by[p.slice(3)])map[p]=by[p.slice(3)]})}catch(e){ok=false;console.warn('B2 signed links unavailable:',e&&e.message||e)}
+    }
+    if(ok)memberSignedAt=Date.now();return map;
   }
   async function refreshMemberSignedMediaUrls(){
     if(!memberMode||!currentUserId||memberSaving||!memberSignedAt||Date.now()-memberSignedAt<6*86400000)return;
@@ -4424,7 +4447,11 @@ window.addEventListener('focus',()=>syncTick());
         var mtab=mp[0],mrows=mp[1];if(mrows.length){var ur=await client.from(mtab).upsert(mrows,{onConflict:'user_id,legacy_id'});if(ur.error)throw ur.error}
         var ee=await client.from(mtab).select('legacy_id,storage_path').eq('user_id',uid);if(ee.error)throw ee.error;
         var mk=new Set(mrows.map(function(x){return x.legacy_id})),staleRows=(ee.data||[]).filter(function(x){return x.legacy_id&&!mk.has(x.legacy_id)}),mm=staleRows.map(function(x){return x.legacy_id}),stalePaths=staleRows.map(function(x){return x.storage_path}).filter(Boolean);
-        if(stalePaths.length){try{var sr=await client.storage.from('member-media').remove(stalePaths);if(sr.error){await client.rpc('osoka_enqueue_storage_cleanup',{p_bucket:'member-media',p_paths:stalePaths});console.warn('member media cleanup queued',sr.error)}}catch(cleanupErr){try{await client.rpc('osoka_enqueue_storage_cleanup',{p_bucket:'member-media',p_paths:stalePaths})}catch(e2){}console.warn('member media cleanup queued',cleanupErr)}}
+        if(stalePaths.length){
+          var oldStale=stalePaths.filter(function(x){return x.indexOf('b2:')!==0}),b2Stale=stalePaths.filter(function(x){return x.indexOf('b2:')===0});
+          if(oldStale.length){try{var sr=await client.storage.from('member-media').remove(oldStale);if(sr.error){await client.rpc('osoka_enqueue_storage_cleanup',{p_bucket:'member-media',p_paths:oldStale});console.warn('member media cleanup queued',sr.error)}}catch(cleanupErr){try{await client.rpc('osoka_enqueue_storage_cleanup',{p_bucket:'member-media',p_paths:oldStale})}catch(e2){}console.warn('member media cleanup queued',cleanupErr)}}
+          if(b2Stale.length){try{await memberB2Action('b2_delete',{paths:b2Stale.map(function(x){return x.slice(3)})})}catch(b2CleanupErr){console.warn('B2 media cleanup skipped',b2CleanupErr&&b2CleanupErr.message||b2CleanupErr)}}
+        }
         if(mm.length){var md=await client.from(mtab).delete().eq('user_id',uid).in('legacy_id',mm);if(md.error)throw md.error}
       }
       ['photos','files','sketches'].forEach(function(k){snap[k]=(snap[k]||[]).map(function(x){var c=Object.assign({},x);delete c.dataUrl;return c})});
