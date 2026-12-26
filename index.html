@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0f1714">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-osoka-note-inline-v28' 'unsafe-eval' https://cdn.jsdelivr.net https://api.bilibili.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-src 'self' https: about: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self' blob:">
-<meta name="app-version" content="2026-12-25-v70">
+<meta name="app-version" content="2026-12-26-v71">
 <link rel="icon" type="image/png" href="icon.png?v=29">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=29">
 <title>Осока的笔记本</title>
@@ -511,6 +511,19 @@ body.study-view-active .bottom-nav button.active{color:#ff9f90!important}
 .media-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:24px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.8);pointer-events:none;background:rgba(0,0,0,.18)}
 .essay-thumb.media-video,.composer-thumb.media-video{background:#000}
 #lightbox video{display:block;max-width:100%;max-height:80vh;border-radius:8px;background:#000;margin:0 auto}
+.essay-social{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 6px}
+.essay-like{border-radius:999px;padding:4px 12px}
+.essay-like.liked{border-color:#e85d75;color:#ff8291;background:rgba(232,93,117,.12);font-weight:700}
+.essay-like[disabled]{opacity:.55;cursor:not-allowed}
+.essay-comments{display:flex;flex-direction:column;gap:6px;margin:6px 0}
+.essay-comment{padding:7px 9px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);font-size:13px}
+.essay-comment-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:3px}
+.essay-comment-body{white-space:pre-wrap;word-break:break-word}
+.essay-comment-del{padding:1px 7px;font-size:11px;margin-left:auto}
+.essay-comment-form{display:flex;gap:6px;align-items:stretch;margin-top:6px}
+.essay-comment-form input{flex:1;min-width:0}
+.essay-comment-form button{white-space:nowrap}
+@media(max-width:560px){.essay-comment-form{flex-direction:column}}
 </style>
 <style>
 #aiSend{min-width:90px;min-height:40px;padding:8px 18px!important;border:0!important;border-radius:999px!important;background:linear-gradient(135deg,var(--mint),var(--mint-strong))!important;color:var(--primary-text)!important;font-weight:800;letter-spacing:.06em;box-shadow:0 4px 14px rgba(46,184,134,.24);transition:transform .15s ease,filter .15s ease,opacity .15s ease}
@@ -958,7 +971,7 @@ body.essay-compose-open #sharedEssayComposer{position:fixed;inset:0;z-index:1000
 <section id="view-chat" class="feature-view" hidden>
   <div class="feature-bar"><span class="feature-title">聊天</span><span class="spacer"></span><span class="hint" id="chatStatus"></span></div>
   <div class="panel-inner">
-    <div class="form-card"><div class="video-section-title">选择用户</div><div id="chatUserList" class="chat-users"><div class="hint">正在读取用户…</div></div></div>
+    <div class="form-card"><div class="video-section-title">选择用户</div><div class="form-row" style="margin-bottom:8px"><input type="search" id="chatUserSearch" maxlength="80" placeholder="搜索用户名或 Oid…" aria-label="搜索聊天用户" autocomplete="off"></div><div id="chatUserList" class="chat-users"><div class="hint">正在读取用户…</div></div></div>
     <div class="form-card" id="chatConversation" hidden>
       <div class="video-section-title" id="chatWithTitle"></div>
       <div class="chat-messages" id="chatMessages"></div>
@@ -1141,7 +1154,7 @@ body.essay-compose-open #sharedEssayComposer{position:fixed;inset:0;z-index:1000
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2026-12-25 · 18:54 (v70)</div>
+      <div>№ 2026-12-26 · 23:12 (v71)</div>
     </div>
   </div>
 </section>
@@ -4006,7 +4019,7 @@ window.addEventListener('focus',()=>syncTick());
   var openEssayComposeBtn=$('openEssayComposeBtn'),sharedEssayComposeBack=$('sharedEssayComposeBack');
   var sharedEssayFeedPage=$('sharedEssayFeedPage'),sharedEssayManagePage=$('sharedEssayManagePage'),sharedEssayManageStatus=$('sharedEssayManageStatus'),sharedEssayManageList=$('sharedEssayManageList'),essayManageBtn=$('essayManageBtn'),essayManageBackBtn=$('essayManageBackBtn'),essayManageTitle=$('essayManageTitle'),essayFeedHint=$('essayFeedHint');
   var authorProfileModal=$('authorProfileModal'),authorProfileBody=$('authorProfileBody'),authorProfileClose=$('authorProfileClose');
-  var sharedEssays=[],managedEssays=[],publicMemberCards={},publicCardsLoadedAt=0,currentAuthorProfile=null,essayPane='feed',editingSharedId=null,sharedSaving=false,sharedMedia=[],sharedFeedSig='',sharedManageSig='',sharedListSeq=0,sharedManageSeq=0,sharedRealtimeChannel=null,sharedRefreshTimer=null;
+  var sharedEssays=[],managedEssays=[],publicMemberCards={},publicCardsLoadedAt=0,essayLikes={},essayComments={},commentDrafts={},currentAuthorProfile=null,essayPane='feed',editingSharedId=null,sharedSaving=false,sharedMedia=[],sharedFeedSig='',sharedManageSig='',sharedListSeq=0,sharedManageSeq=0,sharedRealtimeChannel=null,sharedRefreshTimer=null;
   function setMemberWsStatus(text,kind){memberWsStatus.textContent=text||'';memberWsStatus.className='hint login-msg'+(kind?' '+kind:'')}
   function oidText(v){var n=Number(v);return Number.isFinite(n)&&n>0?String(Math.floor(n)).padStart(3,'0'):''}
   function defaultSite(){return 'https://cccp1922ypa-ctrl.github.io/voctrans/'}
@@ -4074,7 +4087,7 @@ window.addEventListener('focus',()=>syncTick());
   function clearMemberWorkspace(){
     memberLoadSeq++;activeAuthUid='';currentUserId='';currentProfile=null;memberLoaded=false;memberMode=false;memberSaving=false;memberPending=false;
     window.osokaMemberIdentity=null;essayPane='feed';if(sharedEssayFeedPage)sharedEssayFeedPage.hidden=false;if(sharedEssayManagePage)sharedEssayManagePage.hidden=true;
-    managedEssays=[];sharedManageSig='';sharedFeedSig='';publicCardsLoadedAt=0;updateEssayManageButton();
+    managedEssays=[];sharedManageSig='';sharedFeedSig='';publicCardsLoadedAt=0;essayLikes={};essayComments={};commentDrafts={};updateEssayManageButton();
     document.body.classList.remove('member-mode');
     if(avatarImg)avatarImg.src='icon.png?v=29';
     if(memberUsername)memberUsername.value='';if(memberOid)memberOid.value='';if(memberPassword)memberPassword.value='';if(memberWebsite)memberWebsite.value='';
@@ -4254,6 +4267,24 @@ window.addEventListener('focus',()=>syncTick());
     var meta=esc(formatTime(e.created_at))+(e.updated_at&&e.updated_at!==e.created_at?' · 已编辑':'')+(stateNote?' · '+esc(stateNote):'');
     return '<div class="shared-author"><button type="button" class="author-avatar-btn" data-shared-author="'+esc(key)+'" aria-label="查看'+esc(name)+'的资料" title="查看作者资料"><img class="author-avatar" src="'+esc(card.avatar||'icon.png?v=29')+'" alt="'+esc(name)+'的头像"></button><div class="shared-author-info"><div class="shared-author-name">'+(admin?'<span class="role-badge">管理员</span>':'')+'<strong>'+esc(name)+'</strong></div><div class="hint">Oid '+esc(oid)+' · '+meta+'</div></div></div>';
   }
+  function sharedCommentAuthorName(id){
+    if(id===ADMIN_CHAT_ID){var ac=(typeof authConfig!=='undefined'&&authConfig)?authConfig:{};return ac.username||'Osokin'}
+    var p=publicMemberCards[id];return (p&&p.username)||'用户';
+  }
+  function sharedSocialHtml(e){
+    var admin=sharedAdminMode(),can=admin||(memberMode&&!!currentUserId),myId=admin?ADMIN_CHAT_ID:currentUserId;
+    var likes=essayLikes[e.id]||[],comments=essayComments[e.id]||[],liked=can&&likes.indexOf(myId)!==-1;
+    var h='<div class="essay-social"><button type="button" class="essay-like'+(liked?' liked':'')+'" data-essay-like="'+esc(e.id)+'" aria-pressed="'+(liked?'true':'false')+'"'+(can?'':' disabled title="登录后可点赞"')+'>'+(liked?'♥':'♡')+' 赞 <span>'+likes.length+'</span></button><span class="hint">评论 '+comments.length+'</span></div>';
+    if(comments.length){
+      h+='<div class="essay-comments">'+comments.map(function(c){
+        var isAdminComment=c.author_id===ADMIN_CHAT_ID,canDel=admin||(memberMode&&currentUserId===c.author_id);
+        return '<div class="essay-comment" data-essay-comment-id="'+esc(c.id)+'"><div class="essay-comment-head"><strong>'+esc(sharedCommentAuthorName(c.author_id))+'</strong>'+(isAdminComment?'<span class="role-badge">管理员</span>':'')+'<span class="hint">'+esc(formatTime(c.created_at))+'</span>'+(canDel?'<button type="button" class="essay-comment-del" data-essay-comment-delete="'+esc(c.id)+'">删除</button>':'')+'</div><div class="essay-comment-body">'+esc(c.body)+'</div></div>';
+      }).join('')+'</div>';
+    }
+    if(can)h+='<div class="essay-comment-form"><input type="text" maxlength="1000" data-comment-input="'+esc(e.id)+'" value="'+esc(commentDrafts[e.id]||'')+'" placeholder="写下评论…" aria-label="评论内容"><button type="button" data-comment-send="'+esc(e.id)+'">发表评论</button></div>';
+    else h+='<div class="hint">登录后可以点赞和评论。</div>';
+    return h;
+  }
   function sharedEssayCard(e,where){
     var admin=sharedAdminMode(),mine=!!currentUserId&&e.author_user_id===currentUserId,actions='';
     var stateNote=where==='manage'?sharedEssayState(e):'';
@@ -4270,7 +4301,7 @@ window.addEventListener('focus',()=>syncTick());
     }else if(admin||mine){
       actions='<div class="actions"><button type="button" data-shared-essay-edit="'+esc(e.id)+'">编辑</button><button type="button" class="danger" data-shared-essay-delete="'+esc(e.id)+'">删除</button></div>';
     }
-    return '<article class="essay-card" data-shared-essay-id="'+esc(e.id)+'">'+sharedAuthorHtml(e,stateNote)+(e.title?'<h3>'+esc(e.title)+'</h3>':'')+'<div class="body">'+esc(e.body||'')+'</div>'+sharedMediaHtml(e)+actions+'</article>';
+    return '<article class="essay-card" data-shared-essay-id="'+esc(e.id)+'">'+sharedAuthorHtml(e,stateNote)+(e.title?'<h3>'+esc(e.title)+'</h3>':'')+'<div class="body">'+esc(e.body||'')+'</div>'+sharedMediaHtml(e)+(where==='feed'?sharedSocialHtml(e):'')+actions+'</article>';
   }
   function syncSharedComposerVisibility(){
     if(!sharedEssayComposer)return;
@@ -4326,6 +4357,18 @@ window.addEventListener('focus',()=>syncTick());
     sharedEssayManageList.innerHTML=managedEssays.map(function(e){return sharedEssayCard(e,'manage')}).join('');
     updateEssayManageButton();
   }
+  async function loadSharedSocial(essays){
+    var ids=(essays||[]).map(function(e){return e.id}),lk={},cm={};ids.forEach(function(id){lk[id]=[];cm[id]=[]});
+    if(!ids.length){essayLikes=lk;essayComments=cm;return}
+    var results=await Promise.all([
+      client.from('essay_likes').select('essay_id,user_id').in('essay_id',ids),
+      client.from('essay_comments').select('id,essay_id,author_id,body,created_at').in('essay_id',ids).order('created_at',{ascending:true})
+    ]);
+    if(results[0].error)throw results[0].error;if(results[1].error)throw results[1].error;
+    (results[0].data||[]).forEach(function(x){if(lk[x.essay_id])lk[x.essay_id].push(x.user_id)});
+    (results[1].data||[]).forEach(function(x){if(cm[x.essay_id])cm[x.essay_id].push(x)});
+    essayLikes=lk;essayComments=cm;
+  }
   async function loadSharedEssays(silent){
     if(!sharedEssayList)return;
     if(sharedEssaysWrap)sharedEssaysWrap.hidden=false;
@@ -4335,7 +4378,10 @@ window.addEventListener('focus',()=>syncTick());
       await loadPublicMemberCards(false);
       var res=await client.from('shared_essays').select('id,author_user_id,author_oid,author_name,is_admin,title,body,images,visibility,is_banned,created_at,updated_at').eq('visibility','public').eq('is_banned',false).is('deleted_at',null).order('created_at',{ascending:false});
       if(res.error)throw res.error;if(seq!==sharedListSeq)return;
-      var data=Array.isArray(res.data)?res.data:[],sig=JSON.stringify(data);
+      var data=Array.isArray(res.data)?res.data:[];
+      await loadSharedSocial(data);
+      if(seq!==sharedListSeq)return;
+      var sig=JSON.stringify({essays:data,likes:essayLikes,comments:essayComments});
       sharedEssays=data;
       if(!silent||sig!==sharedFeedSig){sharedFeedSig=sig;renderSharedEssays()}
       if(sharedAdminMode()||(memberMode&&currentUserId))loadSharedManager(true);
@@ -4392,9 +4438,11 @@ window.addEventListener('focus',()=>syncTick());
     if(!card)return;
     currentAuthorProfile=card;
     var name=card.username||'用户',oid=oidText(card.oid)||'001',role=key==='admin'?'管理员':'普通用户';
-    authorProfileBody.innerHTML='<div style="display:flex;gap:14px;align-items:center;margin:14px 0 12px"><img src="'+esc(card.avatar||'icon.png?v=29')+'" alt="'+esc(name)+'的头像" style="width:76px;height:76px;border-radius:50%;object-fit:cover;border:1px solid var(--border);background:var(--surface-2)"><div><div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap"><strong style="font-size:18px">'+esc(name)+'</strong>'+(key==='admin'?'<span class="role-badge">管理员</span>':'')+'</div><div class="hint" style="margin-top:5px">Oid '+esc(oid)+'</div><div class="hint">身份：'+esc(role)+'</div></div></div><div class="hint" style="line-height:1.8">账号名：'+esc(name)+'<br>Oid：'+esc(oid)+'<br>身份：'+esc(role)+'</div><div class="modal-foot"><span class="spacer"></span><button type="button" id="authorProfileOk">关闭</button></div>';
+    var isSelf=key==='admin'?sharedAdminMode():key===currentUserId,canChat=!isSelf&&(sharedAdminMode()||(memberMode&&!!currentUserId)),peerId=key==='admin'?ADMIN_CHAT_ID:key;
+    authorProfileBody.innerHTML='<div style="display:flex;gap:14px;align-items:center;margin:14px 0 12px"><img src="'+esc(card.avatar||'icon.png?v=29')+'" alt="'+esc(name)+'的头像" style="width:76px;height:76px;border-radius:50%;object-fit:cover;border:1px solid var(--border);background:var(--surface-2)"><div><div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap"><strong style="font-size:18px">'+esc(name)+'</strong>'+(key==='admin'?'<span class="role-badge">管理员</span>':'')+'</div><div class="hint" style="margin-top:5px">Oid '+esc(oid)+'</div><div class="hint">身份：'+esc(role)+'</div></div></div><div class="hint" style="line-height:1.8">账号名：'+esc(name)+'<br>Oid：'+esc(oid)+'<br>身份：'+esc(role)+'</div><div class="modal-foot"><span class="spacer"></span>'+(canChat?'<button type="button" class="primary" id="authorProfileChat">发消息</button>':'')+'<button type="button" id="authorProfileOk">关闭</button></div>';
     authorProfileModal.hidden=false;
     var ok=$('authorProfileOk');if(ok)ok.addEventListener('click',closeAuthorProfile);
+    var chatGo=$('authorProfileChat');if(chatGo)chatGo.addEventListener('click',function(){closeAuthorProfile();if(typeof window.osokaOpenChatWith==='function')window.osokaOpenChatWith(peerId)});
   }
   if(authorProfileClose)authorProfileClose.addEventListener('click',closeAuthorProfile);
   if(authorProfileModal)authorProfileModal.addEventListener('click',function(e){if(e.target===authorProfileModal)closeAuthorProfile()});
@@ -4453,6 +4501,40 @@ window.addEventListener('focus',()=>syncTick());
     var thumb=e.target.closest('[data-shared-media-open]');
     if(thumb){var art=thumb.closest('[data-shared-essay-id]'),es=art?findSharedEssay(art.dataset.sharedEssayId):null;if(es){var imgs=sharedImagesOf(es),m=imgs[Number(thumb.dataset.sharedMediaOpen)];if(m&&m.src)openLightbox(m.src,m.type)}return}
     function showActionError(text){var el=essayPane==='manage'?sharedEssayManageStatus:sharedEssayStatus;if(el){el.className='hint login-msg bad';el.textContent=text}}
+    var likeBtn=e.target.closest('button[data-essay-like]');
+    if(likeBtn){
+      if(likeBtn.disabled)return;
+      try{
+        var likeId=likeBtn.dataset.essayLike,lr;
+        if(admin)lr=await client.rpc('osoka_admin_toggle_essay_like',{p_token:window._openAdminToken(),p_id:likeId});
+        else{if(!memberMode||!currentUserId)return;lr=await client.rpc('osoka_member_toggle_essay_like',{p_id:likeId})}
+        if(lr.error)throw lr.error;await loadSharedEssays(true);
+      }catch(err){showActionError('点赞失败：'+describeError(err))}
+      return;
+    }
+    var commentSend=e.target.closest('button[data-comment-send]');
+    if(commentSend){
+      var commentEssayId=commentSend.dataset.commentSend,form=commentSend.closest('.essay-comment-form'),ci=form&&form.querySelector('input[data-comment-input]'),commentBody=ci?ci.value.trim():'';
+      if(!commentBody){if(ci)ci.focus();return}
+      try{
+        var sr;
+        if(admin)sr=await client.rpc('osoka_admin_add_essay_comment',{p_token:window._openAdminToken(),p_id:commentEssayId,p_body:commentBody});
+        else{if(!memberMode||!currentUserId)return;sr=await client.rpc('osoka_member_add_essay_comment',{p_id:commentEssayId,p_body:commentBody})}
+        if(sr.error)throw sr.error;commentDrafts[commentEssayId]='';await loadSharedEssays(true);if(typeof showTopNotice==='function')showTopNotice('评论已发表','ok');
+      }catch(err){showActionError('评论失败：'+describeError(err))}
+      return;
+    }
+    var commentDel=e.target.closest('button[data-essay-comment-delete]');
+    if(commentDel){
+      if(!confirm('删除这条评论？'))return;
+      try{
+        var cdRes;
+        if(admin)cdRes=await client.rpc('osoka_admin_delete_essay_comment',{p_token:window._openAdminToken(),p_comment_id:commentDel.dataset.essayCommentDelete});
+        else{if(!memberMode||!currentUserId)return;cdRes=await client.rpc('osoka_member_delete_essay_comment',{p_comment_id:commentDel.dataset.essayCommentDelete})}
+        if(cdRes.error)throw cdRes.error;await loadSharedEssays(true);
+      }catch(err){showActionError('删除评论失败：'+describeError(err))}
+      return;
+    }
     var adminEdit=e.target.closest('button[data-shared-admin-edit]');
     if(admin&&adminEdit){if(!await window.osokaRequireAdminPassword('修改共享随笔'))return;var ae=findSharedEssay(adminEdit.dataset.sharedAdminEdit);if(ae)fillSharedComposer(ae,'管理员编辑');return}
     var adminDel=e.target.closest('button[data-shared-admin-delete]');
@@ -4510,6 +4592,7 @@ window.addEventListener('focus',()=>syncTick());
     }
   }
   if(sharedEssayList)sharedEssayList.addEventListener('click',onSharedEssayListClick);
+  if(sharedEssayList)sharedEssayList.addEventListener('input',function(e){var ci=e.target.closest('input[data-comment-input]');if(ci)commentDrafts[ci.dataset.commentInput]=ci.value});
   if(sharedEssayManageList)sharedEssayManageList.addEventListener('click',onSharedEssayListClick);
   function startSharedEssaysRealtime(){
     if(!client||typeof client.channel!=='function'||sharedRealtimeChannel)return;
@@ -4519,8 +4602,8 @@ window.addEventListener('focus',()=>syncTick());
     setInterval(function(){if(document.hidden||typeof activeView==='undefined'||activeView!=='essays'||sharedSaving)return;refreshSharedEssays(true).catch(function(){})},5000);
   }
   var allUsersList=$('allUsersList'),allUsersStatus=$('allUsersStatus'),allUsersCount=$('allUsersCount'),allUsersRefresh=$('allUsersRefresh');
-  var ADMIN_CHAT_ID='00000000-0000-4000-8000-000000000001',chatUid='',chatPeers=[],chatPeer='',chatPoll=null,chatUnreadShown=0,chatUnreadBySender={};
-  var chatStatusEl=$('chatStatus'),chatUserList=$('chatUserList'),chatConversation=$('chatConversation'),chatWithTitle=$('chatWithTitle'),chatMessagesEl=$('chatMessages'),chatInputEl=$('chatInput'),chatSendBtn=$('chatSend');
+  var ADMIN_CHAT_ID='00000000-0000-4000-8000-000000000001',chatUid='',chatPeers=[],chatPeer='',chatPoll=null,chatUnreadShown=0,chatUnreadBySender={},chatSearchQuery='';
+  var chatStatusEl=$('chatStatus'),chatSearchEl=$('chatUserSearch'),chatUserList=$('chatUserList'),chatConversation=$('chatConversation'),chatWithTitle=$('chatWithTitle'),chatMessagesEl=$('chatMessages'),chatInputEl=$('chatInput'),chatSendBtn=$('chatSend');
   function chatUpdateBadge(){
     var n=Number(window.osokaChatUnread)||0;if(n===chatUnreadShown)return;chatUnreadShown=n;if(typeof renderHome==='function')renderHome();
   }
@@ -4546,8 +4629,9 @@ window.addEventListener('focus',()=>syncTick());
   }
   function chatRenderPeers(){
     if(!chatUserList)return;
-    if(!chatPeers.length){chatUserList.innerHTML='<div class="hint">还没有其他已注册用户。</div>';return}
-    chatUserList.innerHTML=chatPeers.map(function(p){
+    var query=String(chatSearchQuery||'').trim().toLowerCase(),shown=query?chatPeers.filter(function(p){var name=String(p.username||'').toLowerCase(),oid=oidText(p.oid);return name.indexOf(query)!==-1||oid.indexOf(query)!==-1||String(Number(p.oid))===query}):chatPeers;
+    if(!shown.length){chatUserList.innerHTML='<div class="hint">'+(chatPeers.length?'没有找到匹配的用户。':'还没有其他已注册用户。')+'</div>';return}
+    chatUserList.innerHTML=shown.map(function(p){
       var av=p.avatar||'icon.png?v=29',name=p.username||'用户',oid=oidText(p.oid);
       return '<button type="button" class="chat-user-row" data-chat-peer="'+esc(p.user_id)+'"><span class="chat-avatar-wrap"><img src="'+esc(av)+'" alt=""><span class="chat-avatar-dot" aria-label="有未读消息"></span></span><span><strong>'+esc(name)+'</strong> <span class="hint">Oid '+esc(oid)+'</span></span></button>';
     }).join('');
@@ -4583,7 +4667,7 @@ window.addEventListener('focus',()=>syncTick());
   function chatSetSession(s){
     var uid=sharedAdminMode()?ADMIN_CHAT_ID:(s&&s.user?s.user.id:'');
     if(uid===chatUid&&uid)return;
-    chatUid=uid;chatPeer='';window.osokaChatUnread=0;chatUnreadShown=0;chatUnreadBySender={};
+    chatUid=uid;chatPeer='';window.osokaChatUnread=0;chatUnreadShown=0;chatUnreadBySender={};chatSearchQuery='';if(chatSearchEl)chatSearchEl.value='';
     if(chatConversation)chatConversation.hidden=true;if(chatMessagesEl)chatMessagesEl.innerHTML='';if(chatStatusEl)chatStatusEl.textContent='';
     if(typeof renderHome==='function')renderHome();
     if(!uid){if(chatUserList)chatUserList.innerHTML='';return}
@@ -4591,10 +4675,21 @@ window.addEventListener('focus',()=>syncTick());
     if(!chatPoll)chatPoll=setInterval(function(){if(!chatUid)return;chatRefreshUnread();if(typeof activeView!=='undefined'&&activeView==='chat'&&chatPeer)chatLoadMessages(true)},3000);
   }
   if(chatUserList)chatUserList.addEventListener('click',function(e){
-    var b=e.target.closest('button[data-chat-peer]');if(!b)return;chatPeer=b.dataset.chatPeer;var pc=chatPeerCard();
+    var b=e.target.closest('button[data-chat-peer]');if(!b)return;chatSelectPeer(b.dataset.chatPeer);
+  });
+  function chatSelectPeer(peerId){
+    chatPeer=peerId;var pc=chatPeerCard();
     if(chatConversation)chatConversation.hidden=false;if(chatWithTitle)chatWithTitle.textContent='与 '+(pc?(pc.username||'用户'):'用户')+' 聊天';
     chatLoadMessages(false);
-  });
+  }
+  window.osokaOpenChatWith=async function(peerId){
+    if(!peerId)return;
+    if(typeof showView==='function')showView('chat');
+    await chatLoadPeers();
+    if(!chatPeerCard()){if(chatStatusEl)chatStatusEl.textContent='找不到该用户，无法开始聊天';return}
+    chatSelectPeer(peerId);
+  };
+  if(chatSearchEl)chatSearchEl.addEventListener('input',function(){chatSearchQuery=chatSearchEl.value||'';chatRenderPeers()});
   if(chatSendBtn)chatSendBtn.addEventListener('click',chatSend);
   if(chatInputEl)chatInputEl.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();chatSend()}});
   async function loadAdminUsers(){
