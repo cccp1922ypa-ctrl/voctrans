@@ -1,234 +1,106 @@
 {
   "schema": 1,
-  "date": "2026-12-25",
+  "date": "2026-12-26",
   "schedule": "13:30 Asia/Shanghai",
-  "updatedAt": "2026-12-25T20:27:59+08:00",
+  "updatedAt": "2026-12-26T19:49:54+08:00",
   "source": "新华网（www.news.cn）",
   "note": "项目仅链接并标题摘录官方报道，版权归原作者及新华网所有。",
   "items": [
     {
-      "title": "4乡村入选联合国“最佳旅游乡村” 中国乡村何以成为“旅游范本”",
-      "url": "http://www.news.cn/politics/20261225/cd53a5ca8597402cb2fc287057a26037/c.html",
-      "category": "politics",
-      "categoryName": "政治",
-      "source": "新华网",
-      "publishedAt": "2026-12-25"
-    },
-    {
-      "title": "年末寒潮最冷时段到来！冰冻线将直抵华南 大部地区雨雪稀少",
-      "url": "http://www.news.cn/politics/20261225/98202cec13fd4fa8bb17617ec8fae6b9/c.html",
-      "category": "politics",
-      "categoryName": "政治",
-      "source": "新华网",
-      "publishedAt": "2026-12-25"
-    },
-    {
-      "title": "公安机关依法严打元旦春节期间食品领域突出犯罪",
-      "url": "https://www.news.cn/legal/20261225/72c4382744564ecbabacc87e053c479e/c.html",
-      "category": "politics",
-      "categoryName": "政治",
-      "source": "新华网",
-      "publishedAt": "2026-12-25"
-    },
-    {
-      "title": "长图丨荆楚“桥”世界",
-      "url": "https://www.news.cn/local/20261225/5d0187b8269a4c37b88ad822c6a51471/c.html",
-      "category": "politics",
-      "categoryName": "政治",
-      "source": "新华网",
-      "publishedAt": "2026-12-25"
-    },
-    {
-      "title": "前11个月我国高技术产业吸收外资同比增长26.5%",
-      "url": "https://www.news.cn/fortune/20261225/daa75ae60e3942c0b1fbaad5e87ca217/c.html",
+      "title": "新华社消息丨到2030年工伤保险参保人数力争达3.45亿人",
+      "url": "https://www.news.cn/fortune/20261226/661f2f4c71624f4ea4fa1f1aa12936d8/c.html",
       "category": "economy",
       "categoryName": "经济",
       "source": "新华网",
-      "publishedAt": "2026-12-25"
+      "publishedAt": "2026-12-26"
     },
     {
-      "title": "华中地区南向铁路国际物流通道再拓展",
-      "url": "https://www.news.cn/fortune/20261225/2d175dd281ff490b844de5a767e03f99/c.html",
+      "title": "2026中国经济回眸丨巩固“稳”的基础",
+      "url": "https://www.news.cn/fortune/20261226/36dba1e4c278423cbc6749cb7dba4138/c.html",
       "category": "economy",
       "categoryName": "经济",
       "source": "新华网",
-      "publishedAt": "2026-12-25"
+      "publishedAt": "2026-12-26"
     },
     {
-      "title": "林芝苹果出山记",
-      "url": "https://www.news.cn/fortune/20261225/1066c884aa4840d5b66f81cf6ff2b7eb/c.html",
+      "title": "中国经济面面观丨新政落地：如何释放住房消费需求？",
+      "url": "https://www.news.cn/fortune/20261226/05955d708b204d41b4c817e02cc62699/c.html",
       "category": "economy",
       "categoryName": "经济",
       "source": "新华网",
-      "publishedAt": "2026-12-25"
+      "publishedAt": "2026-12-26"
     },
     {
-      "title": "报告显示：中国持续保持全球第一制造大国地位",
-      "url": "https://www.news.cn/fortune/20261225/78a6a767ab574bf5b1a99c4faa867bb5/c.html",
+      "title": "我国日均词元调用量超1200万亿",
+      "url": "https://www.news.cn/fortune/20261226/75139023109544d88fe5840d95ec5b92/c.html",
       "category": "economy",
       "categoryName": "经济",
       "source": "新华网",
-      "publishedAt": "2026-12-25"
+      "publishedAt": "2026-12-26"
     },
     {
-      "title": "财政政策如何更加积极有效——解读2027年财政工作新看点",
-      "url": "https://www.news.cn/fortune/20261225/91836593af3f40e989a8eb85e882c730/c.html",
+      "title": "贾湖先民驯养家畜的地方，如今把宠物经济做大了",
+      "url": "https://www.news.cn/fortune/20261226/aabb41a4173f4a649c5a7666f6558382/c.html",
       "category": "economy",
       "categoryName": "经济",
       "source": "新华网",
-      "publishedAt": "2026-12-25"
+      "publishedAt": "2026-12-26"
     },
     {
-      "title": "2026年全国棉花产量658.4万吨",
-      "url": "https://www.news.cn/fortune/20261225/42832c17764d4369b8794659263762ba/c.html",
+      "title": "到2030年全国居民健康素养水平力争提升到40%",
+      "url": "https://www.news.cn/fortune/20261226/c16e7c62756149ad98acba76eb7c2bf3/c.html",
       "category": "economy",
       "categoryName": "经济",
       "source": "新华网",
-      "publishedAt": "2026-12-25"
+      "publishedAt": "2026-12-26"
     },
     {
-      "title": "欧洲圣诞消费承压 经济复苏挑战重重",
-      "url": "https://www.news.cn/world/20261225/1eb7b3e4c59140349d4e6d65d1093056/c.html",
+      "title": "“为建设高效、普惠国际能源供给体系提供重要指引”——习近平主席在二十国集团领导人峰会上的重要讲话持续引发热烈国际反响（二）",
+      "url": "https://www.news.cn/world/20261226/a1d81aef05e54be3985e0892e63de6fb/c.html",
       "category": "international",
       "categoryName": "国际",
       "source": "新华网",
-      "publishedAt": "2026-12-25"
+      "publishedAt": "2026-12-26"
     },
     {
-      "title": "镜观中国·年度记忆丨从“Chinamaxxing”读懂东方新韵",
-      "url": "https://www.news.cn/politics/20261225/964aaa39e2f3401db121bd91d3dbff15/c.html",
+      "title": "美军军舰被拍摄到出现在古巴近海",
+      "url": "https://www.news.cn/world/20261226/8d8f9482cbd646308833e54ef6d9ffcc/c.html",
       "category": "international",
       "categoryName": "国际",
       "source": "新华网",
-      "publishedAt": "2026-12-25"
+      "publishedAt": "2026-12-26"
     },
     {
-      "title": "在巴黎，走进古蜀文明的世界",
-      "url": "https://www.news.cn/world/20261225/19ecbce7013d4846abb3b908bbafe5ef/c.html",
+      "title": "以水治理现代化开启澜湄合作新“金色十年”",
+      "url": "https://www.news.cn/world/20261226/7ffcb13000554bd6afd56f7f4369d8f6/c.html",
       "category": "international",
       "categoryName": "国际",
       "source": "新华网",
-      "publishedAt": "2026-12-25"
+      "publishedAt": "2026-12-26"
     },
     {
-      "title": "探访俄罗斯科米共和国传统村落",
-      "url": "https://www.news.cn/world/20261225/b9175b99c19c48eaad3e1a1b96c451cc/c.html",
+      "title": "澜湄减贫合作的村庄答卷",
+      "url": "https://www.news.cn/world/20261226/9d89d04c19c64cd5bee524b18c33c716/c.html",
       "category": "international",
       "categoryName": "国际",
       "source": "新华网",
-      "publishedAt": "2026-12-25"
+      "publishedAt": "2026-12-26"
     },
     {
-      "title": "外交部：美方应立即停止对古巴的武力威胁",
-      "url": "https://www.news.cn/world/20261225/01b29fecddaf4910b7af29cff587b5df/c.html",
+      "title": "通讯丨一张马来西亚东海岸铁路车票的“分量”",
+      "url": "https://www.news.cn/world/20261226/451b6b4d800140ad85df894b94d17f5a/c.html",
       "category": "international",
       "categoryName": "国际",
       "source": "新华网",
-      "publishedAt": "2026-12-25"
+      "publishedAt": "2026-12-26"
     },
     {
-      "title": "特朗普称不允许古巴对美国构成“任何威胁”",
-      "url": "https://www.news.cn/world/20261225/17440a1030f041f8934a38b4d4251a0a/c.html",
+      "title": "一周看天下",
+      "url": "https://www.news.cn/world/20261226/98151c85266c4324b8edba900cdcf6ba/c.html",
       "category": "international",
       "categoryName": "国际",
       "source": "新华网",
-      "publishedAt": "2026-12-25"
-    },
-    {
-      "title": "新华军事“阳光邮箱”公示",
-      "url": "https://www.news.cn/milpro/20261225/2d8a883c6489452e96c5c88a20bafe02/c.html",
-      "category": "military",
-      "categoryName": "军事",
-      "source": "新华网",
-      "publishedAt": "2026-12-25"
-    },
-    {
-      "title": "千钧一发，武警战士连救3人",
-      "url": "https://www.news.cn/milpro/20261225/fcc39aee69094d78b14c32dcfc014984/c.html",
-      "category": "military",
-      "categoryName": "军事",
-      "source": "新华网",
-      "publishedAt": "2026-12-25"
-    },
-    {
-      "title": "第902医院成功举办蚌埠市乳腺癌综合诊疗继续教育学习班",
-      "url": "https://www.news.cn/milpro/20261225/46920d1fe6ec43328e136d29387db02d/c.html",
-      "category": "military",
-      "categoryName": "军事",
-      "source": "新华网",
-      "publishedAt": "2026-12-25"
-    },
-    {
-      "title": "以军称在加沙地带打死一名哈马斯连级指挥官",
-      "url": "https://www.news.cn/milpro/20261225/58962fffe71d43dd9888f7f21822dc68/c.html",
-      "category": "military",
-      "categoryName": "军事",
-      "source": "新华网",
-      "publishedAt": "2026-12-25"
-    },
-    {
-      "title": "SpaceX证实对乌军无人机“限速”",
-      "url": "https://www.news.cn/milpro/20261225/840d75aaefef43099bb56350c00f2876/c.html",
-      "category": "military",
-      "categoryName": "军事",
-      "source": "新华网",
-      "publishedAt": "2026-12-25"
-    },
-    {
-      "title": "加军高官称美方将加拿大排除在两场军演之外",
-      "url": "https://www.news.cn/milpro/20261225/c6a12979c3ab4214ac597564e07aca13/c.html",
-      "category": "military",
-      "categoryName": "军事",
-      "source": "新华网",
-      "publishedAt": "2026-12-25"
-    },
-    {
-      "title": "创意微视频｜中国机器人2026：这一年有多忙？",
-      "url": "https://www.news.cn/tech/20261225/3b85bf9a75c74ddfaca3bdc697de770f/c.html",
-      "category": "technology",
-      "categoryName": "科技",
-      "source": "新华网",
-      "publishedAt": "2026-12-25"
-    },
-    {
-      "title": "华北首座500千伏重建变电站投运",
-      "url": "https://www.news.cn/tech/20261225/1c99d93135994a9cb93d3c9f79575d52/c.html",
-      "category": "technology",
-      "categoryName": "科技",
-      "source": "新华网",
-      "publishedAt": "2026-12-25"
-    },
-    {
-      "title": "大模型收费这笔账怎么算",
-      "url": "https://www.news.cn/tech/20261225/f357646cb57c4d0fa4236b4e5c9129aa/c.html",
-      "category": "technology",
-      "categoryName": "科技",
-      "source": "新华网",
-      "publishedAt": "2026-12-25"
-    },
-    {
-      "title": "我国研发出己二酸绿色合成新技术",
-      "url": "https://www.news.cn/tech/20261225/b369d927713b4a0988d05361fed65d63/c.html",
-      "category": "technology",
-      "categoryName": "科技",
-      "source": "新华网",
-      "publishedAt": "2026-12-25"
-    },
-    {
-      "title": "商务部：明年将进一步优化消费品以旧换新实施机制",
-      "url": "https://www.news.cn/tech/20261225/488a844ddcb94ebeaad8781f2fd294fd/c.html",
-      "category": "technology",
-      "categoryName": "科技",
-      "source": "新华网",
-      "publishedAt": "2026-12-25"
-    },
-    {
-      "title": "DeepSeek或将收费，普通用户的账怎么算",
-      "url": "https://www.news.cn/tech/20261225/5894935cff5446b59c6d8e65917542fc/c.html",
-      "category": "technology",
-      "categoryName": "科技",
-      "source": "新华网",
-      "publishedAt": "2026-12-25"
+      "publishedAt": "2026-12-26"
     }
   ]
 }
