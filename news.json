@@ -1,106 +1,250 @@
 {
   "schema": 1,
-  "date": "2026-12-27",
+  "date": "2026-12-28",
   "schedule": "13:30 Asia/Shanghai",
-  "updatedAt": "2026-12-27T19:57:14+08:00",
+  "updatedAt": "2026-12-28T22:40:26+08:00",
   "source": "新华网（www.news.cn）",
   "note": "项目仅链接并标题摘录官方报道，版权归原作者及新华网所有。",
   "items": [
     {
-      "title": "商务部新闻发言人就对美两起贸易壁垒调查有关情况答记者问",
-      "url": "https://www.news.cn/fortune/20261227/95c7efcfa81b4c1a8e1c97aa716649f6/c.html",
+      "title": "全国铁路实行新的列车运行图",
+      "url": "https://www.news.cn/politics/20261228/734c34abe62c48d8ba1033645a047e96/c.html",
+      "category": "politics",
+      "categoryName": "政治",
+      "source": "新华网",
+      "publishedAt": "2026-12-28"
+    },
+    {
+      "title": "人大常委会丨人工智能法草案提请全国人大常委会会议初次审议",
+      "url": "https://www.news.cn/politics/20261228/cecb266678354c819fd48d442d3c0a62/c.html",
+      "category": "politics",
+      "categoryName": "政治",
+      "source": "新华网",
+      "publishedAt": "2026-12-28"
+    },
+    {
+      "title": "出入境证件“全程网办”政策实施范围进一步扩大",
+      "url": "https://www.news.cn/politics/20261228/b38c31ed619949319f78ebd146003273/c.html",
+      "category": "politics",
+      "categoryName": "政治",
+      "source": "新华网",
+      "publishedAt": "2026-12-28"
+    },
+    {
+      "title": "中东部气温回升昼夜温差加大 新疆西藏等地警惕较强降雪",
+      "url": "https://www.news.cn/local/20261228/39e52a74a2aa45c6ab13cde6a2a71c7f/c.html",
+      "category": "politics",
+      "categoryName": "政治",
+      "source": "新华网",
+      "publishedAt": "2026-12-28"
+    },
+    {
+      "title": "我国拟修法保障高素质专业化教师队伍建设",
+      "url": "https://www.news.cn/legal/20261228/1501269abd204821892becb4f36eba0c/c.html",
+      "category": "politics",
+      "categoryName": "政治",
+      "source": "新华网",
+      "publishedAt": "2026-12-28"
+    },
+    {
+      "title": "首部专门保护中医药传统知识的行政法规明年起施行",
+      "url": "https://www.news.cn/legal/20261228/cf38461df4e54ca6b54930a4e69a6540/c.html",
+      "category": "politics",
+      "categoryName": "政治",
+      "source": "新华网",
+      "publishedAt": "2026-12-28"
+    },
+    {
+      "title": "年内增长两成多，旅游列车如何更好驶向“下一站”",
+      "url": "https://www.news.cn/fortune/20261228/806a48824ef14267b36f10a92d4054ca/c.html",
       "category": "economy",
       "categoryName": "经济",
       "source": "新华网",
-      "publishedAt": "2026-12-27"
+      "publishedAt": "2026-12-28"
     },
     {
-      "title": "新华社旗下四大财经媒体看“十五五”开局成绩单丨海阔扬帆——外贸蓄能突围的增长答卷",
-      "url": "https://www.news.cn/fortune/20261227/08af32af5f1f4417b01106d78e1d116c/c.html",
+      "title": "我国首个水风光一体化基地总装机突破2450万千瓦",
+      "url": "https://www.news.cn/fortune/20261228/50d783a829bf4b39896717de5ab6d4a5/c.html",
       "category": "economy",
       "categoryName": "经济",
       "source": "新华网",
-      "publishedAt": "2026-12-27"
+      "publishedAt": "2026-12-28"
     },
     {
-      "title": "动能转换一线观察：创新落地 开放链接",
-      "url": "https://www.news.cn/fortune/20261227/d50bad0a24cc447892d6f15011585eb5/c.html",
+      "title": "小县城大产业：小配件撑起百亿汽车产业链",
+      "url": "https://www.news.cn/fortune/20261228/e71c4ecc718049f3918c796d7cf4c937/c.html",
       "category": "economy",
       "categoryName": "经济",
       "source": "新华网",
-      "publishedAt": "2026-12-27"
+      "publishedAt": "2026-12-28"
     },
     {
-      "title": "经济热点问答丨中东战事如何影响全球航空业",
-      "url": "https://www.news.cn/fortune/20261227/927798af31624ce18535805c439100c5/c.html",
+      "title": "中国坝洒—越南巴刹红河界河公路大桥主跨合龙",
+      "url": "https://www.news.cn/fortune/20261228/ecbc5d44eecd4e0fb9d0bfeb722d5849/c.html",
       "category": "economy",
       "categoryName": "经济",
       "source": "新华网",
-      "publishedAt": "2026-12-27"
+      "publishedAt": "2026-12-28"
     },
     {
-      "title": "新华社消息丨前11个月全国规模以上工业企业利润增长14.8%",
-      "url": "https://www.news.cn/fortune/20261227/0544d8be5a374a9d929f2f0c557db435/c.html",
+      "title": "新华解码丨促发展、惠民生，解读2027年关税调整方案",
+      "url": "https://www.news.cn/fortune/20261228/22162801a5ee44c3b45aab1606df777f/c.html",
       "category": "economy",
       "categoryName": "经济",
       "source": "新华网",
-      "publishedAt": "2026-12-27"
+      "publishedAt": "2026-12-28"
     },
     {
-      "title": "前11个月全国规模以上工业企业利润增长14.8%",
-      "url": "https://www.news.cn/fortune/20261227/01352180ea874e029ef5bbeef9a93bf1/c.html",
+      "title": "农业农村部部署做好“两节”期间农产品质量安全监管",
+      "url": "https://www.news.cn/fortune/20261228/32b3f7abc42640a1aac95495cd0124ac/c.html",
       "category": "economy",
       "categoryName": "经济",
       "source": "新华网",
-      "publishedAt": "2026-12-27"
+      "publishedAt": "2026-12-28"
     },
     {
-      "title": "欧安组织拟定轮值主席国安排 暂免“政治瘫痪”",
-      "url": "https://www.news.cn/world/20261227/723d0dc65cb44a5d81d2807c47ed4364/c.html",
+      "title": "欧洲“去俄气”，美国全面“接棒”？",
+      "url": "https://www.news.cn/world/20261228/9410f0f8e4124260b6c6796cc5259344/c.html",
       "category": "international",
       "categoryName": "国际",
       "source": "新华网",
-      "publishedAt": "2026-12-27"
+      "publishedAt": "2026-12-28"
     },
     {
-      "title": "厄瓜多尔本轮厄尔尼诺相关灾害已致逾百人遇难",
-      "url": "https://www.news.cn/world/20261227/f6181f6cd4e04e91884ceb5a4e23854c/c.html",
+      "title": "美媒称特朗普在海湖庄园指挥对古巴军事打击",
+      "url": "https://www.news.cn/world/20261228/0a178ffc30df4b55a5a10e8aa2ed458f/c.html",
       "category": "international",
       "categoryName": "国际",
       "source": "新华网",
-      "publishedAt": "2026-12-27"
+      "publishedAt": "2026-12-28"
     },
     {
-      "title": "中俄青年对话会在莫斯科举办",
-      "url": "https://www.news.cn/world/20261227/fde00618ba58402686f9f11eef2aa618/c.html",
+      "title": "万斯、贝森特密函邀请伊朗直接对话 伊方置之不理",
+      "url": "https://www.news.cn/world/20261228/f06feef0674640dba5cec7eb31a5c2c9/c.html",
       "category": "international",
       "categoryName": "国际",
       "source": "新华网",
-      "publishedAt": "2026-12-27"
+      "publishedAt": "2026-12-28"
     },
     {
-      "title": "一个伊朗咖啡店主的新年心愿",
-      "url": "https://www.news.cn/world/20261227/d7c0c85d57654d8ebfc08e4a5a1a44ac/c.html",
+      "title": "中国企业正在更广泛参与全球发展",
+      "url": "https://www.news.cn/silkroad/20261228/8f3f2184a5df47a8977f016d2fd3dca8/c.html",
       "category": "international",
       "categoryName": "国际",
       "source": "新华网",
-      "publishedAt": "2026-12-27"
+      "publishedAt": "2026-12-28"
     },
     {
-      "title": "“为推动世界经济增长汇聚创新力量”——习近平主席在二十国集团领导人峰会上的重要讲话持续引发热烈国际反响（三）",
-      "url": "https://www.news.cn/world/20261227/fa85eccf38c948d68a694f453c069097/c.html",
+      "title": "新华图讯丨媒体称美国军方已对古巴发动军事打击",
+      "url": "https://www.news.cn/world/20261228/b6c4e16c8dc04ca0873993e2bd351f77/c.html",
       "category": "international",
       "categoryName": "国际",
       "source": "新华网",
-      "publishedAt": "2026-12-27"
+      "publishedAt": "2026-12-28"
     },
     {
-      "title": "新华述评丨引领创新 为世界经济开辟更广阔发展空间——深入学习领会习近平主席二十国集团领导人峰会重要讲话述评之三",
-      "url": "https://www.news.cn/world/20261227/7e046476cd1b4dd7b1240a9199e3d86c/c.html",
+      "title": "新华图讯丨直击古巴哈瓦那现况",
+      "url": "https://www.news.cn/world/20261228/e8b0e11e2f604fb29d36af86e91d408b/c.html",
       "category": "international",
       "categoryName": "国际",
       "source": "新华网",
-      "publishedAt": "2026-12-27"
+      "publishedAt": "2026-12-28"
+    },
+    {
+      "title": "特朗普称美国战机向古巴投下32枚导弹",
+      "url": "https://www.news.cn/milpro/20261228/ea61742476704e5da9c92d6f93027eaf/c.html",
+      "category": "military",
+      "categoryName": "军事",
+      "source": "新华网",
+      "publishedAt": "2026-12-28"
+    },
+    {
+      "title": "特朗普称预计不会进一步打击古巴",
+      "url": "https://www.news.cn/milpro/20261228/0d476e229cce4fc98745cb9a332d606e/c.html",
+      "category": "military",
+      "categoryName": "军事",
+      "source": "新华网",
+      "publishedAt": "2026-12-28"
+    },
+    {
+      "title": "美媒：美官员称“正在与古巴官员对话”",
+      "url": "https://www.news.cn/milpro/20261228/506eb3fad2574219b40eb8688079119d/c.html",
+      "category": "military",
+      "categoryName": "军事",
+      "source": "新华网",
+      "publishedAt": "2026-12-28"
+    },
+    {
+      "title": "美媒称特朗普在海湖庄园指挥对古巴军事打击",
+      "url": "https://www.news.cn/milpro/20261228/453c0e58c8df4398b4a31823f25f9d11/c.html",
+      "category": "military",
+      "categoryName": "军事",
+      "source": "新华网",
+      "publishedAt": "2026-12-28"
+    },
+    {
+      "title": "美媒称美军打击古巴“规模有限” 无进一步行动计划",
+      "url": "https://www.news.cn/milpro/20261228/efc2421841ee45fea4635a6b49628b68/c.html",
+      "category": "military",
+      "categoryName": "军事",
+      "source": "新华网",
+      "publishedAt": "2026-12-28"
+    },
+    {
+      "title": "美防长称F-35战机对古巴实施打击",
+      "url": "https://www.news.cn/milpro/20261228/27f147e2aff74eb08e1097b8a70f4dce/c.html",
+      "category": "military",
+      "categoryName": "军事",
+      "source": "新华网",
+      "publishedAt": "2026-12-28"
+    },
+    {
+      "title": "从一段画面到一条产线，影像生成式AI加速嵌入影视工业",
+      "url": "https://www.news.cn/tech/20261228/43aeb9a9571a4065a79bdf3e52edc5e5/c.html",
+      "category": "technology",
+      "categoryName": "科技",
+      "source": "新华网",
+      "publishedAt": "2026-12-28"
+    },
+    {
+      "title": "2027年值得关注的科学发现和事件",
+      "url": "https://www.news.cn/tech/20261228/e70bd72adfea44db9f8a89c6b93c2f54/c.html",
+      "category": "technology",
+      "categoryName": "科技",
+      "source": "新华网",
+      "publishedAt": "2026-12-28"
+    },
+    {
+      "title": "中国“人形机器人”走进欧洲汽车工厂",
+      "url": "https://www.news.cn/tech/20261228/ca4b09c69a3c409fb801018c6f4af158/c.html",
+      "category": "technology",
+      "categoryName": "科技",
+      "source": "新华网",
+      "publishedAt": "2026-12-28"
+    },
+    {
+      "title": "中南大学战略空天与重大装备关键材料及构件创新团队——让高性能材料更好满足大国重器所需",
+      "url": "https://www.news.cn/tech/20261228/d165dd2a62de4ee582e1215ed637326c/c.html",
+      "category": "technology",
+      "categoryName": "科技",
+      "source": "新华网",
+      "publishedAt": "2026-12-28"
+    },
+    {
+      "title": "广西柳州：第5000台工业人形机器人下线",
+      "url": "https://www.news.cn/tech/20261228/221c2f448fd0418292eb0c55cec89e18/c.html",
+      "category": "technology",
+      "categoryName": "科技",
+      "source": "新华网",
+      "publishedAt": "2026-12-28"
+    },
+    {
+      "title": "国产高端算力迎来黄金发展期",
+      "url": "https://www.news.cn/tech/20261228/2909dc7ec0024cc9a964e5efe26fdf48/c.html",
+      "category": "technology",
+      "categoryName": "科技",
+      "source": "新华网",
+      "publishedAt": "2026-12-28"
     }
   ]
 }
