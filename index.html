@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0f1714">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-osoka-note-inline-v28' 'unsafe-eval' https://cdn.jsdelivr.net https://api.bilibili.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-src 'self' https: about: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self' blob:">
-<meta name="app-version" content="2026-12-29-v83">
+<meta name="app-version" content="2026-12-29-v84">
 <link rel="icon" type="image/png" href="icon.png?v=29">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=29">
 <title>Осока的笔记本</title>
@@ -1210,7 +1210,7 @@ body.essay-compose-open #sharedEssayComposer{position:fixed;inset:0;z-index:1000
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2026-12-29 · 19:59 (v83)</div>
+      <div>№ 2026-12-29 · 21:10 (v84)</div>
     </div>
   </div>
 </section>
@@ -4657,7 +4657,7 @@ window.addEventListener('focus',()=>syncTick());
   }
   async function refreshEssayMediaUrls(essays){
     var need=[];
-    (essays||[]).forEach(function(e){sharedImagesOf(e).forEach(function(m){if(m.b2Path&&(!m.b2Exp||m.b2Exp<Date.now()+86400000))need.push(m)})});
+    (essays||[]).forEach(function(e){sharedImagesOf(e).forEach(function(m){if(m.b2Path&&(!m.b2Exp||m.b2Exp<Date.now()+86400000||m.src.indexOf('X-Amz-Signature=')===-1))need.push(m)})});
     if(!need.length)return;
     try{
       var urls=await sharedEssaySignedUrls(Array.from(new Set(need.map(function(m){return m.b2Path})))),by={};
