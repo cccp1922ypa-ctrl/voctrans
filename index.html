@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0f1714">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-osoka-note-inline-v28' 'unsafe-eval' https://cdn.jsdelivr.net https://api.bilibili.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-src 'self' https: about: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self' blob:">
-<meta name="app-version" content="2026-12-27-v81">
+<meta name="app-version" content="2026-12-29-v82">
 <link rel="icon" type="image/png" href="icon.png?v=29">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=29">
 <title>Осока的笔记本</title>
@@ -26,6 +26,7 @@
   --glass-bg:rgba(22,34,30,.56);
   --glass-border:rgba(255,255,255,.12);
   --bottom-h:62px;
+  --header-a:rgba(19,36,29,.88);--header-b:rgba(15,23,20,.88);
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -51,21 +52,21 @@ body[data-theme="light"]{
   --glass-bg:rgba(255,255,255,.62);
   --glass-border:rgba(0,0,0,.08);
 }
-body[data-theme="light"] header.app-header{background:linear-gradient(135deg,rgba(238,248,244,.94),rgba(255,255,255,.94))}
+body[data-theme="light"] header.app-header{background:linear-gradient(135deg,var(--header-a),var(--header-b))}
 body[data-theme="light"] .top-notice.info{background:#eef8f4;color:#1c2b25}
 body[data-theme="light"] .top-notice.ok{background:#e2f9f0;color:#177a5a;border-bottom-color:#1f9670}
 body[data-theme="light"] .top-notice.warn{background:#fff8d6;color:#7a5c00;border-bottom-color:#e0c060}
 body[data-theme="light"] .top-notice.error{background:#fdecea;color:#c0392b;border-bottom-color:#e6b0aa}
-body[data-accent="mint"]{--mint:#7de8bf;--mint-strong:#2eb886;--mint-focus:#1b332b}
-body[data-theme="light"][data-accent="mint"]{--mint:#1f9670;--mint-strong:#177a5a;--mint-focus:#e2f9f0}
-body[data-accent="blue"]{--mint:#64b5f6;--mint-strong:#2196f3;--mint-focus:#162a3a}
-body[data-theme="light"][data-accent="blue"]{--mint:#1976d2;--mint-strong:#0d5bb5;--mint-focus:#e3f2fd}
-body[data-accent="purple"]{--mint:#b39ddb;--mint-strong:#8e6bd8;--mint-focus:#271f3a}
-body[data-theme="light"][data-accent="purple"]{--mint:#7e57c2;--mint-strong:#5e35b1;--mint-focus:#f0e9fb}
-body[data-accent="orange"]{--mint:#ffb74d;--mint-strong:#f57c00;--mint-focus:#332613}
-body[data-theme="light"][data-accent="orange"]{--mint:#ef6c00;--mint-strong:#c75c00;--mint-focus:#fff2e0}
-body[data-accent="pink"]{--mint:#f48fb1;--mint-strong:#ec407a;--mint-focus:#331d26}
-body[data-theme="light"][data-accent="pink"]{--mint:#d81b60;--mint-strong:#ad1457;--mint-focus:#fce4ec}
+body[data-accent="mint"]{--mint:#7de8bf;--mint-strong:#2eb886;--mint-focus:#1b332b;--bg:#0f1714;--surface:#16221e;--surface-2:#1b2c26;--surface-soft:#13201b;--border:#2b4339;--primary-text:#062017;--glass-bg:rgba(22,34,30,.56);--glass-border:rgba(255,255,255,.12);--header-a:rgba(19,36,29,.88);--header-b:rgba(15,23,20,.88)}
+body[data-theme="light"][data-accent="mint"]{--mint:#1f9670;--mint-strong:#177a5a;--mint-focus:#e2f9f0;--bg:#f4f9f7;--surface:#ffffff;--surface-2:#eaf5f0;--surface-soft:#eef8f4;--border:#c6e6da;--primary-text:#ffffff;--glass-bg:rgba(255,255,255,.62);--glass-border:rgba(0,0,0,.08);--header-a:rgba(238,248,244,.94);--header-b:rgba(255,255,255,.94)}
+body[data-accent="blue"]{--mint:#64b5f6;--mint-strong:#2196f3;--mint-focus:#162a3a;--bg:#0b1522;--surface:#112235;--surface-2:#182d44;--surface-soft:#0e1b2b;--border:#284967;--primary-text:#041522;--glass-bg:rgba(17,34,53,.58);--glass-border:rgba(255,255,255,.12);--header-a:rgba(18,38,58,.90);--header-b:rgba(11,21,34,.90)}
+body[data-theme="light"][data-accent="blue"]{--mint:#1976d2;--mint-strong:#0d5bb5;--mint-focus:#e3f2fd;--bg:#edf5fc;--surface:#ffffff;--surface-2:#e3f0fc;--surface-soft:#f0f7fd;--border:#bcd9f1;--primary-text:#ffffff;--glass-bg:rgba(255,255,255,.64);--glass-border:rgba(0,0,0,.08);--header-a:rgba(231,243,255,.94);--header-b:rgba(255,255,255,.94)}
+body[data-accent="purple"]{--mint:#b39ddb;--mint-strong:#8e6bd8;--mint-focus:#271f3a;--bg:#151020;--surface:#221831;--surface-2:#2b2040;--surface-soft:#1b1328;--border:#4b3a6b;--primary-text:#130b20;--glass-bg:rgba(34,24,49,.58);--glass-border:rgba(255,255,255,.12);--header-a:rgba(37,25,54,.90);--header-b:rgba(21,16,32,.90)}
+body[data-theme="light"][data-accent="purple"]{--mint:#7e57c2;--mint-strong:#5e35b1;--mint-focus:#f0e9fb;--bg:#f5f1fb;--surface:#ffffff;--surface-2:#ede4f8;--surface-soft:#f7f3fc;--border:#d4c4eb;--primary-text:#ffffff;--glass-bg:rgba(255,255,255,.64);--glass-border:rgba(0,0,0,.08);--header-a:rgba(243,237,252,.94);--header-b:rgba(255,255,255,.94)}
+body[data-accent="orange"]{--mint:#ffb74d;--mint-strong:#f57c00;--mint-focus:#332613;--bg:#19130c;--surface:#241c12;--surface-2:#2e2518;--surface-soft:#20180e;--border:#5a4526;--primary-text:#1f1000;--glass-bg:rgba(36,28,18,.58);--glass-border:rgba(255,255,255,.12);--header-a:rgba(45,32,16,.90);--header-b:rgba(25,19,12,.90)}
+body[data-theme="light"][data-accent="orange"]{--mint:#ef6c00;--mint-strong:#c75c00;--mint-focus:#fff2e0;--bg:#fff7ed;--surface:#ffffff;--surface-2:#fff0de;--surface-soft:#fffaf3;--border:#f0d3a8;--primary-text:#ffffff;--glass-bg:rgba(255,255,255,.64);--glass-border:rgba(0,0,0,.08);--header-a:rgba(255,243,226,.94);--header-b:rgba(255,255,255,.94)}
+body[data-accent="pink"]{--mint:#f48fb1;--mint-strong:#ec407a;--mint-focus:#331d26;--bg:#1c1016;--surface:#281820;--surface-2:#33202b;--surface-soft:#23151d;--border:#623649;--primary-text:#240d18;--glass-bg:rgba(40,24,32,.58);--glass-border:rgba(255,255,255,.12);--header-a:rgba(52,26,38,.90);--header-b:rgba(28,16,22,.90)}
+body[data-theme="light"][data-accent="pink"]{--mint:#d81b60;--mint-strong:#ad1457;--mint-focus:#fce4ec;--bg:#fff2f7;--surface:#ffffff;--surface-2:#fbe3ed;--surface-soft:#fff6fa;--border:#f0bfd4;--primary-text:#ffffff;--glass-bg:rgba(255,255,255,.64);--glass-border:rgba(0,0,0,.08);--header-a:rgba(255,234,243,.94);--header-b:rgba(255,255,255,.94)}
 body[data-font-scale="small"]{--fs:.9}
 body[data-font-scale="medium"]{--fs:1}
 body[data-font-scale="large"]{--fs:1.12}
@@ -94,7 +95,7 @@ body[data-font-weight="bold"] *{font-weight:600!important}
 }
 header.app-header{
   padding:calc(12px + env(safe-area-inset-top,0px)) 20px 12px;
-  background:linear-gradient(135deg,rgba(19,36,29,.88),rgba(15,23,20,.88));
+  background:linear-gradient(135deg,var(--header-a),var(--header-b));
   border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
   backdrop-filter:blur(12px);
 }
@@ -146,6 +147,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--mint-str
 }
 .home-card:hover{transform:translateY(-1px)}
 .home-card .card-icon{width:26px;height:26px;display:flex;align-items:center;justify-content:center;color:var(--mint)}
+.home-card .card-icon .ai-assistant-icon{width:100%;height:100%;object-fit:contain;display:block;border-radius:50%;filter:drop-shadow(0 1px 2px rgba(0,0,0,.28))}
 .home-card .card-icon svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .home-card .card-name{font-size:15px;font-weight:600}
 .home-card .card-desc{font-size:11px;color:var(--muted);line-height:1.4}
@@ -929,14 +931,19 @@ body.essay-compose-open #sharedEssayComposer{position:fixed;inset:0;z-index:1000
         <span class="spacer"></span>
         <button type="button" id="studyNewsRefresh">刷新新闻</button>
       </div>
-      <div class="hint" id="studyNewsDesc">每日 13:30 从新华网等官方公开渠道更新，覆盖政治、经济、国际、军事、科技。</div>
+      <div class="hint" id="studyNewsDesc">每日 13:30 从新华网、中国新闻网等官方公开渠道更新，覆盖时政、经济、科技、国际、军事、社会、教育、健康、文化、体育；多来源轮换、标题重要性排序并去重。</div>
       <div class="news-tabs" id="studyNewsTabs" role="tablist" aria-label="新闻分类">
         <button type="button" class="news-tab active" data-news-cat="all" role="tab" aria-selected="true">全部</button>
         <button type="button" class="news-tab" data-news-cat="politics" role="tab" aria-selected="false">政治</button>
         <button type="button" class="news-tab" data-news-cat="economy" role="tab" aria-selected="false">经济</button>
+        <button type="button" class="news-tab" data-news-cat="technology" role="tab" aria-selected="false">科技</button>
         <button type="button" class="news-tab" data-news-cat="international" role="tab" aria-selected="false">国际</button>
         <button type="button" class="news-tab" data-news-cat="military" role="tab" aria-selected="false">军事</button>
-        <button type="button" class="news-tab" data-news-cat="technology" role="tab" aria-selected="false">科技</button>
+        <button type="button" class="news-tab" data-news-cat="society" role="tab" aria-selected="false">社会</button>
+        <button type="button" class="news-tab" data-news-cat="education" role="tab" aria-selected="false">教育</button>
+        <button type="button" class="news-tab" data-news-cat="health" role="tab" aria-selected="false">健康</button>
+        <button type="button" class="news-tab" data-news-cat="culture" role="tab" aria-selected="false">文化</button>
+        <button type="button" class="news-tab" data-news-cat="sports" role="tab" aria-selected="false">体育</button>
       </div>
       <div class="news-list" id="studyNewsList"><div class="news-empty">正在读取今日新闻…</div></div>
       <div class="hint login-msg" id="studyNewsStatus" role="status" aria-live="polite"></div>
@@ -1203,7 +1210,7 @@ body.essay-compose-open #sharedEssayComposer{position:fixed;inset:0;z-index:1000
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2026-12-27 · 01:42 (v81)</div>
+      <div>№ 2026-12-29 · 19:46 (v82)</div>
     </div>
   </div>
 </section>
@@ -1447,10 +1454,10 @@ function classifyMedia(src,type){
   return 'image';
 }
 function normalizeEssayMedia(item){
-  if(typeof item==='string')return{type:classifyMedia(item),src:item};
+  if(typeof item==='string')return{type:classifyMedia(item),src:item,b2Path:'',b2Exp:0};
   item=item||{};
   const src=String(item.src||item.dataUrl||'');
-  return{type:classifyMedia(src,item.type),src};
+  return Object.assign({},item,{type:classifyMedia(src,item.type),src,b2Path:typeof item.b2Path==='string'?item.b2Path:'',b2Exp:Number(item.b2Exp)||0});
 }
 function normalizeEssay(e){const now=new Date().toISOString();return{id:e.id||uid(),title:e.title||'',body:e.body||'',images:Array.isArray(e.images)?e.images.map(normalizeEssayMedia).filter(x=>x.src):[],createdAt:e.createdAt||now,updatedAt:e.updatedAt||e.createdAt||now}}
 function normalizeTodo(t){return{id:t.id||uid(),text:t.text||'',due:t.due||'',done:!!t.done,createdAt:t.createdAt||new Date().toISOString()}}
@@ -1658,6 +1665,7 @@ function applyAppearance(){
   b.dataset.accent=settings.accent;
   b.dataset.fontScale=settings.fontScale;
   b.dataset.fontWeight=settings.fontWeight;
+  const themeMeta=document.querySelector('meta[name="theme-color"]');if(themeMeta){const bgColor=getComputedStyle(b).getPropertyValue('--bg').trim();if(bgColor)themeMeta.content=bgColor}
   if(settings.backgroundImage){
     b.classList.add('has-bg');
     b.style.setProperty('--bg-image',`url("${settings.backgroundImage}")`);
@@ -1681,7 +1689,7 @@ function renderHome(){
     const f=FEATURES[id];if(!f)return '';
     return `<div class="home-card glass-card" data-feature="${id}">
       <span class="drag-handle" title="按住拖动排序" aria-label="按住拖动排序">⋮⋮</span>
-      <span class="card-icon">${SVG_ICONS[id]||''}</span>
+      <span class="card-icon">${id==='ai'?'<img class="ai-assistant-icon" src="ai-icon.png?v=1" alt="AI 助手">':(SVG_ICONS[id]||'')}</span>
       <span class="card-name">${esc(f.name)}</span>
       ${id==='chat'&&(window.osokaChatUnread||0)>0?'<span class="chat-unread-dot" aria-label="有新消息"></span>':''}
     </div>`;
@@ -2314,10 +2322,10 @@ function classifyUploadFile(f){
   if(t.indexOf('image/')===0)return 'image';
   return '';
 }
-async function mediaFromUpload(f,imageMaxDim=1920){
+async function mediaFromUpload(f,imageMaxDim=1920,imageQuality=0.9){
   const kind=classifyUploadFile(f);
   if(!kind)throw new Error('仅支持图片、GIF 或视频');
-  if(kind==='image')return{type:'image',src:await compressImageFile(f,imageMaxDim,0.9)};
+  if(kind==='image')return{type:'image',src:await compressImageFile(f,imageMaxDim,imageQuality)};
   return{type:kind,src:await readFileAsDataURL(f)};
 }
 function renderFiles(){
@@ -2799,8 +2807,8 @@ function initStudy(){
 }
 
 /* ================= 学习 · 每日新闻 ================= */
-const NEWS_CACHE_KEY='osoka-daily-news-v1';
-const NEWS_CATEGORIES={politics:'政治',economy:'经济',international:'国际',military:'军事',technology:'科技'};
+const NEWS_CACHE_KEY='osoka-daily-news-v2';
+const NEWS_CATEGORIES={politics:'政治',economy:'经济',technology:'科技',international:'国际',military:'军事',society:'社会',education:'教育',health:'健康',culture:'文化',sports:'体育'};
 let newsState={items:[],updatedAt:'',source:'',fetchedAt:0};
 let newsCategory='all',newsTimer=null,newsLoading=false;
 function latestNewsSchedule(now){
@@ -3121,8 +3129,8 @@ function openLightbox(src,kind){
   const s=String(src||'');
   let t=kind;if(t!=='video'&&t!=='gif'&&t!=='image')t=/^data:video\//i.test(s)?'video':(/^data:image\/gif/i.test(s)?'gif':'image');
   if(title)title.textContent=t==='video'?'视频预览':(t==='gif'?'动图预览':'图片预览');
-  if(t==='video'){img.hidden=true;img.removeAttribute('src');vid.hidden=false;vid.src=s;try{vid.currentTime=0}catch(e){}}
-  else{try{vid.pause()}catch(e){}vid.hidden=true;vid.removeAttribute('src');try{vid.load()}catch(e){}img.hidden=false;img.src=s}
+  if(t==='video'){img.hidden=true;img.removeAttribute('src');vid.hidden=false;vid.setAttribute('playsinline','');vid.setAttribute('webkit-playsinline','');vid.setAttribute('x5-playsinline','');vid.preload='auto';vid.onerror=function(){showTopNotice('当前设备无法解码这个视频。请发布者重新上传 MP4（H.264/AAC）或 WebM。','error')};vid.src=s;try{vid.load();vid.currentTime=0}catch(e){}}
+  else{try{vid.pause()}catch(e){}vid.onerror=null;vid.hidden=true;vid.removeAttribute('src');try{vid.load()}catch(e){}img.hidden=false;img.src=s}
   box.hidden=false;
 }
 function closeLightbox(){
@@ -3722,7 +3730,7 @@ const AUTH_FILE_NAME='auth.json';
 const LOGIN_DECOY='密码错误，请重新输入';
 function formatOid(n){n=Number(n);if(!Number.isFinite(n)||n<1)return '001';return String(Math.floor(n)).padStart(3,'0')}
 function normalizeOid(v){const raw=String(v??'').trim();if(!/^\d{1,5}$/.test(raw))return '';const n=Number(raw);if(!Number.isFinite(n)||n<1||n>99999)return '';return formatOid(n)}
-let authConfig=null,authSha='',loginStage=1,loginBusy=false,loginAccount=null,adminServerSession='',adminServerSessionExp=0;
+let authConfig=null,authSha='',loginStage=1,loginBusy=false,loginAccount=null,adminServerSession='',adminServerSessionExp=0,adminSecretCache={};
 const ADMIN_SESSION_KEY='osoka-admin-session-v2';
 try{const savedAdmin=JSON.parse(localStorage.getItem(ADMIN_SESSION_KEY)||'null');if(savedAdmin&&savedAdmin.token&&savedAdmin.exp>Date.now()&&savedAdmin.deviceId===getDeviceId()){adminServerSession=savedAdmin.token;adminServerSessionExp=savedAdmin.exp}}catch(e){}
 function saveAdminServerSession(data){
@@ -3820,6 +3828,7 @@ function renderAccountUI(){
   const gt=document.getElementById('acctGithubToken');if(gt){gt.value='';gt.placeholder='输入管理员密码后才能查看'}
   const dk=document.getElementById('acctDeepseekKey');if(dk){dk.value='';dk.placeholder='输入管理员密码后才能查看'}
   const sk=document.getElementById('acctSmtpKey');if(sk){sk.value='';sk.placeholder='输入管理员密码后才能查看'}
+  adminSecretCache={};
   const thisId=getDeviceId(),devs=authConfig.devices||[];
   const dc=document.getElementById('acctDeviceCount');if(dc)dc.textContent=devs.length+'/2';
   const dl=document.getElementById('acctDeviceList');
@@ -4011,10 +4020,15 @@ function initAccessMode(){
     else if(k==='username'){v=byId('acctUsername').value;label='账号名'}
     else if(k==='password'){v=byId('acctPassword').value;label='密码'}
     else if(k==='website'){v=byId('acctWebsite').value;label='网址'}
-    else if(k==='github'){if(!await requireAdminPassword('查看 GitHub Token'))return;try{v=await window.osokaFetchAdminSecret('github')}catch(err){showTopNotice('读取 GitHub Token 失败：'+err.message,'error');return}label=' GitHub Token'}
-    else if(k==='deepseek'){if(!await requireAdminPassword('查看 DeepSeek API Key'))return;try{v=await window.osokaFetchAdminSecret('deepseek')}catch(err){showTopNotice('读取 DeepSeek API Key 失败：'+err.message,'error');return}label=' DeepSeek API Key'}
-    else if(k==='smtp'){if(!await requireAdminPassword('查看 SMTP Key'))return;try{v=await window.osokaFetchAdminSecret('smtp')}catch(err){showTopNotice('读取 SMTP Key 失败：'+err.message,'error');return}label=' SMTP Key'}
-    copyPlainText(v,label);
+    else if(k==='github'||k==='deepseek'||k==='smtp'){
+      const meta={github:['acctGithubToken','GitHub Token'],deepseek:['acctDeepseekKey','DeepSeek API Key'],smtp:['acctSmtpKey','SMTP Key']}[k];label=' '+meta[1];
+      if(!adminSecretCache[k]){
+        if(!await requireAdminPassword('查看 '+meta[1]))return;
+        try{v=await window.osokaFetchAdminSecret(k);adminSecretCache[k]=v;const inp=byId(meta[0]);if(inp){inp.value=v;inp.placeholder=''}}catch(err){showTopNotice('读取 '+meta[1]+' 失败：'+err.message,'error');return}
+      }else v=adminSecretCache[k];
+    }
+    const copied=await copyPlainText(v,label);
+    if(!copied&&adminSecretCache[k])showTopNotice('密钥已显示在输入框中；再点一次“复制”即可（仍失败可长按输入框全选复制）。','warn');
   }));
   byId('acctAvatarPick').addEventListener('click',()=>byId('acctAvatarInput').click());
   byId('acctAvatarInput').addEventListener('change',async e=>{
@@ -4507,7 +4521,7 @@ window.addEventListener('focus',()=>syncTick());
     }catch(err){memberSaveMsg.textContent='头像更新失败：'+describeError(err);memberSaveMsg.className='hint login-msg bad'}
   });
   function sharedAdminMode(){return typeof guestMode!=='undefined'&&!guestMode}
-  function sharedImagesOf(e){return (Array.isArray(e&&e.images)?e.images:[]).map(normalizeEssayMedia).filter(function(x){return x&&x.src})}
+  function sharedImagesOf(e){if(!e)return [];e.images=(Array.isArray(e.images)?e.images:[]).map(normalizeEssayMedia).filter(function(x){return x&&x.src});return e.images}
   function sharedEssayState(e){return e.deleted_at?(e.deleted_by==='admin'?'已删除（管理员）':'已删除（作者）'):(e.visibility==='private'?'仅本人可见':'公开')}
   function sharedAuthorCard(e){
     if(e&&e.is_admin){var ac=(typeof authConfig!=='undefined'&&authConfig)?authConfig:{};return{user_id:'admin',oid:1,username:ac.username||'Osokin',avatar:ac.avatar||'icon.png?v=29',is_admin:true}}
@@ -4522,7 +4536,7 @@ window.addEventListener('focus',()=>syncTick());
     var imgs=sharedImagesOf(e);if(!imgs.length)return '';
     return '<div class="essay-images shared-essay-media">'+imgs.map(function(m,i){
       var badge=m.type==='gif'?'<span class="media-badge">GIF</span>':(m.type==='video'?'<span class="media-badge">视频</span>':'');
-      var inner=m.type==='video'?'<video src="'+esc(m.src)+'" muted playsinline preload="auto"></video><span class="media-play">▶</span>':'<img src="'+esc(m.src)+'" alt="'+(m.type==='gif'?'随笔动图':'随笔图片')+'">';
+      var inner=m.type==='video'?'<video src="'+esc(m.src)+'" muted playsinline webkit-playsinline preload="metadata"></video><span class="media-play">▶</span>':'<img loading="lazy" decoding="async" src="'+esc(m.src)+'" alt="'+(m.type==='gif'?'随笔动图':'随笔图片')+'">';
       return '<button type="button" class="essay-thumb media-'+m.type+'" data-shared-media-open="'+i+'" style="padding:0">'+inner+badge+'</button>';
     }).join('')+'</div>';
   }
@@ -4587,7 +4601,7 @@ window.addEventListener('focus',()=>syncTick());
     if(!sharedEssayMediaPreview)return;
     sharedEssayMediaPreview.innerHTML=sharedMedia.length?sharedMedia.map(function(item,i){
       var m=normalizeEssayMedia(item);var badge=m.type==='gif'?'<span class="media-badge">GIF</span>':(m.type==='video'?'<span class="media-badge">视频</span>':'');
-      var inner=m.type==='video'?'<video src="'+esc(m.src)+'" muted playsinline preload="auto"></video><span class="media-play">▶</span>':'<img src="'+esc(m.src)+'" alt="'+(m.type==='gif'?'动图':'附图')+'">';
+      var inner=m.type==='video'?'<video src="'+esc(m.src)+'" muted playsinline webkit-playsinline preload="metadata"></video><span class="media-play">▶</span>':'<img loading="lazy" decoding="async" src="'+esc(m.src)+'" alt="'+(m.type==='gif'?'动图':'附图')+'">';
       return '<div class="composer-thumb media-'+m.type+'" data-shared-draft-media="'+i+'">'+inner+badge+'<button type="button" data-shared-remove-media="'+i+'" aria-label="移除">✕</button></div>';
     }).join(''):'';
   }
@@ -4623,34 +4637,73 @@ window.addEventListener('focus',()=>syncTick());
     sharedEssayManageList.innerHTML=managedEssays.map(function(e){return sharedEssayCard(e,'manage')}).join('');
     updateEssayManageButton();
   }
-  async function loadSharedSocial(essays){
-    var ids=(essays||[]).map(function(e){return e.id}),lk={},cm={};ids.forEach(function(id){lk[id]=[];cm[id]=[]});
-    if(!ids.length){essayLikes=lk;essayComments=cm;return}
+  async function fetchSharedSocial(){
     var results=await Promise.all([
-      client.from('essay_likes').select('essay_id,user_id').in('essay_id',ids),
-      client.from('essay_comments').select('id,essay_id,author_id,body,created_at').in('essay_id',ids).order('created_at',{ascending:true})
+      client.from('essay_likes').select('essay_id,user_id'),
+      client.from('essay_comments').select('id,essay_id,author_id,body,created_at').order('created_at',{ascending:true})
     ]);
     if(results[0].error)throw results[0].error;if(results[1].error)throw results[1].error;
-    (results[0].data||[]).forEach(function(x){if(lk[x.essay_id])lk[x.essay_id].push(x.user_id)});
-    (results[1].data||[]).forEach(function(x){if(cm[x.essay_id])cm[x.essay_id].push(x)});
-    essayLikes=lk;essayComments=cm;
+    var lk={},cm={};
+    (results[0].data||[]).forEach(function(x){if(!lk[x.essay_id])lk[x.essay_id]=[];lk[x.essay_id].push(x.user_id)});
+    (results[1].data||[]).forEach(function(x){if(!cm[x.essay_id])cm[x.essay_id]=[];cm[x.essay_id].push(x)});
+    return{likes:lk,comments:cm};
+  }
+  async function sharedEssaySignedUrls(paths){
+    if(!paths||!paths.length)return[];
+    var r=await fetch(PROJECT_URL+'/functions/v1/osoka-ai',{method:'POST',headers:{'Content-Type':'application/json','apikey':PUBLISHABLE_KEY},body:JSON.stringify({kind:'b2_essay_urls',paths:paths})});
+    var j=null;try{j=await r.json()}catch(e){}
+    if(!r.ok||!j||!Array.isArray(j.urls))throw new Error('读取媒体地址失败 '+(j&&j.error||r.status));
+    return j.urls;
+  }
+  async function refreshEssayMediaUrls(essays){
+    var need=[];
+    (essays||[]).forEach(function(e){sharedImagesOf(e).forEach(function(m){if(m.b2Path&&(!m.b2Exp||m.b2Exp<Date.now()+86400000))need.push(m)})});
+    if(!need.length)return;
+    try{
+      var urls=await sharedEssaySignedUrls(Array.from(new Set(need.map(function(m){return m.b2Path})))),by={};
+      urls.forEach(function(x){if(x&&x.path&&x.url)by[x.path]=x});
+      need.forEach(function(m){var u=by[m.b2Path];if(u){m.src=u.url;if(u.expiresAt)m.b2Exp=Number(u.expiresAt)}});
+    }catch(e){console.warn('essay media URL refresh failed',e&&e.message||e)}
+  }
+  var SHARED_FEED_CACHE_KEY='osoka-shared-feed-cache-v2',sharedFeedCacheReady=false;
+  function restoreSharedFeedCache(){
+    if(sharedFeedCacheReady||sharedEssays.length)return;
+    sharedFeedCacheReady=true;
+    try{
+      var c=JSON.parse(localStorage.getItem(SHARED_FEED_CACHE_KEY)||'null');
+      if(!c||!Array.isArray(c.data)||!c.data.length||Date.now()-Number(c.cachedAt||0)>7*86400000)return;
+      sharedEssays=c.data;essayLikes=c.likes||{};essayComments=c.comments||{};
+      sharedFeedSig=JSON.stringify({essays:sharedEssays,likes:essayLikes,comments:essayComments});
+      renderSharedEssays();
+    }catch(e){}
+  }
+  function saveSharedFeedCache(){
+    try{
+      var payload=JSON.stringify({data:sharedEssays,likes:essayLikes,comments:essayComments,cachedAt:Date.now()});
+      if(payload.length<1800000)localStorage.setItem(SHARED_FEED_CACHE_KEY,payload);
+    }catch(e){}
   }
   async function loadSharedEssays(silent){
     if(!sharedEssayList)return;
     if(sharedEssaysWrap)sharedEssaysWrap.hidden=false;
+    if(!sharedEssays.length){restoreSharedFeedCache();if(sharedEssays.length&&!silent)silent=true}
+    if(!silent&&sharedEssays.length)silent=true;
     var seq=++sharedListSeq;
     if(!silent){sharedEssayStatus.className='hint';sharedEssayStatus.textContent='正在读取公开随笔…'}
     try{
-      await loadPublicMemberCards(false);
-      var res=await client.from('shared_essays').select('id,author_user_id,author_oid,author_name,is_admin,title,body,images,visibility,is_banned,created_at,updated_at').eq('visibility','public').eq('is_banned',false).is('deleted_at',null).order('created_at',{ascending:false});
-      if(res.error)throw res.error;if(seq!==sharedListSeq)return;
+      // 三条读取并行：正文、点赞/评论、作者卡片。先显示上次成功缓存，再后台静默刷新。
+      var cardsPromise=loadPublicMemberCards(false),socialPromise=fetchSharedSocial();
+      var results=await Promise.all([client.from('shared_essays').select('id,author_user_id,author_oid,author_name,is_admin,title,body,images,visibility,is_banned,created_at,updated_at').eq('visibility','public').eq('is_banned',false).is('deleted_at',null).order('created_at',{ascending:false}),socialPromise,cardsPromise]);
+      var res=results[0],social=results[1];
+      if(res.error)throw res.error;
       var data=Array.isArray(res.data)?res.data:[];
-      await loadSharedSocial(data);
       if(seq!==sharedListSeq)return;
+      await refreshEssayMediaUrls(data);if(seq!==sharedListSeq)return;
+      essayLikes=social.likes;essayComments=social.comments;
       var sig=JSON.stringify({essays:data,likes:essayLikes,comments:essayComments});
       sharedEssays=data;
       if(!silent||sig!==sharedFeedSig){sharedFeedSig=sig;renderSharedEssays()}
-      if(sharedAdminMode()||(memberMode&&currentUserId))loadSharedManager(true);
+      sharedFeedCacheReady=true;saveSharedFeedCache();
     }catch(e){if(seq!==sharedListSeq)return;sharedEssayStatus.className='hint login-msg bad';sharedEssayStatus.textContent='公开随笔读取失败：'+describeError(e)}
   }
   async function loadSharedManager(silent){
@@ -4665,6 +4718,8 @@ window.addEventListener('focus',()=>syncTick());
       else res=await client.from('shared_essays').select('id,author_user_id,author_oid,author_name,is_admin,title,body,images,visibility,is_banned,deleted_by,restore_requested_at,deleted_at,created_at,updated_at').eq('author_user_id',currentUserId).order('created_at',{ascending:false});
       if(res.error)throw res.error;if(seq!==sharedManageSeq)return;
       var data=(Array.isArray(res.data)?res.data:[]).filter(function(x){return !!x.deleted_at||x.visibility==='private'}),sig=JSON.stringify(data);
+      await refreshEssayMediaUrls(data);if(seq!==sharedManageSeq)return;
+      sig=JSON.stringify(data);
       managedEssays=data;
       if(!silent||sig!==sharedManageSig){sharedManageSig=sig;renderManagedEssays()}
     }catch(e){if(seq!==sharedManageSeq)return;sharedEssayManageStatus.className='hint login-msg bad';sharedEssayManageStatus.textContent='管理列表读取失败：'+describeError(e)}
@@ -4713,17 +4768,80 @@ window.addEventListener('focus',()=>syncTick());
   if(authorProfileClose)authorProfileClose.addEventListener('click',closeAuthorProfile);
   if(authorProfileModal)authorProfileModal.addEventListener('click',function(e){if(e.target===authorProfileModal)closeAuthorProfile()});
   if(sharedEssayPickMedia&&sharedEssayMediaInput)sharedEssayPickMedia.addEventListener('click',function(){sharedEssayMediaInput.click()});
-  async function uploadSharedMedia(item){
-    if(!memberMode||!currentUserId)return item;
-    var dparts=String(item.src).split(','),mime=(/data:([^;]+)/.exec(dparts[0])||[])[1]||(item.type==='video'?'video/mp4':item.type==='gif'?'image/gif':'image/jpeg'),raw=atob(dparts[1]||''),bytes=new Uint8Array(raw.length);for(var bi=0;bi<raw.length;bi++)bytes[bi]=raw.charCodeAt(bi);var blob=new Blob([bytes],{type:mime});
-    var ext=mime.split('/')[1].split(';')[0].replace('jpeg','jpg').replace('quicktime','mov'),path=currentUserId+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,10)+'.'+ext;
-    var up=await client.storage.from('essay-media').upload(path,blob,{contentType:mime,upsert:false});if(up.error)throw up.error;
-    var pub=client.storage.from('essay-media').getPublicUrl(path);if(!pub||!pub.data||!pub.data.publicUrl)throw new Error('未取得媒体地址');
-    return{type:item.type,src:pub.data.publicUrl};
+  async function sharedEssayTicket(mime){
+    var headers={'Content-Type':'application/json','apikey':PUBLISHABLE_KEY},body={kind:'b2_essay_ticket',mime:mime};
+    if(sharedAdminMode()){
+      if(!adminServerSession||Date.now()>adminServerSessionExp-5000){if(!await window.osokaRequireAdminPassword('上传随笔媒体'))throw new Error('管理员验证未完成或已取消')}
+      body.adminToken=adminServerSession;
+    }else if(memberMode&&currentUserId){
+      var gs=await client.auth.getSession(),sess=gs&&gs.data?gs.data.session:null;
+      if(!sess||!sess.access_token)throw new Error('邮箱登录会话已过期，请重新登录');
+      body.memberToken=sess.access_token;
+    }else throw new Error('请先用邮箱登录普通账号后上传媒体');
+    var r=await fetch(PROJECT_URL+'/functions/v1/osoka-ai',{method:'POST',headers:headers,body:JSON.stringify(body)}),j=null;
+    try{j=await r.json()}catch(e){}
+    if(!r.ok||!j||!j.ok)throw new Error((j&&j.error&&j.error.message)||(j&&j.error)||('上传准备失败 '+r.status));
+    return j;
+  }
+  function sharedVideoMime(f){
+    var t=String(f.type||'').toLowerCase(),n=String(f.name||'').toLowerCase();
+    if(t==='video/mp4'||/\.(mp4|m4v)$/i.test(n))return 'video/mp4';
+    if(t==='video/webm'||/\.webm$/i.test(n))return 'video/webm';
+    if(t==='video/ogg'||/\.(ogv|ogg)$/i.test(n))return 'video/ogg';
+    if(t==='video/quicktime'||/\.mov$/i.test(n))return 'video/quicktime';
+    return t;
+  }
+  async function sharedQuickTimeToMp4(file){
+    var buf=await file.slice(0,64).arrayBuffer(),b=new Uint8Array(buf);
+    if(b.length<20||String.fromCharCode.apply(null,b.slice(4,8))!=='ftyp'||String.fromCharCode.apply(null,b.slice(8,12))!=='qt  ')return null;
+    // QuickTime 与 MP4 同为 ISO BMFF；H.264/AAC 的 MOV 只需改为通用 MP4 品牌即可在安卓/跨设备播放。
+    b.set([0x69,0x73,0x6f,0x6d],8);b.set([0x6d,0x70,0x34,0x32],16);
+    return new Blob([b,file.slice(64)],{type:'video/mp4'});
+  }
+  function sharedB2Put(ticket,blob,mime,onProgress){
+    return new Promise(function(resolve,reject){
+      var xhr=new XMLHttpRequest();xhr.open('POST',ticket.uploadUrl);xhr.timeout=30*60*1000;
+      xhr.setRequestHeader('Authorization',ticket.uploadToken);xhr.setRequestHeader('X-Bz-File-Name',encodeURIComponent(ticket.path));xhr.setRequestHeader('Content-Type',mime);xhr.setRequestHeader('X-Bz-Content-Sha1','do_not_verify');
+      xhr.upload.onprogress=function(e){if(e.lengthComputable&&onProgress)onProgress(Math.max(0,Math.min(100,Math.round(e.loaded/e.total*100))))};
+      xhr.onload=function(){if(xhr.status>=200&&xhr.status<300){var j={};try{j=JSON.parse(xhr.responseText)}catch(e){}resolve(j)}else{var msg='';try{var e=JSON.parse(xhr.responseText);msg=e.message||e.code||''}catch(err){}reject(new Error('上传失败（'+xhr.status+'）'+msg))}};
+      xhr.onerror=function(){reject(new Error('网络中断，请检查连接后重试'))};xhr.ontimeout=function(){reject(new Error('上传超时，请重试'))};
+      xhr.send(blob);
+    });
+  }
+  async function uploadSharedMedia(item,onProgress){
+    var type=item.type,blob,mime;
+    if(type==='video'){
+      if(!item.file)throw new Error('视频读取失败');
+      mime=sharedVideoMime(item.file);
+      if(mime==='video/quicktime'){var patched=await sharedQuickTimeToMp4(item.file);if(!patched)throw new Error('MOV 视频不是通用 H.264/AAC 格式，无法转换。请用手机相册“导出为 MP4”或相机“兼容性最佳”后重试');blob=patched;mime='video/mp4'}
+      else if(/^video\/(mp4|webm|ogg)$/i.test(mime))blob=item.file;
+      else throw new Error('仅支持 MP4(H.264/AAC)、WebM、OGV 视频；其他格式请先转为 MP4');
+    }else{
+      if(!item.src||item.src.indexOf('data:')!==0)throw new Error('图片读取失败');
+      blob=memberDataUrlBlob(item.src);mime=(blob.type||'image/jpeg').toLowerCase();if(mime==='image/jpg')mime='image/jpeg';
+      if(!/^image\/(jpeg|png|gif|webp)$/.test(mime))throw new Error('仅支持 JPG、PNG、GIF、WebP 图片');
+    }
+    if(!blob.size)throw new Error('文件内容为空');
+    if(blob.size>500*1024*1024)throw new Error('单个媒体不能超过 500MB');
+    var ticket=await sharedEssayTicket(mime);
+    await sharedB2Put(ticket,blob,mime,onProgress);
+    var signed=await sharedEssaySignedUrls([ticket.path]);
+    if(!signed[0]||!signed[0].url)throw new Error('上传完成但未取得媒体播放地址');
+    return{type:type,src:signed[0].url,b2Path:ticket.path,b2Exp:Number(signed[0].expiresAt)||Date.now()+5*86400000};
   }
   if(sharedEssayMediaInput)sharedEssayMediaInput.addEventListener('change',async function(e){
     var picked=Array.from(e.target.files||[]);e.target.value='';
-    for(var f of picked){if(sharedMedia.length>=12){alert('每篇共享随笔最多 12 个媒体文件。');break}try{sharedMedia.push(await uploadSharedMedia(await mediaFromUpload(f,1600)))}catch(err){alert('媒体处理失败：'+err.message)}}
+    for(var f of picked){
+      if(sharedMedia.length>=12){alert('每篇共享随笔最多 12 个媒体文件。');break}
+      try{
+        var msg=sharedEssayComposerMsg,item,kind=classifyUploadFile(f);
+        if(msg){msg.className='hint';msg.textContent='正在处理 '+f.name+'…'}
+        if(kind==='video')item={type:'video',file:f};
+        else item=await mediaFromUpload(f,1280,0.82);
+        sharedMedia.push(await uploadSharedMedia(item,function(pct){if(msg){msg.className='hint';msg.textContent='正在上传 '+f.name+' '+(pct>=100?'· 处理中…':pct+'%')}}));
+        renderSharedMediaPreview();if(msg){msg.className='hint login-msg good';msg.textContent='已添加 '+f.name+'，可继续添加或保存发布。'}
+      }catch(err){if(sharedEssayComposerMsg){sharedEssayComposerMsg.className='hint login-msg bad';sharedEssayComposerMsg.textContent='上传失败：'+err.message}alert('媒体处理失败：'+err.message)}
+    }
     renderSharedMediaPreview();
   });
   if(sharedEssayMediaPreview)sharedEssayMediaPreview.addEventListener('click',function(e){
@@ -4863,9 +4981,11 @@ window.addEventListener('focus',()=>syncTick());
   function startSharedEssaysRealtime(){
     if(!client||typeof client.channel!=='function'||sharedRealtimeChannel)return;
     try{
-      sharedRealtimeChannel=client.channel('osoka-shared-essays-live-v46').on('postgres_changes',{event:'*',schema:'public',table:'shared_essays'},function(){if(document.hidden)return;clearTimeout(sharedRefreshTimer);sharedRefreshTimer=setTimeout(function(){if(typeof activeView!=='undefined'&&activeView==='essays'&&!sharedSaving)refreshSharedEssays(true)},350)}).subscribe();
+      var sharedRealtimeRefresh=function(){if(document.hidden)return;clearTimeout(sharedRefreshTimer);sharedRefreshTimer=setTimeout(function(){if(typeof activeView!=='undefined'&&activeView==='essays'&&!sharedSaving)refreshSharedEssays(true).catch(function(){})},280)};
+      sharedRealtimeChannel=client.channel('osoka-shared-essays-live-v49').on('postgres_changes',{event:'*',schema:'public',table:'shared_essays'},sharedRealtimeRefresh).on('postgres_changes',{event:'*',schema:'public',table:'essay_likes'},sharedRealtimeRefresh).on('postgres_changes',{event:'*',schema:'public',table:'essay_comments'},sharedRealtimeRefresh).subscribe();
     }catch(e){console.warn('shared essay realtime unavailable',e)}
-    setInterval(function(){if(document.hidden||typeof activeView==='undefined'||activeView!=='essays'||sharedSaving)return;refreshSharedEssays(true).catch(function(){})},5000);
+    // 实时订阅为主；若浏览器断线或未启用表的 Realtime，则用 15 秒兜底轮询，不再每 5 秒重复拉取。
+    setInterval(function(){if(document.hidden||typeof activeView==='undefined'||activeView!=='essays'||sharedSaving)return;refreshSharedEssays(true).catch(function(){})},15000);
   }
   var allUsersList=$('allUsersList'),allUsersStatus=$('allUsersStatus'),allUsersCount=$('allUsersCount'),allUsersRefresh=$('allUsersRefresh');
   var ADMIN_CHAT_ID='00000000-0000-4000-8000-000000000001',chatUid='',chatPeers=[],chatPeer='',chatPoll=null,chatUnreadShown=0,chatUnreadBySender={},chatSearchQuery='';
