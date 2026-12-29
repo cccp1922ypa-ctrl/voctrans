@@ -2,7 +2,7 @@
   "schema": 2,
   "date": "2026-12-29",
   "schedule": "13:30 Asia/Shanghai",
-  "updatedAt": "2026-12-29T19:40:31+08:00",
+  "updatedAt": "2026-12-29T21:48:30+08:00",
   "source": "新华网、中国新闻网（官方公开渠道）",
   "selection": "10 个栏目，每栏目最多 10 条；多来源轮换并按标题重要性启发式排序，已按链接和标题去重。",
   "note": "项目仅链接并标题摘录官方公开报道，版权归原作者及来源媒体所有。",
@@ -16,12 +16,12 @@
       "publishedAt": "2026-12-28"
     },
     {
-      "title": "2026年全国人大常委会备案审查“成绩单”发布",
-      "url": "https://chinanews.com.cn/gn/2026/12-29/10756644.shtml",
+      "title": "【讲习所·2026和合共生】习近平：中国将长期成为各国可靠的合作伙伴",
+      "url": "https://chinanews.com.cn/gn/2026/12-29/10756617.shtml",
       "category": "politics",
       "categoryName": "政治",
       "source": "中国新闻网",
-      "publishedAt": "2026-12-29 16:14"
+      "publishedAt": "2026-12-29 16:24"
     },
     {
       "title": "中共中央办公厅印发《国家哲学社会科学发展“十五五”规划》",
@@ -32,12 +32,20 @@
       "publishedAt": "2026-12-28"
     },
     {
-      "title": "【讲习所·2026和合共生】习近平：中国将长期成为各国可靠的合作伙伴",
-      "url": "https://chinanews.com.cn/gn/2026/12-29/10756617.shtml",
+      "title": "（近观中国）修好“心学”，习近平在民主生活会上提的这项要求有深意",
+      "url": "https://chinanews.com.cn/gn/2026/12-29/10756850.shtml",
       "category": "politics",
       "categoryName": "政治",
       "source": "中国新闻网",
-      "publishedAt": "2026-12-29 16:24"
+      "publishedAt": "2026-12-29 21:17"
+    },
+    {
+      "title": "新华社权威快报丨2026年全国人大常委会备案审查“成绩单”发布",
+      "url": "https://news.cn/politics/20261229/eda09aff57c44c23b50b696b4d09d2b4/c.html",
+      "category": "politics",
+      "categoryName": "政治",
+      "source": "新华网",
+      "publishedAt": "2026-12-29"
     },
     {
       "title": "十四届全国人大四次会议8406件代表建议全部办理完毕",
@@ -54,6 +62,14 @@
       "categoryName": "政治",
       "source": "新华网",
       "publishedAt": "2026-12-28"
+    },
+    {
+      "title": "国务院报告：2025年全国公立医院卫生人员总数达717万人",
+      "url": "https://chinanews.com.cn/gn/2026/12-29/10756849.shtml",
+      "category": "politics",
+      "categoryName": "政治",
+      "source": "中国新闻网",
+      "publishedAt": "2026-12-29 20:45"
     },
     {
       "title": "11月全国查处违反中央八项规定精神问题43332起",
@@ -80,12 +96,12 @@
       "publishedAt": "2026-12-28"
     },
     {
-      "title": "中国电信完成全球首次面向6G的每秒50Gb前传光模块试验",
-      "url": "https://chinanews.com.cn/cj/2026/12-29/10756759.shtml",
+      "title": "北京丰台OPC创新社区连片成势 “一人”力量汇聚发展新动能",
+      "url": "https://chinanews.com.cn/cj/2026/12-29/10756796.shtml",
       "category": "technology",
       "categoryName": "科技",
       "source": "中国新闻网",
-      "publishedAt": "2026-12-29 18:47"
+      "publishedAt": "2026-12-29 19:54"
     },
     {
       "title": "国产高端算力迎来黄金发展期",
@@ -96,12 +112,12 @@
       "publishedAt": "2026-12-28"
     },
     {
-      "title": "2026年中国航天发射次数达99次 创历史新高",
-      "url": "https://chinanews.com.cn/gn/2026/12-29/10756760.shtml",
+      "title": "中国电信完成全球首次面向6G的每秒50Gb前传光模块试验",
+      "url": "https://chinanews.com.cn/cj/2026/12-29/10756759.shtml",
       "category": "technology",
       "categoryName": "科技",
       "source": "中国新闻网",
-      "publishedAt": "2026-12-29 18:46"
+      "publishedAt": "2026-12-29 18:47"
     },
     {
       "title": "从“尝鲜”到“刚需” 千亿智能穿戴市场寻找新空间",
@@ -112,12 +128,12 @@
       "publishedAt": "2026-12-29"
     },
     {
-      "title": "“十五五”开局之年创新药产业一线观察",
-      "url": "https://chinanews.com.cn/cj/2026/12-29/10756694.shtml",
+      "title": "人工智能时代如何阅读？“我喜欢你读书的样子” 科学文化演讲举办",
+      "url": "https://chinanews.com.cn/sh/2026/12-29/10756889.shtml",
       "category": "technology",
       "categoryName": "科技",
       "source": "中国新闻网",
-      "publishedAt": "2026-12-29 16:59"
+      "publishedAt": "2026-12-29 21:19"
     },
     {
       "title": "从一段画面到一条产线，影像生成式AI加速嵌入影视工业",
@@ -144,12 +160,28 @@
       "publishedAt": "2026-12-28"
     },
     {
-      "title": "到2028年上海拟推动2万台具身智能机器人实景应用",
-      "url": "https://chinanews.com.cn/cj/2026/12-29/10756726.shtml",
+      "title": "多家支付机构银企直联业务端口遭AI入侵 公安机关提示风险",
+      "url": "https://chinanews.com.cn/cj/2026/12-29/10756778.shtml",
       "category": "technology",
       "categoryName": "科技",
       "source": "中国新闻网",
-      "publishedAt": "2026-12-29 17:10"
+      "publishedAt": "2026-12-29 19:53"
+    },
+    {
+      "title": "国家发展改革委有关负责人就2027年“两新”政策答记者问",
+      "url": "https://news.cn/fortune/20261229/e7ed730e5a274f02b72e780fef001a85/c.html",
+      "category": "economy",
+      "categoryName": "经济",
+      "source": "新华网",
+      "publishedAt": "2026-12-29"
+    },
+    {
+      "title": "中国六部门：延续并优化实施财政金融协同促内需政策",
+      "url": "https://chinanews.com.cn/cj/2026/12-29/10756805.shtml",
+      "category": "economy",
+      "categoryName": "经济",
+      "source": "中国新闻网",
+      "publishedAt": "2026-12-29 20:05"
     },
     {
       "title": "国务院国资委明确支持中央企业股票回购增持",
@@ -160,16 +192,24 @@
       "publishedAt": "2026-12-29"
     },
     {
-      "title": "4项贷款贴息政策延续实施至2027年底",
-      "url": "https://chinanews.com.cn/cj/2026/12-29/10756678.shtml",
+      "title": "北京亦庄今年工业总产值预计突破7800亿元、增长超12%",
+      "url": "https://chinanews.com.cn/cj/2026/12-29/10756798.shtml",
       "category": "economy",
       "categoryName": "经济",
       "source": "中国新闻网",
-      "publishedAt": "2026-12-29 16:32"
+      "publishedAt": "2026-12-29 19:56"
     },
     {
       "title": "国务院国资委有关负责同志就健全中央企业常态化稳市机制答记者问",
       "url": "https://news.cn/fortune/20261229/beafd3fe84cf4267b09b79a26c82242e/c.html",
+      "category": "economy",
+      "categoryName": "经济",
+      "source": "新华网",
+      "publishedAt": "2026-12-29"
+    },
+    {
+      "title": "经济政策一线微观察丨链条延伸，“宠物经济”解锁消费新活力",
+      "url": "https://news.cn/fortune/20261229/32be771eca844ca298ad649396b0c008/c.html",
       "category": "economy",
       "categoryName": "经济",
       "source": "新华网",
@@ -190,22 +230,6 @@
       "categoryName": "经济",
       "source": "中国新闻网",
       "publishedAt": "2026-12-29 18:31"
-    },
-    {
-      "title": "2027年“两新”政策“上新”",
-      "url": "https://chinanews.com.cn/cj/2026/12-29/10756771.shtml",
-      "category": "economy",
-      "categoryName": "经济",
-      "source": "中国新闻网",
-      "publishedAt": "2026-12-29 18:50"
-    },
-    {
-      "title": "中国旅行平台年度榜单：入境游持续高增长 上海位列榜首",
-      "url": "https://chinanews.com.cn/cj/2026/12-29/10756780.shtml",
-      "category": "economy",
-      "categoryName": "经济",
-      "source": "中国新闻网",
-      "publishedAt": "2026-12-29 19:10"
     },
     {
       "title": "俄媒：中国创新发展经验值得借鉴",
@@ -304,28 +328,12 @@
       "publishedAt": "2026-12-28"
     },
     {
-      "title": "普京：俄导弹因技术故障侵入芬兰领空",
-      "url": "https://chinanews.com.cn/gj/2026/12-29/10756341.shtml",
-      "category": "military",
-      "categoryName": "军事",
-      "source": "中国新闻网",
-      "publishedAt": "2026-12-29 06:33"
-    },
-    {
       "title": "特朗普威胁“并未结束”，古巴大规模示威：不惧胁迫、恫吓！",
       "url": "https://news.cn/milpro/20261229/38c5294217774675b619ec609a6e12cc/c.html",
       "category": "military",
       "categoryName": "军事",
       "source": "新华网",
       "publishedAt": "2026-12-29"
-    },
-    {
-      "title": "欧盟呼吁迅速缓和古巴局势避免军事行动进一步升级",
-      "url": "https://chinanews.com.cn/gj/2026/12-29/10756340.shtml",
-      "category": "military",
-      "categoryName": "军事",
-      "source": "中国新闻网",
-      "publishedAt": "2026-12-29 06:32"
     },
     {
       "title": "西班牙马德里民众抗议美国对古巴军事行动",
@@ -336,12 +344,52 @@
       "publishedAt": "2026-12-29"
     },
     {
-      "title": "美国对古巴发动军事行动 特朗普称“完全成功”",
-      "url": "https://chinanews.com.cn/gj/2026/12-29/10756339.shtml",
+      "title": "特朗普称他可能会与古巴领导层沟通",
+      "url": "https://news.cn/milpro/20261229/869cd24400074e7e9b9d40813fe9e993/c.html",
       "category": "military",
       "categoryName": "军事",
+      "source": "新华网",
+      "publishedAt": "2026-12-29"
+    },
+    {
+      "title": "特朗普：美对古军事行动目标达成 威胁古巴勿报复",
+      "url": "https://news.cn/milpro/20261229/4550fcd6d8e14c2388527a58b13a30d9/c.html",
+      "category": "military",
+      "categoryName": "军事",
+      "source": "新华网",
+      "publishedAt": "2026-12-29"
+    },
+    {
+      "title": "英国伦敦民众抗议美国对古巴军事行动",
+      "url": "https://news.cn/milpro/20261229/da65e90803754cfb8901acacddfdc9d7/c.html",
+      "category": "military",
+      "categoryName": "军事",
+      "source": "新华网",
+      "publishedAt": "2026-12-29"
+    },
+    {
+      "title": "宁夏失业保险政策直达 稳住就业基本盘",
+      "url": "https://chinanews.com.cn/sh/2026/12-29/10756888.shtml",
+      "category": "society",
+      "categoryName": "社会",
       "source": "中国新闻网",
-      "publishedAt": "2026-12-29 06:32"
+      "publishedAt": "2026-12-29 21:19"
+    },
+    {
+      "title": "浙江药监“十五五”：安全、发展“双驱动”",
+      "url": "https://chinanews.com.cn/sh/2026/12-29/10756824.shtml",
+      "category": "society",
+      "categoryName": "社会",
+      "source": "中国新闻网",
+      "publishedAt": "2026-12-29 19:46"
+    },
+    {
+      "title": "中国软件强认证纳入国际标准 原创密码成果破解全球身份认证困局",
+      "url": "https://chinanews.com.cn/sh/2026/12-29/10756845.shtml",
+      "category": "society",
+      "categoryName": "社会",
+      "source": "中国新闻网",
+      "publishedAt": "2026-12-29 20:44"
     },
     {
       "title": "全球首例 医学具身智能体在渝参与PIPAC治疗并独立“值守”",
@@ -352,60 +400,12 @@
       "publishedAt": "2026-12-29 17:10"
     },
     {
-      "title": "贵州：兜住兜准兜牢基本民生底线",
-      "url": "https://chinanews.com.cn/sh/2026/12-29/10756709.shtml",
+      "title": "四川成都：地铁试点城际客运联程模式 9站增设12处候车区",
+      "url": "https://chinanews.com.cn/sh/2026/12-29/10756885.shtml",
       "category": "society",
       "categoryName": "社会",
       "source": "中国新闻网",
-      "publishedAt": "2026-12-29 16:56"
-    },
-    {
-      "title": "守好“地下生命线” 广西“十五五”地下水水位控制指标印发实施",
-      "url": "https://chinanews.com.cn/sh/2026/12-29/10756708.shtml",
-      "category": "society",
-      "categoryName": "社会",
-      "source": "中国新闻网",
-      "publishedAt": "2026-12-29 16:56"
-    },
-    {
-      "title": "江西生产安全事故起数较前三年同期下降28.77%",
-      "url": "https://chinanews.com.cn/sh/2026/12-29/10756645.shtml",
-      "category": "society",
-      "categoryName": "社会",
-      "source": "中国新闻网",
-      "publishedAt": "2026-12-29 16:14"
-    },
-    {
-      "title": "银企直联遭AI攻击，请企事业单位立即排查安全风险",
-      "url": "https://chinanews.com.cn/sh/2026/12-29/10756639.shtml",
-      "category": "society",
-      "categoryName": "社会",
-      "source": "中国新闻网",
-      "publishedAt": "2026-12-29 16:12"
-    },
-    {
-      "title": "总台羊年春晚分会场发布",
-      "url": "https://chinanews.com.cn/sh/2026/12-29/10756602.shtml",
-      "category": "society",
-      "categoryName": "社会",
-      "source": "中国新闻网",
-      "publishedAt": "2026-12-29 15:40"
-    },
-    {
-      "title": "京沪4小时直达，跑出中国发展加速度",
-      "url": "https://chinanews.com.cn/sh/2026/12-29/10756572.shtml",
-      "category": "society",
-      "categoryName": "社会",
-      "source": "中国新闻网",
-      "publishedAt": "2026-12-29 15:40"
-    },
-    {
-      "title": "全球媒体聚焦｜全球“种草”中式生活！外媒热议中国软实力提升！",
-      "url": "https://chinanews.com.cn/sh/2026/12-29/10756559.shtml",
-      "category": "society",
-      "categoryName": "社会",
-      "source": "中国新闻网",
-      "publishedAt": "2026-12-29 15:29"
+      "publishedAt": "2026-12-29 21:18"
     },
     {
       "title": "述评：从“没人看”到“挤破门”，文化特派员“种”下了什么",
@@ -416,12 +416,28 @@
       "publishedAt": "2026-12-29 17:46"
     },
     {
-      "title": "河南调拨省级救灾物资6.29万件 保障群众温暖过冬",
-      "url": "https://chinanews.com.cn/sh/2026/12-29/10756673.shtml",
+      "title": "四川出台15条措施加强基础研究",
+      "url": "https://chinanews.com.cn/sh/2026/12-29/10756884.shtml",
       "category": "society",
       "categoryName": "社会",
       "source": "中国新闻网",
-      "publishedAt": "2026-12-29 17:02"
+      "publishedAt": "2026-12-29 21:18"
+    },
+    {
+      "title": "北京检方加强劳动者保护领域问题综合治理 助农民工讨薪九千万余元",
+      "url": "https://chinanews.com.cn/sh/2026/12-29/10756879.shtml",
+      "category": "society",
+      "categoryName": "社会",
+      "source": "中国新闻网",
+      "publishedAt": "2026-12-29 21:11"
+    },
+    {
+      "title": "不止滑雪 新疆冰雪季有新玩法",
+      "url": "https://chinanews.com.cn/sh/2026/12-29/10756876.shtml",
+      "category": "society",
+      "categoryName": "社会",
+      "source": "中国新闻网",
+      "publishedAt": "2026-12-29 21:11"
     },
     {
       "title": "教育部、财政部部署进一步推进义务教育薄弱环节改善与能力提升工作",
@@ -464,14 +480,6 @@
       "publishedAt": "2026-12-28 11:07"
     },
     {
-      "title": "AI会取代老师吗？",
-      "url": "https://chinanews.com.cn/edu/2026/12-28/10755735.shtml",
-      "category": "education",
-      "categoryName": "教育",
-      "source": "中国新闻网",
-      "publishedAt": "2026-12-28 07:53"
-    },
-    {
       "title": "健康科普进行时 | 从深度缓解到探索治愈，多维诊疗管理共塑多发性骨髓瘤新格局",
       "url": "https://news.cn/health/20261228/551295288e1f4f7f97084e9c6fb455dd/c.html",
       "category": "health",
@@ -496,22 +504,6 @@
       "publishedAt": "2026-12-29"
     },
     {
-      "title": "居家可治 阿尔茨海默病治疗有新突破",
-      "url": "https://chinanews.com.cn/jk/2026/12-28/10755745.shtml",
-      "category": "health",
-      "categoryName": "健康",
-      "source": "中国新闻网",
-      "publishedAt": "2026-12-28 08:37"
-    },
-    {
-      "title": "医药创新进入深水区，百时美施贵宝如何加速“价值转化”？",
-      "url": "https://news.cn/health/20261229/2c906c14d000418b894716ff417c5af6/c.html",
-      "category": "health",
-      "categoryName": "健康",
-      "source": "新华网",
-      "publishedAt": "2026-12-29"
-    },
-    {
       "title": "这3个“睡大觉”误区，小心让你越睡越累",
       "url": "https://chinanews.com.cn/jk/2026/12-29/10756458.shtml",
       "category": "health",
@@ -520,8 +512,8 @@
       "publishedAt": "2026-12-29 11:02"
     },
     {
-      "title": "《儿童矮身材临床诊治指南（2027）》发布",
-      "url": "https://news.cn/health/20261229/f9acf5df5cdb4fa987a0b94848d5df6d/c.html",
+      "title": "医药创新进入深水区，百时美施贵宝如何加速“价值转化”？",
+      "url": "https://news.cn/health/20261229/2c906c14d000418b894716ff417c5af6/c.html",
       "category": "health",
       "categoryName": "健康",
       "source": "新华网",
@@ -536,8 +528,8 @@
       "publishedAt": "2026-12-29 10:55"
     },
     {
-      "title": "“功能性耳再造”：外观美学重建与听力功能重建同等重要",
-      "url": "https://news.cn/health/20261229/fb2673d49d8f4a049c14bba76d951d61/c.html",
+      "title": "《儿童矮身材临床诊治指南（2027）》发布",
+      "url": "https://news.cn/health/20261229/f9acf5df5cdb4fa987a0b94848d5df6d/c.html",
       "category": "health",
       "categoryName": "健康",
       "source": "新华网",
@@ -550,6 +542,22 @@
       "categoryName": "健康",
       "source": "中国新闻网",
       "publishedAt": "2026-12-29 08:52"
+    },
+    {
+      "title": "“功能性耳再造”：外观美学重建与听力功能重建同等重要",
+      "url": "https://news.cn/health/20261229/fb2673d49d8f4a049c14bba76d951d61/c.html",
+      "category": "health",
+      "categoryName": "健康",
+      "source": "新华网",
+      "publishedAt": "2026-12-29"
+    },
+    {
+      "title": "头晕、乏力、嗓子干？自查你家取暖有没有超过这个温度",
+      "url": "https://chinanews.com.cn/jk/2026/12-29/10756346.shtml",
+      "category": "health",
+      "categoryName": "健康",
+      "source": "中国新闻网",
+      "publishedAt": "2026-12-29 07:20"
     },
     {
       "title": "国家大剧院芭蕾舞团首演亮相",
