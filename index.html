@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0f1714">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-osoka-note-inline-v28' 'unsafe-eval' https://cdn.jsdelivr.net https://api.bilibili.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-src 'self' https: about: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self' blob:">
-<meta name="app-version" content="2026-12-29-v86">
+<meta name="app-version" content="2026-12-29-v87">
 <link rel="icon" type="image/png" href="icon.png?v=29">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=29">
 <title>Осока的笔记本</title>
@@ -604,6 +604,20 @@ body.guest-mode #aiBalanceBox{display:none!important}
 .chat-msg{max-width:82%;padding:8px 10px;border-radius:10px;border:1px solid var(--border);white-space:pre-wrap;word-break:break-word}
 .chat-msg.mine{align-self:flex-end;background:var(--mint-focus)}
 .chat-msg .chat-meta{font-size:11px;color:var(--muted);margin-bottom:4px}
+.mention-link{display:inline;border:0!important;border-radius:4px!important;padding:0 2px!important;margin:0!important;background:transparent!important;color:#4da3ff!important;font:inherit!important;font-weight:600!important;line-height:inherit!important;cursor:pointer;text-decoration:none!important;box-shadow:none!important}
+.mention-link:hover,.mention-link:focus{color:#7dc0ff!important;background:rgba(77,163,255,.12)!important;text-decoration:underline!important}
+.mention-inbox{display:flex;flex-direction:column;gap:7px;max-height:260px;overflow:auto}
+.mention-item{display:flex;align-items:flex-start;gap:9px;width:100%;text-align:left;padding:9px 10px;border:1px solid var(--border);border-radius:9px;background:var(--surface-2)}
+.mention-item.unread{border-color:#3f8fdc;background:rgba(77,163,255,.09)}
+.mention-item img{width:34px;height:34px;border-radius:50%;object-fit:cover;flex:0 0 auto;background:var(--surface-2)}
+.mention-item-main{min-width:0;flex:1}
+.mention-item-title{font-size:13px;line-height:1.55;color:var(--text);word-break:break-word}
+.mention-item-title strong{font-weight:700}
+.mention-item-meta{font-size:11px;color:var(--muted);margin-top:3px;word-break:break-word}
+.mention-item .mention-oid{color:#4da3ff;font-weight:700}
+.mention-unread-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#3b9eff;margin-right:5px;vertical-align:middle}
+.essay-card.mention-flash{animation:mentionCardFlash 2.4s ease-out 1}
+@keyframes mentionCardFlash{0%{box-shadow:0 0 0 3px #4da3ff,0 0 26px rgba(77,163,255,.55)}100%{box-shadow:0 0 0 0 rgba(77,163,255,0)}}
 #adminEssayComposer,#essayList{display:none!important}
 body.essay-compose-open{overflow:hidden}
 body.essay-compose-open #sharedEssayComposer{position:fixed;inset:0;z-index:10000;margin:0;border-radius:0;max-height:none;min-height:100vh;overflow:auto;padding:24px;background:var(--paper)}
@@ -1012,6 +1026,10 @@ body.essay-compose-open #sharedEssayComposer{position:fixed;inset:0;z-index:1000
 <section id="view-chat" class="feature-view" hidden>
   <div class="feature-bar"><span class="feature-title">聊天</span><span class="spacer"></span><span class="hint" id="chatStatus"></span></div>
   <div class="panel-inner">
+    <div class="form-card" id="mentionInboxCard">
+      <div class="video-section-title">提及我的 <span class="hint" id="mentionInboxStatus"></span></div>
+      <div id="mentionInboxList" class="mention-inbox"><div class="hint">正在读取提及消息…</div></div>
+    </div>
     <div class="form-card"><div class="video-section-title">选择用户</div><div class="form-row" style="margin-bottom:8px"><input type="search" id="chatUserSearch" maxlength="80" placeholder="搜索用户名或 Oid…" aria-label="搜索聊天用户" autocomplete="off"></div><div id="chatUserList" class="chat-users"><div class="hint">正在读取用户…</div></div></div>
     <div class="form-card" id="chatConversation" hidden>
       <div class="video-section-title" id="chatWithTitle"></div>
@@ -1230,7 +1248,7 @@ body.essay-compose-open #sharedEssayComposer{position:fixed;inset:0;z-index:1000
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2026-12-29 · 21:30 (v86)</div>
+      <div>№ 2026-12-29 · 21:55 (v87)</div>
     </div>
   </div>
 </section>
@@ -4692,6 +4710,22 @@ window.addEventListener('focus',()=>syncTick());
     else h+='<div class="hint">登录后可以点赞和评论。</div>';
     return h;
   }
+  function sharedMentionTargets(){
+    var map={};Object.keys(publicMemberCards).forEach(function(uid){var p=publicMemberCards[uid];if(!p)return;var o=oidText(p.oid);if(o)map[o]={key:uid,card:p}});
+    var adminOid=oidText(typeof authConfig!=='undefined'&&authConfig?authConfig.oid:'')||'001';
+    if(!map[adminOid])map[adminOid]={key:'admin',card:sharedAuthorCard({is_admin:true,author_user_id:null})};
+    return map;
+  }
+  function sharedMentionHtml(text){
+    var s=String(text||''),targets=sharedMentionTargets(),re=/@[Oo][Ii][Dd][ \t]*0*(\d{1,4})(?![0-9])/g,out='',last=0,m;
+    while((m=re.exec(s))){
+      out+=esc(s.slice(last,m.index));
+      var oid=String(Number(m[1])).padStart(3,'0'),target=targets[oid];
+      if(target)out+='<button type="button" class="mention-link" data-mention-oid="'+esc(oid)+'" title="查看 @Oid'+esc(oid)+' 的主页">'+esc(m[0])+'</button>';else out+=esc(m[0]);
+      last=m.index+m[0].length;
+    }
+    return out+esc(s.slice(last));
+  }
   function sharedEssayCard(e,where){
     var admin=sharedAdminMode(),mine=!!currentUserId&&e.author_user_id===currentUserId,actions='';
     var stateNote=where==='manage'?sharedEssayState(e):'';
@@ -4708,7 +4742,7 @@ window.addEventListener('focus',()=>syncTick());
     }else if(admin||mine){
       actions='<div class="actions"><button type="button" data-shared-essay-edit="'+esc(e.id)+'">编辑</button><button type="button" class="danger" data-shared-essay-delete="'+esc(e.id)+'">删除</button></div>';
     }
-    return '<article class="essay-card" data-shared-essay-id="'+esc(e.id)+'">'+sharedAuthorHtml(e,stateNote)+(e.title?'<h3>'+esc(e.title)+'</h3>':'')+'<div class="body">'+esc(e.body||'')+'</div>'+sharedMediaHtml(e)+(where==='feed'?sharedSocialHtml(e):'')+actions+'</article>';
+    return '<article class="essay-card" data-shared-essay-id="'+esc(e.id)+'">'+sharedAuthorHtml(e,stateNote)+(e.title?'<h3>'+sharedMentionHtml(e.title)+'</h3>':'')+'<div class="body">'+sharedMentionHtml(e.body||'')+'</div>'+sharedMediaHtml(e)+(where==='feed'?sharedSocialHtml(e):'')+actions+'</article>';
   }
   function syncSharedComposerVisibility(){
     if(!sharedEssayComposer)return;
@@ -4828,7 +4862,7 @@ window.addEventListener('focus',()=>syncTick());
       essayLikes=social.likes;essayComments=social.comments;
       // 邮箱会话是异步恢复的：身份从访客变为会员时，即使内容完全相同也必须重绘点赞/评论输入区。
       var viewerKey=sharedAdminMode()?'admin':(memberMode&&currentUserId?'member:'+currentUserId:'guest');
-      var sig=JSON.stringify({essays:data,likes:essayLikes,comments:essayComments,viewer:viewerKey});
+      var sig=JSON.stringify({essays:data,likes:essayLikes,comments:essayComments,viewer:viewerKey,mentions:Object.keys(sharedMentionTargets()).sort().join(',')});
       sharedEssays=data;
       if(!silent||sig!==sharedFeedSig){sharedFeedSig=sig;renderSharedEssays()}
       sharedFeedCacheReady=true;saveSharedFeedCache();
@@ -4868,6 +4902,14 @@ window.addEventListener('focus',()=>syncTick());
     if(essayPane==='manage'){renderManagedEssays();loadSharedManager(false)}else{renderSharedEssays();loadSharedEssays(false)}
     if(sharedEssaysWrap&&sharedEssaysWrap.scrollIntoView)sharedEssaysWrap.scrollIntoView({block:'nearest'});
   }
+  window.osokaOpenSharedEssay=async function(id){
+    if(!id)return;
+    if(essayPane!=='feed')setEssayPane('feed');
+    if(typeof showView==='function')showView('essays');
+    await loadSharedEssays(true);
+    var el=document.querySelector('[data-shared-essay-id="'+String(id).replace(/["\\]/g,'')+'"]');
+    if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('mention-flash');setTimeout(function(){el.classList.remove('mention-flash')},2800)}
+  };
   function findSharedEssay(id){return sharedEssays.find(function(x){return x.id===id})||managedEssays.find(function(x){return x.id===id})}
   function fillSharedComposer(es,label){
     editingSharedId=es.id;sharedEssayTitle.value=es.title||'';sharedEssayBody.value=es.body||'';sharedEssayPrivate.checked=es.visibility==='private';
@@ -5009,6 +5051,7 @@ window.addEventListener('focus',()=>syncTick());
   if(sharedEssayCancel)sharedEssayCancel.addEventListener('click',resetSharedComposer);
   async function onSharedEssayListClick(e){
     var admin=sharedAdminMode();
+    var mentionBtn=e.target.closest('button[data-mention-oid]');if(mentionBtn){var mentionTarget=sharedMentionTargets()[mentionBtn.dataset.mentionOid];if(mentionTarget)showAuthorProfile(mentionTarget.key);return}
     var authorBtn=e.target.closest('button[data-shared-author]');if(authorBtn){showAuthorProfile(authorBtn.dataset.sharedAuthor);return}
     var thumb=e.target.closest('[data-shared-media-open]');
     if(thumb){var art=thumb.closest('[data-shared-essay-id]'),es=art?findSharedEssay(art.dataset.sharedEssayId):null;if(es){var imgs=sharedImagesOf(es),m=imgs[Number(thumb.dataset.sharedMediaOpen)];if(m&&m.src)openLightbox(m.src,m.type)}return}
@@ -5118,6 +5161,7 @@ window.addEventListener('focus',()=>syncTick());
   var allUsersList=$('allUsersList'),allUsersStatus=$('allUsersStatus'),allUsersCount=$('allUsersCount'),allUsersRefresh=$('allUsersRefresh');
   var ADMIN_CHAT_ID='00000000-0000-4000-8000-000000000001',chatUid='',chatPeers=[],chatPeer='',chatPoll=null,chatUnreadShown=0,chatUnreadBySender={},chatSearchQuery='';
   var chatStatusEl=$('chatStatus'),chatSearchEl=$('chatUserSearch'),chatUserList=$('chatUserList'),chatConversation=$('chatConversation'),chatWithTitle=$('chatWithTitle'),chatMessagesEl=$('chatMessages'),chatInputEl=$('chatInput'),chatSendBtn=$('chatSend');
+  var mentionInboxList=$('mentionInboxList'),mentionInboxStatus=$('mentionInboxStatus'),mentionItems=[],mentionUnread=0,mentionLoaded=false,chatMessageUnread=0;
   function chatUpdateBadge(){
     var n=Number(window.osokaChatUnread)||0;if(n===chatUnreadShown)return;chatUnreadShown=n;if(typeof renderHome==='function')renderHome();
   }
@@ -5134,8 +5178,35 @@ window.addEventListener('focus',()=>syncTick());
         rows=r.data||[];total=Number(r.count)||rows.length;
       }
       var map={};rows.forEach(function(m){if(m.sender_id!==chatUid)map[m.sender_id]=(map[m.sender_id]||0)+1});
-      chatUnreadBySender=map;window.osokaChatUnread=total;chatUpdateBadge();chatPaintUnreadDots();
+      chatUnreadBySender=map;chatMessageUnread=total;window.osokaChatUnread=chatMessageUnread+Number(mentionUnread||0);chatUpdateBadge();chatPaintUnreadDots();
     }catch(e){}
+  }
+  function mentionSetCombinedBadge(){
+    window.osokaChatUnread=Number(chatMessageUnread||0)+Number(mentionUnread||0);chatUpdateBadge();
+  }
+  function chatRenderMentions(){
+    if(!mentionInboxList)return;
+    if(mentionInboxStatus)mentionInboxStatus.textContent=mentionUnread>0?('· '+mentionUnread+' 条未读'):(mentionItems.length?'':'');
+    if(!mentionItems.length){mentionInboxList.innerHTML='<div class="hint">还没有人 @ 你。在随笔正文或标题写 @Oid005 这样的内容即可提及对应 Oid 的用户。</div>';return}
+    mentionInboxList.innerHTML=mentionItems.map(function(m){
+      var unread=!m.read_at,av=m.actor_avatar||'icon.png?v=29',name=m.actor_name||'用户',title=m.essay_title||'无标题随笔',excerpt=String(m.essay_excerpt||'').replace(/\s+/g,' ').slice(0,110);
+      return '<button type="button" class="mention-item'+(unread?' unread':'')+'" data-mention-notify="'+esc(m.id)+'" data-mention-essay="'+esc(m.essay_id)+'"><img src="'+esc(av)+'" alt="'+esc(name)+'的头像"><span class="mention-item-main"><span class="mention-item-title">'+(unread?'<i class="mention-unread-dot" aria-label="未读"></i>':'')+'<strong>'+esc(name)+'</strong> 在随笔「'+esc(title)+'」中提到了你 <span class="mention-oid">@Oid'+esc(m.mentioned_oid)+'</span></span><span class="mention-item-title" style="display:block;color:var(--muted);font-weight:400">'+esc(excerpt||'（无正文）')+'</span><span class="mention-item-meta">'+esc(formatTime(m.created_at))+(m.actor_is_admin?' · 管理员':' · Oid '+esc(m.actor_oid||''))+(unread?'':' · 已读')+'</span></span></button>';
+    }).join('');
+  }
+  async function chatRefreshMentions(){
+    if(!chatUid)return;
+    try{
+      var r=sharedAdminMode()?await client.rpc('osoka_admin_get_essay_mentions',{p_token:window._openAdminToken(),p_limit:100}):await client.rpc('osoka_get_my_mentions',{p_limit:100});
+      if(r.error)throw r.error;
+      mentionItems=Array.isArray(r.data)?r.data:[];
+      var nextUnread=mentionItems.filter(function(m){return !m.read_at}).length;
+      if(mentionLoaded&&nextUnread>mentionUnread&&typeof showTopNotice==='function')showTopNotice('有人在随笔中 @ 了你，消息里可以查看。','info');
+      mentionUnread=nextUnread;mentionLoaded=true;chatRenderMentions();mentionSetCombinedBadge();
+    }catch(e){if(mentionInboxStatus)mentionInboxStatus.textContent='读取提及消息失败';}
+  }
+  async function mentionMarkRead(ids){
+    var r=sharedAdminMode()?await client.rpc('osoka_admin_mark_essay_mentions_read',{p_token:window._openAdminToken(),p_ids:ids||null}):await client.rpc('osoka_mark_my_mentions_read',{p_ids:ids||null});
+    if(r.error)throw r.error;return true;
   }
   function chatPaintUnreadDots(){
     if(!chatUserList)return;
@@ -5177,17 +5248,29 @@ window.addEventListener('focus',()=>syncTick());
     try{var r=sharedAdminMode()?await client.rpc('osoka_admin_chat_send',{p_token:window._openAdminToken(),p_recipient:chatPeer,p_body:body}):await client.from('chat_messages').insert({sender_id:chatUid,recipient_id:chatPeer,body:body});if(r.error)throw r.error;chatInputEl.value='';if(chatStatusEl)chatStatusEl.textContent='已发送';await chatLoadMessages(false)}catch(e){if(chatStatusEl)chatStatusEl.textContent='发送失败：'+describeError(e)}
     finally{chatSendBtn.disabled=false}
   }
-  window.osokaChatOpen=function(){if(!chatUid){if(chatStatusEl)chatStatusEl.textContent='请先登录邮箱账号';return}chatLoadPeers();chatRefreshUnread();if(chatPeer)chatLoadMessages(true)};
+  window.osokaChatOpen=function(){if(!chatUid){if(chatStatusEl)chatStatusEl.textContent='请先登录邮箱账号';return}chatLoadPeers();chatRefreshUnread();chatRefreshMentions();if(chatPeer)chatLoadMessages(true)};
   function chatSetSession(s){
     var uid=sharedAdminMode()?ADMIN_CHAT_ID:(s&&s.user?s.user.id:'');
     if(uid===chatUid&&uid)return;
-    chatUid=uid;chatPeer='';window.osokaChatUnread=0;chatUnreadShown=0;chatUnreadBySender={};chatSearchQuery='';if(chatSearchEl)chatSearchEl.value='';
+    chatUid=uid;chatPeer='';mentionItems=[];mentionUnread=0;mentionLoaded=false;chatMessageUnread=0;
+    if(mentionInboxList)mentionInboxList.innerHTML='<div class="hint">正在读取提及消息…</div>';if(mentionInboxStatus)mentionInboxStatus.textContent='';
+    window.osokaChatUnread=0;chatUnreadShown=0;chatUnreadBySender={};chatSearchQuery='';if(chatSearchEl)chatSearchEl.value='';
     if(chatConversation)chatConversation.hidden=true;if(chatMessagesEl)chatMessagesEl.innerHTML='';if(chatStatusEl)chatStatusEl.textContent='';
     if(typeof renderHome==='function')renderHome();
     if(!uid){if(chatUserList)chatUserList.innerHTML='';return}
-    chatLoadPeers();chatRefreshUnread();
-    if(!chatPoll)chatPoll=setInterval(function(){if(!chatUid)return;chatRefreshUnread();if(typeof activeView!=='undefined'&&activeView==='chat'&&chatPeer)chatLoadMessages(true)},3000);
+    chatLoadPeers();chatRefreshUnread();chatRefreshMentions();
+    if(!chatPoll)chatPoll=setInterval(function(){if(!chatUid)return;chatRefreshUnread();chatRefreshMentions();if(typeof activeView!=='undefined'&&activeView==='chat'&&chatPeer)chatLoadMessages(true)},3000);
   }
+  if(mentionInboxList)mentionInboxList.addEventListener('click',async function(e){
+    var item=e.target.closest('button[data-mention-notify]');if(!item)return;
+    var id=item.dataset.mentionNotify,essayId=item.dataset.mentionEssay,m=mentionItems.find(function(x){return x.id===id});
+    item.disabled=true;
+    try{
+      await mentionMarkRead([id]);if(m){m.read_at=new Date().toISOString();mentionUnread=mentionItems.filter(function(x){return !x.read_at}).length;chatRenderMentions();mentionSetCombinedBadge()}
+      if(typeof window.osokaOpenSharedEssay==='function')await window.osokaOpenSharedEssay(essayId);
+    }catch(err){if(mentionInboxStatus)mentionInboxStatus.textContent='标记已读失败：'+describeError(err)}
+    finally{item.disabled=false}
+  });
   if(chatUserList)chatUserList.addEventListener('click',function(e){
     var b=e.target.closest('button[data-chat-peer]');if(!b)return;chatSelectPeer(b.dataset.chatPeer);
   });
