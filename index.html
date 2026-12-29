@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0f1714">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-osoka-note-inline-v28' 'unsafe-eval' https://cdn.jsdelivr.net https://api.bilibili.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-src 'self' https: about: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self' blob:">
-<meta name="app-version" content="2026-12-29-v84">
+<meta name="app-version" content="2026-12-29-v85">
 <link rel="icon" type="image/png" href="icon.png?v=29">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=29">
 <title>Осока的笔记本</title>
@@ -540,6 +540,26 @@ body.study-view-active .bottom-nav button.active{color:#ff9f90!important}
 .timetable-preview{max-width:100%;max-height:260px;border-radius:8px;border:1px solid var(--border);margin:8px 0}
 .timetable-result{white-space:pre-wrap;word-break:break-word;line-height:1.8;min-height:72px;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2)}
 .timetable-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.timetable-result.is-calendar{white-space:normal;line-height:1.45;min-height:0;padding:0;border:0;background:transparent}
+.tt-calendar-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.tt-calendar-head strong{font-size:16px}
+.tt-legend{display:flex;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
+.tt-legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;background:var(--mint)}
+.tt-legend .lg-course i{background:var(--blue)}.tt-legend .lg-task i{background:var(--yellow)}.tt-legend .lg-deadline i{background:var(--red)}
+.tt-week{display:grid;grid-template-columns:repeat(7,minmax(148px,1fr));gap:8px;overflow-x:auto;padding:2px 2px 8px}
+.tt-day{min-height:188px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2);padding:8px;display:flex;flex-direction:column;gap:7px}
+.tt-day.today{border-color:var(--mint-strong);box-shadow:0 0 0 1px var(--mint-focus)}
+.tt-day header{display:flex;align-items:center;justify-content:space-between;padding-bottom:6px;border-bottom:1px solid var(--border)}
+.tt-day header .tt-weekday{color:var(--muted);font-size:12px}.tt-day header strong{font-size:14px}
+.tt-day.today header strong{color:var(--mint)}
+.tt-day-events{display:flex;flex-direction:column;gap:6px;flex:1}
+.tt-day-empty{color:var(--muted);font-size:12px;text-align:center;padding:20px 0;opacity:.65}
+.tt-event{border-left:4px solid var(--mint);border-radius:8px;padding:6px 7px;background:var(--glass-bg);border-top:1px solid var(--glass-border);border-right:1px solid var(--glass-border);border-bottom:1px solid var(--glass-border)}
+.tt-event.tt-event-course{border-left-color:var(--blue)}.tt-event.tt-event-task{border-left-color:var(--yellow)}.tt-event.tt-event-deadline{border-left-color:var(--red)}.tt-event.tt-event-break{border-left-color:var(--muted)}
+.tt-event-time{font-size:11px;font-weight:700;color:var(--mint);font-variant-numeric:tabular-nums}
+.tt-event-title{font-size:13px;font-weight:600;line-height:1.45;word-break:break-word}
+.tt-event-meta{font-size:11px;color:var(--muted);margin-top:2px;word-break:break-word}
+.timetable-legacy-note{font-size:12px;color:var(--muted);margin-bottom:6px}
 </style>
 <style>
 #aiSend{min-width:90px;min-height:40px;padding:8px 18px!important;border:0!important;border-radius:999px!important;background:linear-gradient(135deg,var(--mint),var(--mint-strong))!important;color:var(--primary-text)!important;font-weight:800;letter-spacing:.06em;box-shadow:0 4px 14px rgba(46,184,134,.24);transition:transform .15s ease,filter .15s ease,opacity .15s ease}
@@ -1018,10 +1038,10 @@ body.essay-compose-open #sharedEssayComposer{position:fixed;inset:0;z-index:1000
   <div class="panel-inner">
     <div class="form-card">
       <div class="video-section-title">上传时间表 / 课表</div>
-      <div class="hint">支持 JPG、PNG、GIF、WebP 图片，或 TXT、MD、CSV、TSV、ICS 文本文件。AI 会先识别你的课表，再结合待办里的截止日期，按接下来的 7 天排出可执行时间表。其他格式可以截图或把内容粘贴到下面。</div>
-      <div class="timetable-drop"><input type="file" id="timetableFile" accept="image/jpeg,image/png,image/gif,image/webp,.txt,.md,.csv,.tsv,.ics,text/plain,text/csv,text/calendar"><span class="hint" id="timetableSourceName">尚未选择时间表</span></div>
+      <div class="hint">支持 PDF、JPG、PNG、GIF、WebP 图片，或 TXT、MD、CSV、TSV、ICS 文本文件。PDF 会先在浏览器本地提取文字；扫描版 PDF 没有文字时自动按页转图片交给 AI 视觉识别。AI 会识别课表并结合待办里的截止日期，按接下来 7 天排成日历。其他格式可以截图或把内容粘贴到下面。</div>
+      <div class="timetable-drop"><input type="file" id="timetableFile" accept="application/pdf,.pdf,image/jpeg,image/png,image/gif,image/webp,.txt,.md,.csv,.tsv,.ics,text/plain,text/csv,text/calendar"><span class="hint" id="timetableSourceName">尚未选择时间表</span></div>
       <img id="timetableImagePreview" class="timetable-preview" alt="上传的时间表预览" hidden>
-      <textarea id="timetableText" rows="5" maxlength="30000" placeholder="也可以直接粘贴课表文字、课程时间或 ICS 内容…"></textarea>
+      <textarea id="timetableText" rows="5" maxlength="60000" placeholder="也可以直接粘贴课表文字、课程时间或 ICS 内容…"></textarea>
       <div class="timetable-actions"><button type="button" class="primary" id="timetableGenerate">AI 结合日历生成时间表</button><button type="button" id="timetableClearInput">清除已选</button></div>
     </div>
     <div class="form-card">
@@ -1210,7 +1230,7 @@ body.essay-compose-open #sharedEssayComposer{position:fixed;inset:0;z-index:1000
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2026-12-29 · 21:10 (v84)</div>
+      <div>№ 2026-12-29 · 21:17 (v85)</div>
     </div>
   </div>
 </section>
@@ -1437,7 +1457,30 @@ function normalizePomodoroState(p){
   return{work,break:rest,phase,remaining:Math.max(0,Math.min(total,Math.round(Number(p.remaining)))||0)||total,rounds:Math.max(0,Math.round(Number(p.rounds)||0)),running:false};
 }
 function normalizeTimetableState(t){
-  t=t||{};return{text:String(t.text||'').slice(0,100000),sourceName:String(t.sourceName||'').slice(0,200),updatedAt:Number(t.updatedAt)||0};
+  t=t||{};var events=(Array.isArray(t.events)?t.events:[]).map(normalizeTimetableEvent).filter(Boolean).slice(0,300);
+  return{text:String(t.text||'').slice(0,120000),sourceName:String(t.sourceName||'').slice(0,200),updatedAt:Number(t.updatedAt)||0,title:String(t.title||'').slice(0,120),rangeStart:ttDateString(t.rangeStart),events:events};
+}
+function ttDateString(v){
+  var s=String(v||'').trim(),m=/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})/.exec(s);if(!m)return '';
+  var y=Number(m[1]),mo=Number(m[2]),d=Number(m[3]);if(y<2000||y>2200||mo<1||mo>12||d<1||d>31)return '';
+  return y+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+}
+function ttTimeString(v){
+  var m=/^(\d{1,2})[:：](\d{2})/.exec(String(v||'').trim());if(!m)return '';
+  var h=Number(m[1]),mi=Number(m[2]);if(h>23||mi>59)return '';return String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0');
+}
+function normalizeTimetableEvent(e,index){
+  e=e||{};var date=ttDateString(e.date||e.day||e.dateTime),start=ttTimeString(e.start||e.startTime||e.from),end=ttTimeString(e.end||e.endTime||e.to),title=String(e.title||e.name||e.task||e.summary||'').trim().slice(0,160);
+  if(!date||!start||!title)return null;var category=['course','task','deadline','break','other'].indexOf(e.category)>=0?e.category:'other';
+  return{id:String(e.id||('tt-'+(index+1))),date:date,start:start,end:end&&end>=start?end:start,title:title,category:category,location:String(e.location||e.place||'').trim().slice(0,120),note:String(e.note||e.notes||e.description||'').trim().slice(0,300)};
+}
+function ttWeekday(dateStr){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr);if(!m)return '';var d=new Date(Number(m[1]),Number(m[2])-1,Number(m[3]));return '日一二三四五六'[d.getDay()]}
+function ttAddDays(dateStr,days){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr);if(!m)return dateStr;var d=new Date(Number(m[1]),Number(m[2])-1,Number(m[3])+days);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function ttEventsText(events,title){
+  var sorted=(events||[]).slice().sort(function(a,b){return (a.date+a.start).localeCompare(b.date+b.start)}),last='',lines=[];
+  if(title)lines.push(title);
+  sorted.forEach(function(e){if(e.date!==last){last=e.date;lines.push('',e.date+' 周'+ttWeekday(e.date))}var range=e.end&&e.end!==e.start?e.start+'–'+e.end:e.start;lines.push('  '+range+'  '+e.title+(e.location?' · '+e.location:''))});
+  return lines.join('\n').trim();
 }
 function normalizeOrder(arr){
   const valid=new Set(DEFAULT_ORDER),out=[];
@@ -4137,13 +4180,74 @@ function initPomodoroUI(){
 
 /* ================= 时间表 ================= */
 let timetablePending=null;
+let timetablePdfPromise=null;
+function loadTimetablePdfLib(){
+  if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);
+  if(timetablePdfPromise)return timetablePdfPromise;
+  const base='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/';
+  timetablePdfPromise=new Promise(function(resolve,reject){
+    const s=document.createElement('script');s.src=base+'build/pdf.min.js';s.async=true;
+    s.onload=async function(){try{if(!window.pdfjsLib)throw new Error('PDF 组件初始化失败');const wr=await fetch(base+'build/pdf.worker.min.js');if(!wr.ok)throw new Error('PDF 解析组件加载失败');const blob=await wr.blob();window.pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(blob);resolve(window.pdfjsLib)}catch(e){reject(e)}};
+    s.onerror=function(){reject(new Error('PDF 解析组件加载失败，请检查网络后重试'))};
+    document.head.appendChild(s);
+  }).catch(function(e){timetablePdfPromise=null;throw e});
+  return timetablePdfPromise;
+}
+function timetablePdfLines(content){
+  const rows=[];(content&&content.items||[]).forEach(function(it){
+    if(!it||typeof it.str!=='string'||!it.str.trim())return;const y=Math.round(((it.transform&&it.transform[5])||0)*2)/2,x=(it.transform&&it.transform[4])||0,str=it.str.trim();
+    let row=rows.find(function(r){return Math.abs(r.y-y)<=2});if(!row){row={y:y,parts:[]};rows.push(row)}row.parts.push({x:x,s:str});
+  });
+  return rows.sort(function(a,b){return b.y-a.y}).map(function(r){return r.parts.sort(function(a,b){return a.x-b.x}).map(function(p){return p.s}).join(' ')}).join('\n');
+}
+async function readTimetablePdf(file){
+  const pdfjs=await loadTimetablePdfLib(),buf=await file.arrayBuffer(),doc=await pdfjs.getDocument({data:new Uint8Array(buf),disableAutoFetch:true}).promise,pageCount=doc.numPages;
+  if(pageCount>20){try{doc.destroy()}catch(e){}throw new Error('PDF 页数过多（最多 20 页），请拆分后再上传')}
+  try{
+    const pages=[];for(let i=1;i<=pageCount;i++){const page=await doc.getPage(i),content=await page.getTextContent(),text=timetablePdfLines(content).trim();if(text)pages.push(text);try{page.cleanup()}catch(e){}}
+    const allText=pages.join('\n\n').trim();
+    if(allText.length>=30)return{kind:'text',name:file.name,text:allText.slice(0,60000),pages:pageCount};
+    const maxPages=Math.min(pageCount,6),images=[];
+    for(let i=1;i<=maxPages;i++){
+      const page=await doc.getPage(i),baseViewport=page.getViewport({scale:1}),scale=Math.min(1.5,1800/Math.max(baseViewport.width,baseViewport.height)),viewport=page.getViewport({scale:scale});
+      const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(viewport.width));canvas.height=Math.max(1,Math.round(viewport.height));const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+      await page.render({canvasContext:ctx,viewport:viewport}).promise;images.push(canvas.toDataURL('image/jpeg',0.86));try{page.cleanup()}catch(e){}
+    }
+    if(!images.length)throw new Error('PDF 中没有可识别的页面');return{kind:'pdf_images',name:file.name,images:images,pages:pageCount,truncated:pageCount>maxPages};
+  }finally{try{doc.destroy()}catch(e){}}
+}
+function parseTimetableReply(raw,rangeStart){
+  let s=String(raw||'').trim(),obj=null;try{obj=JSON.parse(s)}catch(e){}
+  if(!obj){const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a>=0&&b>a){try{obj=JSON.parse(s.slice(a,b+1))}catch(e){}}}
+  if(!obj||!Array.isArray(obj.events))return null;
+  const events=obj.events.map(normalizeTimetableEvent).filter(Boolean).sort(function(a,b){return (a.date+a.start).localeCompare(b.date+b.start)});
+  if(!events.length)return null;return{title:String(obj.title||'我的时间表').trim().slice(0,80),events:events,rangeStart:rangeStart};
+}
+function renderTimetableCalendar(st){
+  const events=(st.events||[]).slice().sort(function(a,b){return (a.date+a.start).localeCompare(b.date+b.start)}),now=new Date(),pad=n=>String(n).padStart(2,'0'),today=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate());
+  let start=ttDateString(st.rangeStart)||events[0].date||today,days=[];for(let i=0;i<7;i++)days.push(ttAddDays(start,i));
+  if(!events.some(function(e){return days.indexOf(e.date)>=0})){start=events[0].date;days=[];for(let i=0;i<7;i++)days.push(ttAddDays(start,i))}
+  const labels={course:'课程',task:'待办',deadline:'截止',break:'休息',other:'其他'};
+  let h='<div class="tt-calendar"><div class="tt-calendar-head"><div><strong>'+esc(st.title||'我的时间表')+'</strong> <span class="hint">'+esc(start)+' 起 7 天 · '+events.length+' 项安排</span></div><div class="tt-legend"><span class="lg-course"><i></i>课程</span><span class="lg-task"><i></i>待办</span><span class="lg-deadline"><i></i>截止</span><span><i></i>其他</span></div></div><div class="tt-week">';
+  days.forEach(function(ds){
+    const de=events.filter(function(e){return e.date===ds}),d=new Date(Number(ds.slice(0,4)),Number(ds.slice(5,7))-1,Number(ds.slice(8,10)));
+    h+='<section class="tt-day'+(ds===today?' today':'')+'"><header><span class="tt-weekday">周'+ttWeekday(ds)+'</span><strong>'+(d.getMonth()+1)+'/'+d.getDate()+'</strong></header><div class="tt-day-events">';
+    if(!de.length)h+='<div class="tt-day-empty">暂无安排</div>';else de.forEach(function(e){
+      const cat=labels[e.category]?e.category:'other',range=e.end&&e.end!==e.start?e.start+'–'+e.end:e.start,meta=[e.location,e.note].filter(Boolean).join(' · ');
+      h+='<article class="tt-event tt-event-'+cat+'"><div class="tt-event-time">'+esc(range)+'</div><div class="tt-event-title">'+esc(e.title)+'</div>'+(meta?'<div class="tt-event-meta">'+esc(meta)+'</div>':'')+'</article>';
+    });
+    h+='</div></section>';
+  });
+  return h+'</div></div>';
+}
 function timetableUpdateSourceLabel(){
   const el=document.getElementById('timetableSourceName');if(!el)return;
   el.textContent=timetablePending?('已选择：'+timetablePending.name):(timetableState.sourceName?'上次来源：'+timetableState.sourceName:'尚未选择时间表');
 }
 function renderTimetable(){
   const out=document.getElementById('timetableResult'),meta=document.getElementById('timetableMeta');if(!out)return;
-  out.textContent=timetableState.text||'还没有生成时间表。';
+  if(timetableState.events&&timetableState.events.length){out.classList.add('is-calendar');out.innerHTML=renderTimetableCalendar(timetableState)}
+  else{out.classList.remove('is-calendar');out.textContent=timetableState.text?('（旧版文本格式，重新用 AI 生成后会显示为日历）\n'+timetableState.text):'还没有生成时间表。'}
   if(meta)meta.textContent=timetableState.updatedAt?('生成于 '+formatTime(timetableState.updatedAt)):'';
   timetableUpdateSourceLabel();
 }
@@ -4153,14 +4257,21 @@ function initTimetableUI(){
   function setStatus(msg,kind){if(status){status.textContent=msg||'';status.className='hint'+(kind?' '+kind:'')} }
   file.addEventListener('change',async function(e){
     const f=(e.target.files||[])[0];if(!f)return;
-    const name=f.name||'时间表',isImage=/^image\/(jpeg|png|gif|webp)$/i.test(f.type)||/\.(jpe?g|png|gif|webp)$/i.test(name);
+    const name=f.name||'时间表',isImage=/^image\/(jpeg|png|gif|webp)$/i.test(f.type)||/\.(jpe?g|png|gif|webp)$/i.test(name),isPdf=f.type==='application/pdf'||/\.pdf$/i.test(name);
     try{
-      if(isImage){
+      if(isPdf){
+        if(f.size>30*1024*1024)throw new Error('PDF 不能超过 30MB');
+        setStatus('正在读取 PDF，首次使用会加载解析组件…','');
+        preview.hidden=true;preview.removeAttribute('src');
+        const pdf=await readTimetablePdf(f);
+        if(pdf.kind==='text'){timetablePending={kind:'text',name:name,fromPdf:true};if(text)text.value=pdf.text;preview.hidden=true;setStatus('已从 PDF 提取文字（共 '+pdf.pages+' 页），请检查后点下方生成','good')}
+        else{timetablePending={kind:'pdf_images',name:name,images:pdf.images};if(text)text.value='';preview.src=pdf.images[0];preview.hidden=false;setStatus('扫描版 PDF：已渲染 '+pdf.images.length+' 页'+(pdf.truncated?'（仅前 6 页）':'')+'，AI 将用视觉识别后生成日历','good')}
+      }else if(isImage){
         if(f.size>20*1024*1024)throw new Error('图片不能超过 20MB');
         const dataUrl=await compressImageFile(f,1600,0.86);timetablePending={kind:'image',dataUrl,name};preview.src=dataUrl;preview.hidden=false;if(text)text.value='';setStatus('已选择图片，点下方按钮让 AI 识别并排期','good');
       }else{
-        if(!/\.(txt|md|csv|tsv|ics)$/i.test(name)&&!/^text\//i.test(f.type||''))throw new Error('暂支持图片或 TXT / MD / CSV / TSV / ICS 文本文件；其他格式请截图或粘贴文字');
-        if(f.size>500*1024)throw new Error('文本时间表太大，请截取到 500KB 以内');const txt=await f.text();if(!txt.trim())throw new Error('文件内容为空');timetablePending={kind:'text',name};if(text)text.value=txt.slice(0,30000);preview.hidden=true;preview.removeAttribute('src');setStatus('已读取文本时间表，可以生成','good');
+        if(!/\.(txt|md|csv|tsv|ics)$/i.test(name)&&!/^text\//i.test(f.type||''))throw new Error('支持 PDF、图片或 TXT / MD / CSV / TSV / ICS 文本文件；其他格式请截图或粘贴文字');
+        if(f.size>500*1024)throw new Error('文本时间表太大，请截取到 500KB 以内');const txt=await f.text();if(!txt.trim())throw new Error('文件内容为空');timetablePending={kind:'text',name};if(text)text.value=txt.slice(0,60000);preview.hidden=true;preview.removeAttribute('src');setStatus('已读取文本时间表，可以生成','good');
       }
       timetableUpdateSourceLabel();e.target.value='';
     }catch(err){setStatus('读取时间表失败：'+err.message,'bad');showTopNotice('读取时间表失败：'+err.message,'error')}
@@ -4169,19 +4280,35 @@ function initTimetableUI(){
     if(!isAiAllowed()){const msg=allAiBlocked?'管理员已禁止所有用户使用 AI 助手。':(isAiBlockedForViewer()?'当前账号已被禁止使用 AI 助手。':'请先登录邮箱账号后使用时间表 AI。');setStatus(msg,'bad');showTopNotice(msg,'warn');return}
     const textValue=text?text.value.trim():'',pending=timetablePending;
     if(!pending&&!textValue){showTopNotice('请先上传时间表图片/文本文件，或粘贴时间表内容','warn');return}
-    const now=new Date(),pad=n=>String(n).padStart(2,'0'),today=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate()),week='日一二三四五六'[now.getDay()];
+    const now=new Date(),pad=n=>String(n).padStart(2,'0'),today=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate()),week='日一二三四五六'[now.getDay()],nextDays=[];for(let i=0;i<7;i++)nextDays.push(ttAddDays(today,i));
     const due=todos.filter(t=>t&&t.text).sort((a,b)=>String(a.due||'9999').localeCompare(String(b.due||'9999'))).map(t=>'- '+(t.done?'[已完成] ':'')+(t.due?'截止 '+t.due:'未定日期')+'：'+String(t.text).slice(0,160)).join('\n')||'（待办里暂时没有日程或截止日期）';
-    const prompt='现在是本地时间 '+today+'（星期'+week+'）。请根据用户上传的时间表/课表，并结合下面“待办日历”里的截止日期，为用户制作接下来 7 天的可执行时间表。\n规则：1. 先准确识别上传内容中的固定课程、日期或时间段，不要虚构未出现的课程/考试；2. 保留固定时段，把待办安排进空档并尽量早于截止时间，优先安排即将到期和未完成的；3. 每天分时段列出具体事项，留出休息与缓冲，不要排得过满；4. 若信息不足或存在冲突，明确标注假设并给备选安排；5. 只输出中文时间表，按日期分段，每行一个时间段与事项，不要输出解释过程。\n\n待办日历：\n'+due;
+    const dateList=nextDays.map(function(d){return d+' 周'+ttWeekday(d)}).join('、');
+    const prompt='现在是本地时间 '+today+'（周'+week+'）。请根据用户上传的时间表/课表，并结合下面“待办日历”里的截止日期，为用户制作接下来 7 天的日历安排。目标日期只能是：'+dateList+'。\n规则：1. 先准确识别上传内容中的固定课程、日期或时间段，周课表请正确映射到这 7 天的实际日期，不要虚构未出现的课程/考试；2. 保留固定课程，把待办安排进空档并尽量早于截止时间，优先安排即将到期和未完成的；3. 每天留出休息与缓冲，不要排得过满；4. 信息不足或存在冲突时可使用其他/休息事件备注说明，不要输出猜测成事实；5. 每个事件必须含 date=YYYY-MM-DD、start/end=24小时制 HH:MM、title；category 只能是 course、task、deadline、break、other，可选 location、note；6. 最多 70 个事件，按时间排序。\n必须只返回一个合法 JSON 对象，不要 Markdown 代码块，不要解释文字。格式：{"title":"简短日历标题","events":[{"date":"YYYY-MM-DD","start":"HH:MM","end":"HH:MM","title":"事项名称","category":"course","location":"可选地点","note":"可选备注"}]}\n\n待办日历：\n'+due;
     let userContent;
-    if(pending&&pending.kind==='image')userContent=[{type:'text',text:prompt+'\n\n下面是用户上传的时间表图片，请先识别图片，再据此排期。'},{type:'image_url',image_url:{url:pending.dataUrl,detail:'high'}}];
-    else{const sourceText=pending&&pending.kind==='text'?textValue:textValue;userContent=prompt+'\n\n用户提供的时间表内容：\n'+sourceText.slice(0,30000)}
+    if(pending&&pending.kind==='image')userContent=[{type:'text',text:prompt+'\n\n下面是用户上传的时间表图片，请先识别图片，再据此排日历。'},{type:'image_url',image_url:{url:pending.dataUrl,detail:'high'}}];
+    else if(pending&&pending.kind==='pdf_images')userContent=[{type:'text',text:prompt+'\n\n下面是用户上传的扫描版 PDF 时间表（共 '+pending.pages+' 页，已转成图片，最多识别前 6 页），请逐页识别后据此排日历。'}].concat(pending.images.map(function(src){return{type:'image_url',image_url:{url:src,detail:'high'}}}));
+    else{userContent=prompt+'\n\n用户提供的时间表内容：\n'+textValue.slice(0,60000)}
     go.disabled=true;setStatus('AI 正在识别时间表并结合日历排期…','');
     try{
-      const data=await aiFetchCompletion({model:'deepseek-flash',messages:[{role:'system',content:'你是严谨的时间规划助手，只依据用户上传的时间表和待办日历排期。'},{role:'user',content:userContent}],max_tokens:4096,stream:false});
-      let reply=data&&data.choices&&data.choices[0]&&data.choices[0].message?data.choices[0].message.content:'';
-      if(Array.isArray(reply))reply=reply.map(x=>x&&x.text?x.text:'').join('');
-      if(!String(reply).trim())throw new Error('AI 没有返回可用时间表');
-      timetableState=normalizeTimetableState({text:String(reply).trim(),sourceName:pending?pending.name:(timetableState.sourceName||'粘贴的时间表'),updatedAt:Date.now()});requestSave();renderTimetable();setStatus('时间表已生成并保存','good');showTopNotice('AI 时间表已生成','ok');
+      const baseMessages=[{role:'system',content:'你是严谨的时间规划助手，只依据用户上传的时间表和待办日历排期。只输出约定结构的合法 JSON。'},{role:'user',content:userContent}];
+      const replyOf=function(d){const m=d&&d.choices&&d.choices[0]&&d.choices[0].message;let c=m&&m.content||'';if(Array.isArray(c))c=c.map(function(x){return x&&x.text?x.text:''}).join('');return String(c).trim()};
+      const data=await aiFetchCompletion({model:'deepseek-flash',messages:baseMessages,max_tokens:4096,stream:false});
+      let reply=replyOf(data);if(!reply)throw new Error('AI 没有返回可用时间表');
+      let parsed=parseTimetableReply(reply,today);
+      if(!parsed){
+        try{
+          const fixData=await aiFetchCompletion({model:'deepseek-flash',messages:baseMessages.concat([{role:'assistant',content:reply.slice(0,12000)},{role:'user',content:'上面的回复无法按原定日历 JSON 解析。请只输出符合原格式的合法 JSON 对象，不要解释。'}]),max_tokens:4096,stream:false});
+          parsed=parseTimetableReply(replyOf(fixData),today);
+        }catch(fixErr){console.warn('timetable JSON repair failed',fixErr&&fixErr.message||fixErr)}
+      }
+      const sourceName=pending?pending.name:(timetableState.sourceName||'粘贴的时间表');
+      if(parsed){
+        timetableState=normalizeTimetableState({text:ttEventsText(parsed.events,parsed.title),sourceName:sourceName,updatedAt:Date.now(),title:parsed.title,rangeStart:today,events:parsed.events});
+        requestSave();renderTimetable();setStatus('日历已生成并保存','good');showTopNotice('AI 日历时间表已生成','ok');
+      }else{
+        timetableState=normalizeTimetableState({text:reply,sourceName:sourceName,updatedAt:Date.now(),title:'我的时间表',rangeStart:today,events:[]});
+        requestSave();renderTimetable();setStatus('AI 未返回可解析的日历 JSON，已保留文本；请重试生成','bad');showTopNotice('AI 返回格式异常，已保留文本，请重试生成日历','warn');
+      }
     }catch(err){setStatus('生成失败：'+err.message,'bad');showTopNotice('生成时间表失败：'+err.message,'error')}
     finally{go.disabled=false}
   });
