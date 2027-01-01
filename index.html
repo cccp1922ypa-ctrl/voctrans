@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0f1714">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-osoka-note-inline-v28' 'unsafe-eval' https://cdn.jsdelivr.net https://api.bilibili.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-src 'self' https: about: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self' blob:">
-<meta name="app-version" content="2026-12-29-v88">
+<meta name="app-version" content="2027-01-01-v89">
 <link rel="icon" type="image/png" href="icon.png?v=29">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=29">
 <title>Осока的笔记本</title>
@@ -208,6 +208,17 @@ td input[type="text"]:focus{background:var(--mint-focus);border-radius:4px}
 .composer-file-thumb .file-glyph{font-size:22px;flex:0 0 auto}
 .composer-file-thumb .file-label{min-width:0;font-size:12px;line-height:1.45;word-break:break-all}
 .composer-file-thumb .file-label small{display:block;color:var(--muted);font-size:10px}
+.composer-draft-item{display:flex;flex-direction:column;gap:4px;flex:0 0 auto;max-width:100%;align-items:stretch}
+.composer-draft-item.media-file{width:230px;max-width:100%}
+.composer-draft-item.media-file .composer-file-thumb{width:100%!important}
+.composer-order-row{display:flex;align-items:center;gap:4px;min-height:26px}
+.composer-order-row button{padding:1px 8px;min-width:30px;height:24px;font-size:12px;line-height:1;border-radius:6px}
+.composer-order-row button[disabled]{opacity:.35;cursor:default}
+.composer-drag-handle{flex:1;display:flex;align-items:center;justify-content:center;height:24px;border-radius:6px;border:1px dashed var(--border);background:var(--surface-2);color:var(--muted);font-size:13px;line-height:1;cursor:grab;user-select:none;-webkit-user-select:none;letter-spacing:1px}
+.composer-drag-handle:active{cursor:grabbing}
+.composer-draft-item.dragging{opacity:.45}
+.composer-draft-item.drag-target .composer-thumb{outline:2px dashed var(--mint);outline-offset:2px}
+.composer-sort-hint{margin-top:5px;font-size:11px;line-height:1.5}
 .essay-thumb,.composer-thumb{position:relative;width:96px;height:96px;border-radius:8px;overflow:hidden;border:1px solid var(--border);background:var(--surface-2)}
 .essay-thumb img,.composer-thumb img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}
 .composer-thumb button{position:absolute;top:4px;right:4px;padding:2px 6px;font-size:11px;background:rgba(15,23,20,.85)}
@@ -748,6 +759,7 @@ body.essay-compose-open #sharedEssayComposer{position:fixed;inset:0;z-index:1000
         <div class="form-row"><input type="text" id="sharedEssayTitle" maxlength="200" placeholder="标题（可选）"></div>
         <div class="form-row"><textarea id="sharedEssayBody" maxlength="20000" placeholder="写点什么……默认公开给所有访客，也可以设为仅自己可见。"></textarea></div>
         <div class="composer-images" id="sharedEssayMediaPreview"></div>
+        <div class="hint composer-sort-hint" id="sharedEssaySortHint" hidden>拖动附件下方的 ⋮⋮ 手柄，或点击 ← / →，即可调整附件顺序。</div>
         <div class="form-row">
           <button type="button" id="sharedEssayPickMedia">＋ 添加图片 / GIF / 视频 / 文件</button>
           <input type="file" id="sharedEssayMediaInput" multiple hidden>
@@ -1260,7 +1272,7 @@ body.essay-compose-open #sharedEssayComposer{position:fixed;inset:0;z-index:1000
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2026-12-29 · 22:08 (v88)</div>
+      <div>№ 2027-01-01 · 19:59 (v89)</div>
     </div>
   </div>
 </section>
@@ -4425,11 +4437,11 @@ window.addEventListener('focus',()=>syncTick());
   var activeAuthUid='',currentUserId='',currentProfile=null,memberLoadSeq=0,memberSaving=false,memberPending=false,memberLoaded=false;
   var avatarImg=$('memberAvatar'),avatarPick=$('memberAvatarPick'),avatarClear=$('memberAvatarClear'),avatarInput=$('memberAvatarInput'),memberUsername=$('memberUsername'),memberOid=$('memberOid'),memberPassword=$('memberPassword'),memberWebsite=$('memberWebsite'),memberSaveBtn=$('memberSaveBtn'),memberSaveMsg=$('memberSaveMsg'),memberWsStatus=$('memberWorkspaceStatus');
   var sharedEssaysWrap=$('sharedEssaysWrap'),sharedEssayComposer=$('sharedEssayComposer'),sharedEssayTitle=$('sharedEssayTitle'),sharedEssayBody=$('sharedEssayBody'),sharedEssayPrivate=$('sharedEssayPrivate'),sharedEssayEditHint=$('sharedEssayEditHint'),sharedEssayCancel=$('sharedEssayCancel'),sharedEssaySave=$('sharedEssaySave'),sharedEssayComposerMsg=$('sharedEssayComposerMsg'),sharedEssayStatus=$('sharedEssayStatus'),sharedEssayList=$('sharedEssayList');
-  var sharedEssayMediaPreview=$('sharedEssayMediaPreview'),sharedEssayMediaInput=$('sharedEssayMediaInput'),sharedEssayPickMedia=$('sharedEssayPickMedia'),sharedEssayComposerTitle=$('sharedEssayComposerTitle');
+  var sharedEssayMediaPreview=$('sharedEssayMediaPreview'),sharedEssayMediaInput=$('sharedEssayMediaInput'),sharedEssayPickMedia=$('sharedEssayPickMedia'),sharedEssayComposerTitle=$('sharedEssayComposerTitle'),sharedEssaySortHint=$('sharedEssaySortHint');
   var openEssayComposeBtn=$('openEssayComposeBtn'),sharedEssayComposeBack=$('sharedEssayComposeBack');
   var sharedEssayFeedPage=$('sharedEssayFeedPage'),sharedEssayManagePage=$('sharedEssayManagePage'),sharedEssayManageStatus=$('sharedEssayManageStatus'),sharedEssayManageList=$('sharedEssayManageList'),essayManageBtn=$('essayManageBtn'),essayManageBackBtn=$('essayManageBackBtn'),essayManageTitle=$('essayManageTitle'),essayFeedHint=$('essayFeedHint');
   var authorProfileModal=$('authorProfileModal'),authorProfileBody=$('authorProfileBody'),authorProfileClose=$('authorProfileClose');
-  var sharedEssays=[],managedEssays=[],publicMemberCards={},publicCardsLoadedAt=0,essayLikes={},essayComments={},commentDrafts={},currentAuthorProfile=null,essayPane='feed',editingSharedId=null,sharedSaving=false,sharedMedia=[],sharedFeedSig='',sharedManageSig='',sharedListSeq=0,sharedManageSeq=0,sharedRealtimeChannel=null,sharedRefreshTimer=null;
+  var sharedEssays=[],managedEssays=[],publicMemberCards={},publicCardsLoadedAt=0,essayLikes={},essayComments={},commentDrafts={},currentAuthorProfile=null,essayPane='feed',editingSharedId=null,sharedSaving=false,sharedMedia=[],sharedDraftDragIndex=null,sharedFeedSig='',sharedManageSig='',sharedListSeq=0,sharedManageSeq=0,sharedRealtimeChannel=null,sharedRefreshTimer=null;
   function setMemberWsStatus(text,kind){memberWsStatus.textContent=text||'';memberWsStatus.className='hint login-msg'+(kind?' '+kind:'')}
   function oidText(v){var n=Number(v);return Number.isFinite(n)&&n>0?String(Math.floor(n)).padStart(3,'0'):''}
   function defaultSite(){return 'https://cccp1922ypa-ctrl.github.io/voctrans/'}
@@ -4778,15 +4790,36 @@ window.addEventListener('focus',()=>syncTick());
     if(essayPane!=='compose')document.body.classList.remove('essay-compose-open');
     renderSharedMediaPreview();syncSharedComposerVisibility();
   }
+  function sharedDraftOrderHtml(i,total){
+    if(total<2)return '';
+    return '<div class="composer-order-row"><button type="button" data-shared-move="-1" aria-label="前移第 '+(i+1)+' 个附件" title="前移"'+(i===0?' disabled':'')+'>←</button><span class="composer-drag-handle" draggable="true" title="按住拖动调整附件顺序" aria-hidden="true">⋮⋮</span><button type="button" data-shared-move="1" aria-label="后移第 '+(i+1)+' 个附件" title="后移"'+(i===total-1?' disabled':'')+'>→</button></div>';
+  }
   function renderSharedMediaPreview(){
     if(!sharedEssayMediaPreview)return;
-    sharedEssayMediaPreview.innerHTML=sharedMedia.length?sharedMedia.map(function(item,i){
-      var m0=normalizeEssayMedia(item);
-      if(m0.type==='file')return '<div class="composer-thumb composer-file-thumb" data-shared-draft-file="'+i+'"><span class="file-glyph" aria-hidden="true">📎</span><span class="file-label">'+esc(m0.name||'未命名文件')+'<small>'+esc(formatBytes(Number(m0.size)||0))+(m0.mime?' · '+esc(m0.mime):'')+'</small></span><button type="button" data-shared-remove-media="'+i+'" aria-label="移除">✕</button></div>';
+    var total=sharedMedia.length;
+    sharedEssayMediaPreview.innerHTML=total?sharedMedia.map(function(item,i){
+      var m0=normalizeEssayMedia(item),order=sharedDraftOrderHtml(i,total);
+      if(m0.type==='file')return '<div class="composer-draft-item media-file" data-shared-draft-index="'+i+'"><div class="composer-thumb composer-file-thumb" data-shared-draft-file="'+i+'"><span class="file-glyph" aria-hidden="true">📎</span><span class="file-label">'+esc(m0.name||'未命名文件')+'<small>'+esc(formatBytes(Number(m0.size)||0))+(m0.mime?' · '+esc(m0.mime):'')+'</small></span><button type="button" data-shared-remove-media="'+i+'" aria-label="移除">✕</button></div>'+order+'</div>';
       var m=normalizeEssayMedia(item);var badge=m.type==='gif'?'<span class="media-badge">GIF</span>':(m.type==='video'?'<span class="media-badge">视频</span>':'');
       var inner=m.type==='video'?'<video src="'+esc(m.src)+'" muted playsinline webkit-playsinline preload="metadata"></video><span class="media-play">▶</span>':'<img loading="lazy" decoding="async" src="'+esc(m.src)+'" alt="'+(m.type==='gif'?'动图':'附图')+'">';
-      return '<div class="composer-thumb media-'+m.type+'" data-shared-draft-media="'+i+'">'+inner+badge+'<button type="button" data-shared-remove-media="'+i+'" aria-label="移除">✕</button></div>';
+      return '<div class="composer-draft-item media-'+m.type+'" data-shared-draft-index="'+i+'"><div class="composer-thumb media-'+m.type+'" data-shared-draft-media="'+i+'">'+inner+badge+'<button type="button" data-shared-remove-media="'+i+'" aria-label="移除">✕</button></div>'+order+'</div>';
     }).join(''):'';
+    if(sharedEssaySortHint)sharedEssaySortHint.hidden=total<2;
+  }
+  function moveSharedMediaDraft(from,to,after){
+    var n=sharedMedia.length;if(from<0||from>=n||to<0||to>=n||from===to)return false;
+    var target=sharedMedia[to],item=sharedMedia.splice(from,1)[0];var idx=sharedMedia.indexOf(target);
+    sharedMedia.splice(idx+(after?1:0),0,item);
+    renderSharedMediaPreview();return true;
+  }
+  function moveSharedMediaByIndex(i,delta){
+    var j=i+delta;if(!sharedMedia[i]||j<0||j>=sharedMedia.length)return;
+    var tmp=sharedMedia[i];sharedMedia[i]=sharedMedia[j];sharedMedia[j]=tmp;
+    renderSharedMediaPreview();
+    var row=sharedEssayMediaPreview&&sharedEssayMediaPreview.querySelector('[data-shared-draft-index="'+j+'"]');if(!row)return;
+    var btn=row.querySelector('button[data-shared-move="'+delta+'"]');
+    if(!btn||btn.disabled)btn=row.querySelector('button[data-shared-move="'+(-delta)+'"]');
+    if(btn&&!btn.disabled)btn.focus();
   }
   function updateEssayManageButton(){
     if(!essayManageBtn)return;
@@ -5045,9 +5078,43 @@ window.addEventListener('focus',()=>syncTick());
     renderSharedMediaPreview();
   });
   if(sharedEssayMediaPreview)sharedEssayMediaPreview.addEventListener('click',function(e){
+    var mv=e.target.closest('button[data-shared-move]');if(mv){var wrap=mv.closest('[data-shared-draft-index]');if(wrap)moveSharedMediaByIndex(Number(wrap.dataset.sharedDraftIndex),Number(mv.dataset.sharedMove));return}
     var rm=e.target.closest('button[data-shared-remove-media]');if(rm){sharedMedia.splice(Number(rm.dataset.sharedRemoveMedia),1);renderSharedMediaPreview();return}
     var media=e.target.closest('[data-shared-draft-media]');if(media){var m=normalizeEssayMedia(sharedMedia[Number(media.dataset.sharedDraftMedia)]);if(m.src)openLightbox(m.src,m.type)}
   });
+  function clearSharedDraftDragClasses(){
+    if(!sharedEssayMediaPreview)return;
+    Array.prototype.forEach.call(sharedEssayMediaPreview.querySelectorAll('.dragging,.drag-target'),function(el){el.classList.remove('dragging','drag-target')});
+  }
+  if(sharedEssayMediaPreview){
+    sharedEssayMediaPreview.addEventListener('dragstart',function(e){
+      if(!e.target.closest||!e.target.closest('.composer-drag-handle')){e.preventDefault();return}
+      var item=e.target.closest('[data-shared-draft-index]');if(!item){e.preventDefault();return}
+      sharedDraftDragIndex=Number(item.dataset.sharedDraftIndex);
+      if(e.dataTransfer){e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',String(sharedDraftDragIndex))}catch(err){}}
+      clearSharedDraftDragClasses();item.classList.add('dragging');
+    });
+    sharedEssayMediaPreview.addEventListener('dragover',function(e){
+      if(sharedDraftDragIndex===null)return;
+      var item=e.target.closest&&e.target.closest('[data-shared-draft-index]');if(!item)return;
+      e.preventDefault();if(e.dataTransfer)e.dataTransfer.dropEffect='move';
+      var prev=sharedEssayMediaPreview.querySelector('.drag-target');if(prev&&prev!==item)prev.classList.remove('drag-target');
+      item.classList.add('drag-target');
+    });
+    sharedEssayMediaPreview.addEventListener('dragleave',function(e){
+      var item=e.target.closest&&e.target.closest('[data-shared-draft-index]');
+      if(item&&!item.contains(e.relatedTarget))item.classList.remove('drag-target');
+    });
+    sharedEssayMediaPreview.addEventListener('drop',function(e){
+      if(sharedDraftDragIndex===null)return;
+      var item=e.target.closest&&e.target.closest('[data-shared-draft-index]');if(!item)return;
+      e.preventDefault();
+      var from=sharedDraftDragIndex,to=Number(item.dataset.sharedDraftIndex),rect=item.getBoundingClientRect();
+      var after=e.clientX>=rect.left+rect.width/2;
+      sharedDraftDragIndex=null;clearSharedDraftDragClasses();moveSharedMediaDraft(from,to,after);
+    });
+    sharedEssayMediaPreview.addEventListener('dragend',function(){sharedDraftDragIndex=null;clearSharedDraftDragClasses()});
+  }
   if(essayManageBtn)essayManageBtn.addEventListener('click',function(){setEssayPane('manage')});
   if(openEssayComposeBtn)openEssayComposeBtn.addEventListener('click',function(){setEssayPane('compose')});
   if(sharedEssayComposeBack)sharedEssayComposeBack.addEventListener('click',function(){setEssayPane('feed')});
