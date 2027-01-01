@@ -1,99 +1,91 @@
 {
   "schema": 2,
-  "date": "2026-12-31",
+  "date": "2027-01-01",
   "schedule": "13:30 Asia/Shanghai",
-  "updatedAt": "2026-12-31T21:20:16+08:00",
+  "updatedAt": "2027-01-01T21:51:53+08:00",
   "source": "新华网、中国新闻网（官方公开渠道）",
   "selection": "10 个栏目，每栏目最多 10 条；多来源轮换并按标题重要性启发式排序，已按链接和标题去重。",
   "note": "项目仅链接并标题摘录官方公开报道，版权归原作者及来源媒体所有。",
   "items": [
     {
-      "title": "国务院任免国家工作人员（12月30日）",
-      "url": "https://news.cn/20261230/117e9bbedb4f45938f0d421f4eb03d38/c.html",
+      "title": "全国已建成覆盖城乡的老年助餐点超8万个——助老食堂里三笔民生账",
+      "url": "https://news.cn/politics/20261231/5603ebc3ec2e4f98a5ade360d4edc9ba/c.html",
       "category": "politics",
       "categoryName": "政治",
       "source": "新华网",
-      "publishedAt": "2026-12-30"
+      "publishedAt": "2026-12-31"
     },
     {
-      "title": "十四届全国人大常委会举行第七十九次委员长会议 决定将金融法草案等交付常委会会议表决 赵乐际主持会议",
-      "url": "https://chinanews.com.cn/gn/2026/12-31/10758104.shtml",
+      "title": "港澳各界热议习近平主席新年贺词：把握国家发展机遇，推动长期繁荣稳定",
+      "url": "https://chinanews.com.cn/gn/2027/01-01/10758614.shtml",
       "category": "politics",
       "categoryName": "政治",
       "source": "中国新闻网",
-      "publishedAt": "2026-12-31 18:34"
+      "publishedAt": "2027-01-01 18:49"
     },
     {
-      "title": "国家能源局：力争到2030年全国抽水蓄能装机规模达到1.6亿千瓦左右",
-      "url": "https://news.cn/politics/20261230/8c82ece60f2744c497245afe3c577170/c.html",
+      "title": "天安门广场举行元旦升旗仪式",
+      "url": "https://news.cn/photo/20270101/0f808bf23aa94bafafdf439d9678ba1b/c.html",
       "category": "politics",
       "categoryName": "政治",
       "source": "新华网",
-      "publishedAt": "2026-12-30"
+      "publishedAt": "2027-01-01"
     },
     {
-      "title": "十四届全国人大常委会第二十六次会议在京闭幕",
-      "url": "https://chinanews.com.cn/gn/2026/12-31/10758110.shtml",
+      "title": "全球媒体聚焦丨外媒关注习近平主席新年贺词：展现经济韧性与科技自信",
+      "url": "https://chinanews.com.cn/gn/2027/01-01/10758467.shtml",
       "category": "politics",
       "categoryName": "政治",
       "source": "中国新闻网",
-      "publishedAt": "2026-12-31 19:46"
+      "publishedAt": "2027-01-01 17:43"
     },
     {
-      "title": "受权发布丨中华人民共和国反间谍法实施条例",
-      "url": "https://news.cn/politics/20261230/9acbff0b20f9464098f3694f47556f42/c.html",
+      "title": "和新华语典一起“典”亮2027",
+      "url": "https://news.cn/talking/20261231/bf377c8087c840a8865c273e5369bdeb/c.html",
       "category": "politics",
       "categoryName": "政治",
       "source": "新华网",
-      "publishedAt": "2026-12-30"
+      "publishedAt": "2026-12-31"
     },
     {
-      "title": "受权发布丨习近平：在全国政协新年茶话会上的讲话",
-      "url": "https://chinanews.com.cn/gn/2026/12-31/10758062.shtml",
+      "title": "海外人士关注习近平新年贺词：展现中国经济持续增长 向世界传递信心",
+      "url": "https://chinanews.com.cn/gn/2027/01-01/10758615.shtml",
       "category": "politics",
       "categoryName": "政治",
       "source": "中国新闻网",
-      "publishedAt": "2026-12-31 17:51"
+      "publishedAt": "2027-01-01 19:00"
     },
     {
-      "title": "源头防范“幽灵店铺” 平台经济首个强制性国标发布",
-      "url": "https://news.cn/politics/20261230/8344efdb651f401ba702b5eb68a1a1ab/c.html",
+      "title": "回眸2026，那些难忘的“星月童话”",
+      "url": "https://news.cn/politics/20270101/a9b7424214a64f17bc6cdbffabf3dfb9/c.html",
       "category": "politics",
       "categoryName": "政治",
       "source": "新华网",
-      "publishedAt": "2026-12-30"
+      "publishedAt": "2027-01-01"
     },
     {
-      "title": "国家主席习近平发表二〇二七年新年贺词",
-      "url": "https://chinanews.com.cn/gn/2026/12-31/10758129.shtml",
+      "title": "台胞关注习近平新年贺词：大陆向新向优 融入更添信心",
+      "url": "https://chinanews.com.cn/gn/2027/01-01/10758617.shtml",
       "category": "politics",
       "categoryName": "政治",
       "source": "中国新闻网",
-      "publishedAt": "2026-12-31 19:23"
+      "publishedAt": "2027-01-01 19:00"
     },
     {
-      "title": "2027年人社部门将落细落实就业优先政策",
-      "url": "https://news.cn/politics/20261230/68e858b1523d4ebd900bfdc7aff782b9/c.html",
+      "title": "新华社权威快报丨我国2026年电影总票房为341.1亿元",
+      "url": "https://news.cn/politics/20270101/2ad9aa3ae3524385bc3169ce14d84372/c.html",
       "category": "politics",
       "categoryName": "政治",
       "source": "新华网",
-      "publishedAt": "2026-12-30"
+      "publishedAt": "2027-01-01"
     },
     {
-      "title": "新华社消息｜创新高 2026年我国航天发射次数达99次",
-      "url": "https://news.cn/tech/20261230/a39b114c742247c6b3164d77344cd98a/c.html",
-      "category": "technology",
-      "categoryName": "科技",
-      "source": "新华网",
-      "publishedAt": "2026-12-30"
-    },
-    {
-      "title": "中小企业创新技术首发暨产业场景对接活动在杭州拱墅举办",
-      "url": "https://chinanews.com.cn/cj/2026/12-31/10758168.shtml",
-      "category": "technology",
-      "categoryName": "科技",
+      "title": "国务院安委办等三部门调度元旦假期安全防范工作",
+      "url": "https://chinanews.com.cn/gn/2027/01-01/10758584.shtml",
+      "category": "politics",
+      "categoryName": "政治",
       "source": "中国新闻网",
-      "publishedAt": "2026-12-31 20:36"
+      "publishedAt": "2027-01-01 17:36"
     },
     {
       "title": "我国制造强国发展指数全球第三",
@@ -104,36 +96,12 @@
       "publishedAt": "2026-12-31"
     },
     {
-      "title": "AI产业强劲拉动全球投资贸易",
-      "url": "https://news.cn/tech/20261230/e6f6f9c56c7b49bc8dd5172e5743e297/c.html",
+      "title": "习近平主席新年贺词里的科技热词，是成绩单更是动员令",
+      "url": "https://chinanews.com.cn/cj/2027/01-01/10758720.shtml",
       "category": "technology",
       "categoryName": "科技",
-      "source": "新华网",
-      "publishedAt": "2026-12-30"
-    },
-    {
-      "title": "科学与健康｜2026中国科技从追赶突围向引领争先",
-      "url": "https://news.cn/tech/20261230/57ed1ce573df49a982a02cb5f77fec89/c.html",
-      "category": "technology",
-      "categoryName": "科技",
-      "source": "新华网",
-      "publishedAt": "2026-12-30"
-    },
-    {
-      "title": "2027年，人工智能将走向何方",
-      "url": "https://news.cn/tech/20261230/15d49fb173a048a3aaffa5635d5077f1/c.html",
-      "category": "technology",
-      "categoryName": "科技",
-      "source": "新华网",
-      "publishedAt": "2026-12-30"
-    },
-    {
-      "title": "流行语记录人工智能时代",
-      "url": "https://news.cn/tech/20261230/bd7bf6c143d84cf68ba68c80e4e6f642/c.html",
-      "category": "technology",
-      "categoryName": "科技",
-      "source": "新华网",
-      "publishedAt": "2026-12-30"
+      "source": "中国新闻网",
+      "publishedAt": "2027-01-01 20:40"
     },
     {
       "title": "2026，看中国创新滚烫时刻",
@@ -144,6 +112,14 @@
       "publishedAt": "2026-12-31"
     },
     {
+      "title": "（经济观察）跨国企业加码本土研发 上海加速融入全球创新链",
+      "url": "https://chinanews.com.cn/cj/2027/01-01/10758679.shtml",
+      "category": "technology",
+      "categoryName": "科技",
+      "source": "中国新闻网",
+      "publishedAt": "2027-01-01 19:41"
+    },
+    {
       "title": "推动模型与芯片协同进化",
       "url": "https://news.cn/tech/20261231/4cb176f8094c4f20b72ace761792aecf/c.html",
       "category": "technology",
@@ -152,84 +128,140 @@
       "publishedAt": "2026-12-31"
     },
     {
-      "title": "中国“赤霄”再突破 助力“人造太阳”高效选材",
-      "url": "https://news.cn/tech/20261230/3b32e78d9d714fab80114fb75ccbc221/c.html",
+      "title": "中国自主高参数中性束离子源关键技术实现重大突破",
+      "url": "https://chinanews.com.cn/cj/2027/01-01/10758624.shtml",
+      "category": "technology",
+      "categoryName": "科技",
+      "source": "中国新闻网",
+      "publishedAt": "2027-01-01 19:03"
+    },
+    {
+      "title": "探访雄安互联网卫星智造中心（超级工厂）（组图）",
+      "url": "https://news.cn/tech/20261231/c8e8759a44974f488e8f3dc73c2c9e30/c.html",
       "category": "technology",
       "categoryName": "科技",
       "source": "新华网",
-      "publishedAt": "2026-12-30"
+      "publishedAt": "2026-12-31"
     },
     {
-      "title": "“中国经济圆桌会”共话贯彻落实中央经济工作会议精神",
-      "url": "https://news.cn/fortune/20261230/187a59ab85b74e8487c19ac6062cd817/c.html",
-      "category": "economy",
-      "categoryName": "经济",
-      "source": "新华网",
-      "publishedAt": "2026-12-30"
-    },
-    {
-      "title": "海南自贸港药械“零关税”政策落地两年 免税超9000万元",
-      "url": "https://chinanews.com.cn/cj/2026/12-31/10758094.shtml",
-      "category": "economy",
-      "categoryName": "经济",
+      "title": "“具身智能产教融合文博创新联合体”在沪发布",
+      "url": "https://chinanews.com.cn/cj/2027/01-01/10758559.shtml",
+      "category": "technology",
+      "categoryName": "科技",
       "source": "中国新闻网",
-      "publishedAt": "2026-12-31 18:23"
+      "publishedAt": "2027-01-01 17:11"
     },
     {
-      "title": "国务院关税税则委员会：调整对原产于加拿大的部分进口商品加征关税措施",
-      "url": "https://news.cn/fortune/20261231/91010ec5f603400fba6d0c7773dc378e/c.html",
+      "title": "河北衡水：布局OPC新业态 激活创业新动能",
+      "url": "https://news.cn/tech/20261231/748c072336764421be38c8b551a1e82d/c.html",
+      "category": "technology",
+      "categoryName": "科技",
+      "source": "新华网",
+      "publishedAt": "2026-12-31"
+    },
+    {
+      "title": "云南算力聚合平台上线 助力AI产业发展",
+      "url": "https://chinanews.com.cn/cj/2027/01-01/10758766.shtml",
+      "category": "technology",
+      "categoryName": "科技",
+      "source": "中国新闻网",
+      "publishedAt": "2027-01-01 21:28"
+    },
+    {
+      "title": "国务院常务会议解读丨聚焦“两重”建设 国务院作出重要部署",
+      "url": "https://news.cn/fortune/20261231/5e909d3469934896a44042bc5174f410/c.html",
       "category": "economy",
       "categoryName": "经济",
       "source": "新华网",
       "publishedAt": "2026-12-31"
     },
     {
-      "title": "中国推动证券市场先行赔付活动便捷、高效、规范实施",
-      "url": "https://chinanews.com.cn/cj/2026/12-31/10758203.shtml",
-      "category": "economy",
-      "categoryName": "经济",
-      "source": "中国新闻网",
-      "publishedAt": "2026-12-31 21:04"
-    },
-    {
-      "title": "2027年1月1日起 一批国家标准开始实施",
-      "url": "https://news.cn/fortune/20261231/8d6b0f788d7b45228a877a0f0568acf1/c.html",
+      "title": "2026年全国碳排放权交易市场交易规模创新高",
+      "url": "https://news.cn/fortune/20261231/8109c996a0d24a19b89aba119aacd16a/c.html",
       "category": "economy",
       "categoryName": "经济",
       "source": "新华网",
       "publishedAt": "2026-12-31"
     },
     {
-      "title": "宁夏煤业煤制油装置油化品产量连续六年突破400万吨",
-      "url": "https://chinanews.com.cn/cj/2026/12-31/10758175.shtml",
-      "category": "economy",
-      "categoryName": "经济",
-      "source": "中国新闻网",
-      "publishedAt": "2026-12-31 20:38"
-    },
-    {
-      "title": "财经慧说丨三部金融法律“上新”，与你我的“钱袋子”有何关系",
-      "url": "https://news.cn/fortune/20261231/3c5075e1f75b4451a9d078c552ad76b0/c.html",
+      "title": "受权发布丨全国人民代表大会常务委员会关于修改《中华人民共和国中国人民银行法》的决定",
+      "url": "https://news.cn/fortune/20261231/d11e4ddcbc33456f96e5828d1c7ee1c7/c.html",
       "category": "economy",
       "categoryName": "经济",
       "source": "新华网",
       "publishedAt": "2026-12-31"
     },
     {
-      "title": "分阶段开放应用场景 成都大力促进智能网联汽车发展",
-      "url": "https://chinanews.com.cn/cj/2026/12-31/10758172.shtml",
+      "title": "新华社旗下四大财经媒体看“十五五”开局成绩单｜扩容提质——消费蓄能增长的焕新答卷",
+      "url": "https://news.cn/fortune/20261231/b5b68b966e8a4c099d1e79d94cca49f4/c.html",
       "category": "economy",
       "categoryName": "经济",
-      "source": "中国新闻网",
-      "publishedAt": "2026-12-31 20:17"
+      "source": "新华网",
+      "publishedAt": "2026-12-31"
     },
     {
-      "title": "经济热点问答丨美国袭击古巴如何冲击国际能源运输",
-      "url": "https://news.cn/world/20261230/c3d4b632bfee44de96bcb972fceeb296/c.html",
+      "title": "金融监管总局发布《保险资产管理公司监管评级办法》",
+      "url": "https://news.cn/fortune/20261231/fc8891fe4bcb4f9899517bb4a3f8f6c9/c.html",
+      "category": "economy",
+      "categoryName": "经济",
+      "source": "新华网",
+      "publishedAt": "2026-12-31"
+    },
+    {
+      "title": "新华时评｜化解全球经济失衡需携手共答",
+      "url": "https://news.cn/world/20261231/15d816c70883475385dddec8a1f47858/c.html",
       "category": "international",
       "categoryName": "国际",
       "source": "新华网",
-      "publishedAt": "2026-12-30"
+      "publishedAt": "2026-12-31"
+    },
+    {
+      "title": "毛宁发布多条帖文，转发国家主席习近平二〇二七年新年贺词",
+      "url": "https://chinanews.com.cn/gj/2026/12-31/10758245.shtml",
+      "category": "international",
+      "categoryName": "国际",
+      "source": "中国新闻网",
+      "publishedAt": "2026-12-31 21:42"
+    },
+    {
+      "title": "“兵马俑——中国秦汉时期的文化遗产”展览在俄举行",
+      "url": "https://news.cn/world/20261231/a171623bfda74851834da475e0e86b77/c.html",
+      "category": "international",
+      "categoryName": "国际",
+      "source": "新华网",
+      "publishedAt": "2026-12-31"
+    },
+    {
+      "title": "国际媒体热议习近平主席新年贺词：传递中华文化“光彩熠熠”的魅力",
+      "url": "https://chinanews.com.cn/gj/2027/01-01/10758284.shtml",
+      "category": "international",
+      "categoryName": "国际",
+      "source": "中国新闻网",
+      "publishedAt": "2027-01-01 00:21"
+    },
+    {
+      "title": "外交部：中方对美方有关法案强烈不满、坚决反对",
+      "url": "https://news.cn/world/20261231/ffbf5bfce0bc4ef5ba72521863d1a590/c.html",
+      "category": "international",
+      "categoryName": "国际",
+      "source": "新华网",
+      "publishedAt": "2026-12-31"
+    },
+    {
+      "title": "捐赠侵华日军罪行相册的美国小伙埃文·凯尔：感谢习近平主席的新年祝福",
+      "url": "https://chinanews.com.cn/gj/2026/12-31/10758224.shtml",
+      "category": "international",
+      "categoryName": "国际",
+      "source": "中国新闻网",
+      "publishedAt": "2026-12-31 21:19"
+    },
+    {
+      "title": "中国使馆确认在古巴中国同胞均安全",
+      "url": "https://news.cn/world/20270101/e3eee03666174784b3782b6e833dc704/c.html",
+      "category": "international",
+      "categoryName": "国际",
+      "source": "新华网",
+      "publishedAt": "2027-01-01"
     },
     {
       "title": "从产业韧性到创新驱动 欧媒赞中国高质量发展为欧中合作开辟新空间",
@@ -240,8 +272,8 @@
       "publishedAt": "2026-12-31 16:43"
     },
     {
-      "title": "新华时评｜化解全球经济失衡需携手共答",
-      "url": "https://news.cn/world/20261231/15d816c70883475385dddec8a1f47858/c.html",
+      "title": "多点连线丨中东2026——安全困局难解 地缘变局加速",
+      "url": "https://news.cn/world/20261231/f47d6feea2cf46808010ece59440d58a/c.html",
       "category": "international",
       "categoryName": "国际",
       "source": "新华网",
@@ -256,52 +288,12 @@
       "publishedAt": "2026-12-31 17:04"
     },
     {
-      "title": "“兵马俑——中国秦汉时期的文化遗产”展览在俄举行",
-      "url": "https://news.cn/world/20261231/a171623bfda74851834da475e0e86b77/c.html",
-      "category": "international",
-      "categoryName": "国际",
+      "title": "古巴国家主席：古巴无人机从未对美国造成威胁",
+      "url": "https://news.cn/milpro/20261231/b52a8ef8d4ed4d12a791903fc5d09b92/c.html",
+      "category": "military",
+      "categoryName": "军事",
       "source": "新华网",
       "publishedAt": "2026-12-31"
-    },
-    {
-      "title": "印尼经济增长提速 多季度保持5%以上增长",
-      "url": "https://chinanews.com.cn/gj/2026/12-31/10758184.shtml",
-      "category": "international",
-      "categoryName": "国际",
-      "source": "中国新闻网",
-      "publishedAt": "2026-12-31 20:34"
-    },
-    {
-      "title": "古巴国家主席：古巴无人机从未对美国造成威胁",
-      "url": "https://news.cn/world/20261230/0d9007791c1d443892013a3be5eba7b2/c.html",
-      "category": "international",
-      "categoryName": "国际",
-      "source": "新华网",
-      "publishedAt": "2026-12-30"
-    },
-    {
-      "title": "【大使共话“十五五”】马尔代夫驻华大使：中国的经济体量和增速给全球经济带来积极影响",
-      "url": "https://chinanews.com.cn/gj/2026/12-31/10757729.shtml",
-      "category": "international",
-      "categoryName": "国际",
-      "source": "中国新闻网",
-      "publishedAt": "2026-12-31 13:27"
-    },
-    {
-      "title": "全球连线丨中国南方积极拥抱冰雪产业新机遇",
-      "url": "https://news.cn/local/20261230/7d5cb31118914252a6144c1261aec298/c.html",
-      "category": "international",
-      "categoryName": "国际",
-      "source": "新华网",
-      "publishedAt": "2026-12-30"
-    },
-    {
-      "title": "深化澜湄环境合作 共绘绿色发展新篇章",
-      "url": "https://chinanews.com.cn/gj/2026/12-31/10757736.shtml",
-      "category": "international",
-      "categoryName": "国际",
-      "source": "中国新闻网",
-      "publishedAt": "2026-12-31 10:58"
     },
     {
       "title": "沙特拦截一枚弹道导弹 也门政府军对胡塞武装发动48次空袭",
@@ -312,20 +304,20 @@
       "publishedAt": "2026-12-31 16:37"
     },
     {
-      "title": "总台国防军事频道2027年元旦起新增两档整点新闻资讯",
-      "url": "https://news.cn/milpro/20261231/879ff8f3e77542c68cf3d090146b5bac/c.html",
+      "title": "俄国防部宣布新年期间特别军事行动全线临时停火",
+      "url": "https://news.cn/milpro/20261231/a9501dd4e349454b9f1ef9b5265e8ba3/c.html",
       "category": "military",
       "categoryName": "军事",
       "source": "新华网",
       "publishedAt": "2026-12-31"
     },
     {
-      "title": "特朗普称已就军事打击古巴致函美国会",
-      "url": "https://chinanews.com.cn/gj/2026/12-31/10757807.shtml",
+      "title": "总台国防军事频道2027年元旦起新增两档整点新闻资讯",
+      "url": "https://news.cn/milpro/20261231/879ff8f3e77542c68cf3d090146b5bac/c.html",
       "category": "military",
       "categoryName": "军事",
-      "source": "中国新闻网",
-      "publishedAt": "2026-12-31 11:26"
+      "source": "新华网",
+      "publishedAt": "2026-12-31"
     },
     {
       "title": "大家知道“重装铁骑、运输先锋”说的是谁吗？",
@@ -368,92 +360,92 @@
       "publishedAt": "2026-12-31"
     },
     {
-      "title": "古巴副外长：目前古美没有进行谈判",
-      "url": "https://news.cn/milpro/20261231/c9dd65130faf40c28333078562abf079/c.html",
-      "category": "military",
-      "categoryName": "军事",
-      "source": "新华网",
-      "publishedAt": "2026-12-31"
-    },
-    {
-      "title": "西藏“十四五”以来累计投入9.78亿元实施城乡历史文化遗产保护提升工程",
-      "url": "https://chinanews.com.cn/sh/2026/12-31/10758155.shtml",
+      "title": "年轻人社交新玩法催生“手帐经济” 拓展新型消费场景",
+      "url": "https://chinanews.com.cn/sh/2027/01-01/10758664.shtml",
       "category": "society",
       "categoryName": "社会",
       "source": "中国新闻网",
-      "publishedAt": "2026-12-31 20:45"
+      "publishedAt": "2027-01-01 19:25"
     },
     {
-      "title": "华南国家植物园将围绕多项科研需求开展空间重构",
-      "url": "https://chinanews.com.cn/sh/2026/12-31/10758132.shtml",
+      "title": "（粤港澳大湾区）跨年夜客流涌动 广深地铁客运量创新高",
+      "url": "https://chinanews.com.cn/sh/2027/01-01/10758642.shtml",
       "category": "society",
       "categoryName": "社会",
       "source": "中国新闻网",
-      "publishedAt": "2026-12-31 20:18"
+      "publishedAt": "2027-01-01 19:15"
     },
     {
-      "title": "“十五五”期间北京将建成开放多个重大文化设施 打造新型公共文化空间",
-      "url": "https://chinanews.com.cn/sh/2026/12-31/10758117.shtml",
+      "title": "新时代AI驿站联盟成立 专家建言实现“场景经济，AI找人”",
+      "url": "https://chinanews.com.cn/sh/2027/01-01/10758686.shtml",
       "category": "society",
       "categoryName": "社会",
       "source": "中国新闻网",
-      "publishedAt": "2026-12-31 19:02"
+      "publishedAt": "2027-01-01 19:44"
     },
     {
-      "title": "打造民生服务综合体 漳州将幸福生活送到民众“家门口”",
-      "url": "https://chinanews.com.cn/sh/2026/12-31/10758114.shtml",
+      "title": "新疆兵团第十师北屯市第六届“冰城”文化旅游节启幕",
+      "url": "https://chinanews.com.cn/sh/2027/01-01/10758685.shtml",
       "category": "society",
       "categoryName": "社会",
       "source": "中国新闻网",
-      "publishedAt": "2026-12-31 19:02"
+      "publishedAt": "2027-01-01 19:43"
     },
     {
-      "title": "跨境医疗服务走俏 中蒙边城二连浩特以医为媒联通邻里",
-      "url": "https://chinanews.com.cn/sh/2026/12-31/10758076.shtml",
+      "title": "“中国早春茶之乡”开采季见闻：好山好水育好茶 多元业态拓市场",
+      "url": "https://chinanews.com.cn/sh/2027/01-01/10758763.shtml",
       "category": "society",
       "categoryName": "社会",
       "source": "中国新闻网",
-      "publishedAt": "2026-12-31 18:18"
+      "publishedAt": "2027-01-01 21:27"
     },
     {
-      "title": "青海启动高原列车禁毒宣讲活动 防毒知识伴旅客安全出行",
-      "url": "https://chinanews.com.cn/sh/2026/12-31/10758174.shtml",
+      "title": "杭州：民众赏“古”登高迎新年",
+      "url": "https://chinanews.com.cn/sh/2027/01-01/10758757.shtml",
       "category": "society",
       "categoryName": "社会",
       "source": "中国新闻网",
-      "publishedAt": "2026-12-31 20:38"
+      "publishedAt": "2027-01-01 21:25"
     },
     {
-      "title": "西藏拉林铁路“全科医生”首次深夜“问诊”",
-      "url": "https://chinanews.com.cn/sh/2026/12-31/10758165.shtml",
+      "title": "（乡村行·看振兴）浙江乌村亲子游走出松弛感 田园度假各得其所",
+      "url": "https://chinanews.com.cn/sh/2027/01-01/10758750.shtml",
       "category": "society",
       "categoryName": "社会",
       "source": "中国新闻网",
-      "publishedAt": "2026-12-31 20:15"
+      "publishedAt": "2027-01-01 21:23"
     },
     {
-      "title": "【有理有句】从职高到人民大会堂，职业教育也能立起天地",
-      "url": "https://chinanews.com.cn/sh/2026/12-31/10758160.shtml",
+      "title": "山水间逛瓷集 景德镇陶瓷仙境艺术大集亮相张家界宝峰湖",
+      "url": "https://chinanews.com.cn/sh/2027/01-01/10758716.shtml",
       "category": "society",
       "categoryName": "社会",
       "source": "中国新闻网",
-      "publishedAt": "2026-12-31 20:47"
+      "publishedAt": "2027-01-01 20:58"
     },
     {
-      "title": "“广东院舍照顾服务计划”认可服务机构增至36家",
-      "url": "https://chinanews.com.cn/sh/2026/12-31/10758147.shtml",
+      "title": "元旦假期首日 湖北迎新活动“多点绽放”",
+      "url": "https://chinanews.com.cn/sh/2027/01-01/10758712.shtml",
       "category": "society",
       "categoryName": "社会",
       "source": "中国新闻网",
-      "publishedAt": "2026-12-31 20:45"
+      "publishedAt": "2027-01-01 20:55"
     },
     {
-      "title": "上海多措并举做好元旦期间交通保障",
-      "url": "https://chinanews.com.cn/sh/2026/12-31/10758173.shtml",
+      "title": "（走进中国乡村）闽北龙鸟小镇：史前“F4”唤醒深山古村",
+      "url": "https://chinanews.com.cn/sh/2027/01-01/10758707.shtml",
       "category": "society",
       "categoryName": "社会",
       "source": "中国新闻网",
-      "publishedAt": "2026-12-31 20:38"
+      "publishedAt": "2027-01-01 20:50"
+    },
+    {
+      "title": "拓宽成才路径 浙江综合高中改革试点走向“深水区”",
+      "url": "https://chinanews.com.cn/edu/2027/01-01/10758761.shtml",
+      "category": "education",
+      "categoryName": "教育",
+      "source": "中国新闻网",
+      "publishedAt": "2027-01-01 21:25"
     },
     {
       "title": "郑庆华任北京理工大学党委书记",
@@ -464,14 +456,6 @@
       "publishedAt": "2026-12-31 10:56"
     },
     {
-      "title": "2027年面向港澳台招收研究生工作将于近期启动 国台办介绍情况",
-      "url": "https://chinanews.com.cn/edu/2026/12-30/10757093.shtml",
-      "category": "education",
-      "categoryName": "教育",
-      "source": "中国新闻网",
-      "publishedAt": "2026-12-30 10:55"
-    },
-    {
       "title": "江苏推进基层慢病一体化管理 当好群众健康守门人",
       "url": "https://news.cn/health/20261231/a3f27165d0f54568b07b4749deca46e6/c.html",
       "category": "health",
@@ -480,76 +464,68 @@
       "publishedAt": "2026-12-31"
     },
     {
-      "title": "国家卫生健康委：全国范围内已实现常住人口6万人以上的县均能提供血透服务",
-      "url": "https://chinanews.com.cn/jk/2026/12-30/10757363.shtml",
+      "title": "从“治已病”到“管健康” 一所区域医疗中心的健康答卷",
+      "url": "https://chinanews.com.cn/jk/2027/01-01/10758589.shtml",
       "category": "health",
       "categoryName": "健康",
       "source": "中国新闻网",
-      "publishedAt": "2026-12-30 17:07"
+      "publishedAt": "2027-01-01 17:52"
     },
     {
-      "title": "《胃，你好吗》俄文版正式出版发行",
-      "url": "https://news.cn/health/20261230/21404fba75af41ac8474112f9b10f1ad/c.html",
-      "category": "health",
-      "categoryName": "健康",
-      "source": "新华网",
-      "publishedAt": "2026-12-30"
-    },
-    {
-      "title": "国家卫生健康委：全国能够提供儿科诊疗服务的基层机构占比超95%",
-      "url": "https://chinanews.com.cn/jk/2026/12-30/10757343.shtml",
+      "title": "浙江医疗观察：优质资源如何在基层扎根",
+      "url": "https://chinanews.com.cn/jk/2027/01-01/10758767.shtml",
       "category": "health",
       "categoryName": "健康",
       "source": "中国新闻网",
-      "publishedAt": "2026-12-30 16:32"
+      "publishedAt": "2027-01-01 21:28"
     },
     {
-      "title": "国家呼吸区域医疗中心落地哈尔滨 筑起“家门口”的呼吸健康屏障",
-      "url": "https://chinanews.com.cn/jk/2026/12-30/10757435.shtml",
+      "title": "浙江杭州“家校医社”多维守护少年儿童健康成长",
+      "url": "https://chinanews.com.cn/jk/2027/01-01/10758754.shtml",
       "category": "health",
       "categoryName": "健康",
       "source": "中国新闻网",
-      "publishedAt": "2026-12-30 18:44"
+      "publishedAt": "2027-01-01 21:24"
     },
     {
-      "title": "国家卫生健康委：今年全国新增普惠托位20万个",
-      "url": "https://chinanews.com.cn/jk/2026/12-30/10757358.shtml",
+      "title": "5个健康提醒转给家人 出现这些症状需警惕",
+      "url": "https://chinanews.com.cn/jk/2027/01-01/10758293.shtml",
       "category": "health",
       "categoryName": "健康",
       "source": "中国新闻网",
-      "publishedAt": "2026-12-30 16:56"
+      "publishedAt": "2027-01-01 05:30"
     },
     {
-      "title": "国家卫生健康委：全国已有620多万名适龄女孩接种HPV疫苗",
-      "url": "https://chinanews.com.cn/jk/2026/12-30/10757361.shtml",
+      "title": "CAR-T纳入医保落地首日 浙江首批患者启动治疗",
+      "url": "https://chinanews.com.cn/jk/2027/01-01/10758743.shtml",
       "category": "health",
       "categoryName": "健康",
       "source": "中国新闻网",
-      "publishedAt": "2026-12-30 16:53"
+      "publishedAt": "2027-01-01 21:22"
     },
     {
-      "title": "国家卫生健康委：全国建成早孕门诊12589个",
-      "url": "https://chinanews.com.cn/jk/2026/12-30/10757317.shtml",
+      "title": "第十一届全国医务人员摄影大展在湘启幕",
+      "url": "https://chinanews.com.cn/jk/2027/01-01/10758329.shtml",
       "category": "health",
       "categoryName": "健康",
       "source": "中国新闻网",
-      "publishedAt": "2026-12-30 15:55"
+      "publishedAt": "2027-01-01 10:23"
     },
     {
-      "title": "中国国家卫健委：全国超九成县能够提供心理门诊服务",
-      "url": "https://chinanews.com.cn/jk/2026/12-30/10757420.shtml",
+      "title": "聚焦“数智孪生·人机共生” 专家学者建言医防融合全程管理",
+      "url": "https://chinanews.com.cn/jk/2026/12-31/10758247.shtml",
       "category": "health",
       "categoryName": "健康",
       "source": "中国新闻网",
-      "publishedAt": "2026-12-30 18:11"
+      "publishedAt": "2026-12-31 22:13"
     },
     {
-      "title": "跨年科普：多领域专家发布跨年10大健康提示",
-      "url": "https://chinanews.com.cn/jk/2026/12-30/10757472.shtml",
+      "title": "皮肤不仅是屏障还是免疫“指挥中心” 出现这些信号千万别大意",
+      "url": "https://chinanews.com.cn/jk/2026/12-31/10757728.shtml",
       "category": "health",
       "categoryName": "健康",
       "source": "中国新闻网",
-      "publishedAt": "2026-12-30 19:55"
+      "publishedAt": "2026-12-31 10:08"
     },
     {
       "title": "“一元剧场”里的民生暖意",
@@ -560,12 +536,12 @@
       "publishedAt": "2026-12-31"
     },
     {
-      "title": "走进中央戏剧学院 2026青葱校园行收官",
-      "url": "https://chinanews.com.cn/cul/2026/12-30/10757476.shtml",
+      "title": "场次稳定票价持续回落 《2026中国电影市场数据洞察》发布",
+      "url": "https://chinanews.com.cn/cul/2027/01-01/10758524.shtml",
       "category": "culture",
       "categoryName": "文化",
       "source": "中国新闻网",
-      "publishedAt": "2026-12-30 19:55"
+      "publishedAt": "2027-01-01 16:34"
     },
     {
       "title": "雄安城市文化广场启幕",
@@ -592,16 +568,32 @@
       "publishedAt": "2026-12-31"
     },
     {
-      "title": "诚品书店苏州发布2026年度阅读观察",
-      "url": "https://chinanews.com.cn/cul/2026/12-31/10757697.shtml",
+      "title": "关公文化西藏传承融合专题展在西藏博物馆展出",
+      "url": "https://chinanews.com.cn/cul/2027/01-01/10758742.shtml",
       "category": "culture",
       "categoryName": "文化",
       "source": "中国新闻网",
-      "publishedAt": "2026-12-31 10:41"
+      "publishedAt": "2027-01-01 21:20"
     },
     {
       "title": "2027年维也纳新年音乐会即将上演",
       "url": "https://news.cn/culture/20261231/ae1b202a07ad4faa803f9b9681d5bea6/c.html",
+      "category": "culture",
+      "categoryName": "文化",
+      "source": "新华网",
+      "publishedAt": "2026-12-31"
+    },
+    {
+      "title": "回眸2026 中国人的文化生活蒸蒸日上",
+      "url": "https://chinanews.com.cn/cul/2026/12-31/10758276.shtml",
+      "category": "culture",
+      "categoryName": "文化",
+      "source": "中国新闻网",
+      "publishedAt": "2026-12-31 23:31"
+    },
+    {
+      "title": "西安迎来新春城墙灯会",
+      "url": "https://news.cn/culture/20261231/958fc65b4bc44685a335d3d12c1422b4/c.html",
       "category": "culture",
       "categoryName": "文化",
       "source": "新华网",
@@ -616,28 +608,20 @@
       "publishedAt": "2026-12-31 20:46"
     },
     {
-      "title": "西安迎来新春城墙灯会",
-      "url": "https://news.cn/culture/20261231/958fc65b4bc44685a335d3d12c1422b4/c.html",
-      "category": "culture",
-      "categoryName": "文化",
-      "source": "新华网",
-      "publishedAt": "2026-12-31"
-    },
-    {
-      "title": "广电总局：加强现实生活和传统文化主题微短剧创作",
-      "url": "https://chinanews.com.cn/cul/2026/12-31/10758061.shtml",
-      "category": "culture",
-      "categoryName": "文化",
-      "source": "中国新闻网",
-      "publishedAt": "2026-12-31 17:34"
-    },
-    {
       "title": "宁夏发布“十五五”体育发展规划 到2030年人均体育场地面积达4平方米",
       "url": "https://chinanews.com.cn/ty/2026/12-31/10758176.shtml",
       "category": "sports",
       "categoryName": "体育",
       "source": "中国新闻网",
       "publishedAt": "2026-12-31 20:39"
+    },
+    {
+      "title": "上海浦东2027迎新健康走 文旅消费活动接续登场",
+      "url": "https://chinanews.com.cn/ty/2027/01-01/10758555.shtml",
+      "category": "sports",
+      "categoryName": "体育",
+      "source": "中国新闻网",
+      "publishedAt": "2027-01-01 17:08"
     },
     {
       "title": "述评：从亚运赛场到街头巷尾，浙江体育书写双向生长",
@@ -648,12 +632,20 @@
       "publishedAt": "2026-12-31 18:17"
     },
     {
-      "title": "2027，这些体育赛事值得期待",
-      "url": "https://chinanews.com.cn/ty/2026/12-31/10757628.shtml",
+      "title": "全国新年登高健身大会（广东省主会场）在佛山西樵山启幕",
+      "url": "https://chinanews.com.cn/ty/2027/01-01/10758727.shtml",
       "category": "sports",
       "categoryName": "体育",
       "source": "中国新闻网",
-      "publishedAt": "2026-12-31 06:46"
+      "publishedAt": "2027-01-01 20:58"
+    },
+    {
+      "title": "2027年全国新年登高健身大会浙江江山主会场活动举行",
+      "url": "https://chinanews.com.cn/ty/2027/01-01/10758478.shtml",
+      "category": "sports",
+      "categoryName": "体育",
+      "source": "中国新闻网",
+      "publishedAt": "2027-01-01 15:43"
     },
     {
       "title": "云南发布2027年赛事“全年赛历” 四季山河皆为赛场",
@@ -680,36 +672,20 @@
       "publishedAt": "2026-12-31 15:36"
     },
     {
-      "title": "中国男足公布2027年第一期集训名单",
-      "url": "https://chinanews.com.cn/ty/2026/12-31/10758123.shtml",
+      "title": "从地质宫到冰雪赛道：一支火炬里的吉林“传承接力”",
+      "url": "https://chinanews.com.cn/ty/2027/01-01/10758699.shtml",
       "category": "sports",
       "categoryName": "体育",
       "source": "中国新闻网",
-      "publishedAt": "2026-12-31 19:28"
+      "publishedAt": "2027-01-01 20:08"
     },
     {
-      "title": "周秦故里迎新年 陕西宝鸡万人联动健步行",
-      "url": "https://chinanews.com.cn/ty/2026/12-31/10758112.shtml",
+      "title": "粤港澳大湾区女子半程马拉松在广州增城开跑",
+      "url": "https://chinanews.com.cn/ty/2027/01-01/10758666.shtml",
       "category": "sports",
       "categoryName": "体育",
       "source": "中国新闻网",
-      "publishedAt": "2026-12-31 18:59"
-    },
-    {
-      "title": "驼铃响彻阴山脚下 “中国戈壁红驼之乡”迎跨年盛会",
-      "url": "https://chinanews.com.cn/ty/2026/12-31/10758099.shtml",
-      "category": "sports",
-      "categoryName": "体育",
-      "source": "中国新闻网",
-      "publishedAt": "2026-12-31 18:24"
-    },
-    {
-      "title": "宁夏“十五五”夯实青训根基 推行“168”模式布局百个训练点",
-      "url": "https://chinanews.com.cn/ty/2026/12-31/10758039.shtml",
-      "category": "sports",
-      "categoryName": "体育",
-      "source": "中国新闻网",
-      "publishedAt": "2026-12-31 17:11"
+      "publishedAt": "2027-01-01 19:26"
     }
   ]
 }
