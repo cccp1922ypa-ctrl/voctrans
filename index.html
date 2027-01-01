@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0f1714">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-osoka-note-inline-v28' 'unsafe-eval' https://cdn.jsdelivr.net https://api.bilibili.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-src 'self' https: about: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self' blob:">
-<meta name="app-version" content="2027-01-01-v92">
+<meta name="app-version" content="2027-01-01-v93">
 <link rel="icon" type="image/png" href="icon.png?v=29">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=29">
 <title>Осока的笔记本</title>
@@ -1324,7 +1324,7 @@ body.essay-compose-open #sharedEssayComposer{position:fixed;inset:0;z-index:1000
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2027-01-01 · 20:34 (v92)</div>
+      <div>№ 2027-01-01 · 20:44 (v93)</div>
     </div>
   </div>
 </section>
@@ -5722,7 +5722,12 @@ window.addEventListener('focus',()=>syncTick());
       return;
     }
     var adminEdit=e.target.closest('button[data-shared-admin-edit]');
-    if(admin&&adminEdit){if(!await window.osokaRequireAdminPassword('修改共享随笔'))return;var ae=findSharedEssay(adminEdit.dataset.sharedAdminEdit);if(ae)fillSharedComposer(ae,'管理员编辑');return}
+    if(admin&&adminEdit){
+      var ae=findSharedEssay(adminEdit.dataset.sharedAdminEdit);
+      if(!ae){showActionError('找不到这篇随笔，请刷新后重试。');return}
+      try{fillSharedComposer(ae,'管理员编辑')}catch(err){showActionError('打开编辑失败：'+describeError(err));if(typeof showTopNotice==='function')showTopNotice('打开编辑失败：'+describeError(err),'error')}
+      return;
+    }
     var adminDel=e.target.closest('button[data-shared-admin-delete]');
     if(admin&&adminDel){
       var ad=findSharedEssay(adminDel.dataset.sharedAdminDelete);if(!ad)return;
@@ -5748,8 +5753,8 @@ window.addEventListener('focus',()=>syncTick());
     if(edit){
       var es=findSharedEssay(edit.dataset.sharedEssayEdit);if(!es)return;
       if(!admin&&(!memberMode||!currentUserId||es.author_user_id!==currentUserId))return;
-      if(admin&&!await window.osokaRequireAdminPassword('修改共享随笔'))return;
-      fillSharedComposer(es,admin?'管理员编辑':(essayPane==='manage'?'我的私密 / 已删除 · 编辑':'正在编辑'));return;
+      try{fillSharedComposer(es,admin?'管理员编辑':(essayPane==='manage'?'我的私密 / 已删除 · 编辑':'正在编辑'))}catch(err){showActionError('打开编辑失败：'+describeError(err));if(typeof showTopNotice==='function')showTopNotice('打开编辑失败：'+describeError(err),'error')}
+      return;
     }
     var del=e.target.closest('button[data-shared-essay-delete]');
     if(del){
