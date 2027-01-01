@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0f1714">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-osoka-note-inline-v28' 'unsafe-eval' https://cdn.jsdelivr.net https://api.bilibili.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-src 'self' https: about: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self' blob:">
-<meta name="app-version" content="2027-01-01-v95">
+<meta name="app-version" content="2027-01-01-v96">
 <link rel="icon" type="image/png" href="icon.png?v=29">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=29">
 <title>Осока的笔记本</title>
@@ -1341,7 +1341,7 @@ body.essay-compose-open #sharedEssayComposer{position:fixed;inset:0;z-index:1000
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2027-01-01 · 22:17 (v95)</div>
+      <div>№ 2027-01-01 · 22:22 (v96)</div>
     </div>
   </div>
 </section>
@@ -5059,7 +5059,7 @@ window.addEventListener('focus',()=>syncTick());
     var out=mediaHtml?'<div class="essay-images shared-essay-media">'+mediaHtml+'</div>':'';
     if(files.length)out+='<div class="essay-files">'+files.map(function(f){
       var name=f.name||'未命名文件',size=Number(f.size)||0,mime=f.mime||f.fileMime||'';
-      return '<a class="essay-file" href="'+esc(f.src)+'" download="'+esc(name)+'" target="_blank" rel="noopener noreferrer"><span class="essay-file-icon" aria-hidden="true">📎</span><span class="essay-file-info"><strong>'+esc(name)+'</strong><span class="hint">'+esc(formatBytes(size))+(mime?' · '+esc(mime):'')+'</span></span><span class="essay-file-action">'+(isSpreadsheetFileName(name)?'预览 / 下载':'打开 / 下载')+'</span></a>';
+      return '<a class="essay-file" href="'+esc(f.src)+'" data-b2-path="'+esc(f.b2Path||'')+'" download="'+esc(name)+'" target="_blank" rel="noopener noreferrer"><span class="essay-file-icon" aria-hidden="true">📎</span><span class="essay-file-info"><strong>'+esc(name)+'</strong><span class="hint">'+esc(formatBytes(size))+(mime?' · '+esc(mime):'')+'</span></span><span class="essay-file-action">'+(isSpreadsheetFileName(name)?'预览 / 下载':'打开 / 下载')+'</span></a>';
     }).join('')+'</div>';
     return out;
   }
@@ -5147,7 +5147,7 @@ window.addEventListener('focus',()=>syncTick());
       }else spreadsheetPager.hidden=true;
     }
   }
-  async function openSpreadsheetPreview(url,name){
+  async function openSpreadsheetPreview(url,name,b2Path){
     if(!spreadsheetModal||!spreadsheetBody)return;
     var seq=++spreadsheetLoadSeq;
     spreadsheetWorkbook=null;spreadsheetSheetIndex=0;spreadsheetPage=0;
@@ -5160,8 +5160,18 @@ window.addEventListener('focus',()=>syncTick());
     spreadsheetSetStatus('正在读取表格文件…','');
     try{
       var lib=await loadSpreadsheetLibrary();
-      var res=await fetch(url,{cache:'no-store'});
-      if(!res.ok)throw new Error('文件读取失败（HTTP '+res.status+'）');
+      var sourceUrl=url,fetchOpts={cache:'no-store'};
+      if(b2Path){
+        // B2 预签名文件不返回 CORS 头；xlsx 预览走现有 Edge 函数服务端读取，浏览器同源调用。
+        sourceUrl=PROJECT_URL+'/functions/v1/osoka-ai?action=media&proxy=1&path='+encodeURIComponent(b2Path);
+        fetchOpts={cache:'no-store',headers:{apikey:PUBLISHABLE_KEY}};
+      }
+      var res=await fetch(sourceUrl,fetchOpts);
+      if(!res.ok){
+        var detail='HTTP '+res.status;
+        try{var err=await res.json();if(err&&err.error==='file_too_large_preview')detail='文件超过100MB，请下载后查看';else if(err&&err.error)detail=String(err.error)}catch(e2){}
+        throw new Error('文件读取失败（'+detail+'）');
+      }
       var buf=await res.arrayBuffer();if(!buf.byteLength)throw new Error('文件为空');
       var wb=new lib.Workbook();await wb.xlsx.load(buf);
       if(seq!==spreadsheetLoadSeq||!spreadsheetModal||spreadsheetModal.hidden)return;
@@ -5893,7 +5903,7 @@ window.addEventListener('focus',()=>syncTick());
     var fileLink=e.target.closest('a.essay-file');
     if(fileLink&&!(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)){
       var fileName=fileLink.getAttribute('download')||'';
-      if(isSpreadsheetFileName(fileName)){e.preventDefault();openSpreadsheetPreview(fileLink.href,fileName);return}
+      if(isSpreadsheetFileName(fileName)){e.preventDefault();openSpreadsheetPreview(fileLink.href,fileName,fileLink.dataset.b2Path||'');return}
     }
     var mentionBtn=e.target.closest('button[data-mention-oid]');if(mentionBtn){var mentionTarget=sharedMentionTargets()[mentionBtn.dataset.mentionOid];if(mentionTarget)showAuthorProfile(mentionTarget.key);return}
     var authorBtn=e.target.closest('button[data-shared-author]');if(authorBtn){showAuthorProfile(authorBtn.dataset.sharedAuthor);return}
