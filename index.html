@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0f1714">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-osoka-note-inline-v28' 'unsafe-eval' https://cdn.jsdelivr.net https://api.bilibili.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-src 'self' https: about: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self' blob:">
-<meta name="app-version" content="2027-01-01-v94">
+<meta name="app-version" content="2027-01-01-v95">
 <link rel="icon" type="image/png" href="icon.png?v=29">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=29">
 <title>Осока的笔记本</title>
@@ -366,6 +366,23 @@ td input[type="text"]:focus{background:var(--mint-focus);border-radius:4px}
 .cloud-form input{display:block;width:100%;margin-top:4px}
 #lightbox .modal-card{width:min(92vw,1000px);text-align:center}
 #lightbox img{max-width:100%;max-height:80vh;object-fit:contain;border-radius:8px}
+#adminConfirmModal .modal-card{width:min(420px,100%)}
+#adminConfirmModal .login-msg{min-height:20px}
+#spreadsheetModal .modal-card{width:min(1120px,96vw);max-width:none;max-height:92vh;display:flex;flex-direction:column;overflow:hidden}
+.spreadsheet-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 8px;min-height:0}
+.spreadsheet-tab{padding:4px 10px;font-size:12px;border-radius:999px}
+.spreadsheet-tab.active{background:var(--mint-focus);color:var(--mint);border-color:var(--mint-strong);font-weight:600}
+#spreadsheetBody{flex:1;min-height:120px;max-height:65vh;overflow:auto;border:1px solid var(--border);border-radius:9px;background:var(--surface-2);padding:6px}
+.spreadsheet-table{border-collapse:collapse;width:max-content;min-width:100%;font-size:12.5px;color:var(--text)}
+.spreadsheet-table th,.spreadsheet-table td{border:1px solid var(--border);padding:5px 7px;max-width:340px;white-space:pre-wrap;word-break:break-word;vertical-align:top;text-align:left}
+.spreadsheet-table thead th{position:sticky;top:0;z-index:2;background:var(--surface);color:var(--mint);font-weight:600}
+.spreadsheet-table .spreadsheet-rowno{position:sticky;left:0;z-index:1;background:var(--surface);color:var(--muted);text-align:right!important;min-width:38px;user-select:none}
+.spreadsheet-table thead th.spreadsheet-rowno{z-index:3}
+.spreadsheet-status{margin:7px 0 0;min-height:20px}
+.spreadsheet-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:7px}
+.spreadsheet-pager{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.spreadsheet-download{display:inline-block;padding:6px 12px;border:1px solid var(--mint-strong);border-radius:8px;color:var(--mint);text-decoration:none;background:var(--mint-focus);font-size:13px}
+.spreadsheet-download:hover{filter:brightness(1.08)}
 @media (max-width:760px){
   header.app-header{padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;gap:8px}
   header.app-header h1{font-size:17px}
@@ -1324,7 +1341,7 @@ body.essay-compose-open #sharedEssayComposer{position:fixed;inset:0;z-index:1000
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2027-01-01 · 20:51 (v94)</div>
+      <div>№ 2027-01-01 · 22:17 (v95)</div>
     </div>
   </div>
 </section>
@@ -1437,6 +1454,28 @@ body.essay-compose-open #sharedEssayComposer{position:fixed;inset:0;z-index:1000
   <div class="modal-card" style="width:min(440px,100%)">
     <div class="modal-head"><strong>作者资料</strong><button id="authorProfileClose">✕</button></div>
     <div id="authorProfileBody"></div>
+  </div>
+</div>
+
+<div id="adminConfirmModal" class="modal" hidden>
+  <div class="modal-card">
+    <div class="modal-head"><strong id="adminConfirmTitle">管理员验证</strong><button type="button" id="adminConfirmClose">✕</button></div>
+    <div class="cloud-form login-form">
+      <div class="hint" id="adminConfirmDesc">请输入管理员密码。</div>
+      <label>管理员密码<input type="password" id="adminConfirmInput" autocomplete="off" placeholder="输入管理员密码"></label>
+      <div class="hint login-msg" id="adminConfirmMsg" role="status" aria-live="polite"></div>
+      <div class="modal-foot"><span class="spacer"></span><button type="button" id="adminConfirmCancel">取消</button><button type="button" class="primary" id="adminConfirmOk">确认</button></div>
+    </div>
+  </div>
+</div>
+
+<div id="spreadsheetModal" class="modal" hidden>
+  <div class="modal-card">
+    <div class="modal-head"><strong id="spreadsheetTitle">表格预览</strong><button type="button" id="spreadsheetClose">✕</button></div>
+    <div class="spreadsheet-tabs" id="spreadsheetTabs"></div>
+    <div id="spreadsheetBody"></div>
+    <div class="spreadsheet-status hint" id="spreadsheetStatus" role="status" aria-live="polite"></div>
+    <div class="spreadsheet-foot"><span class="hint">预览只读，不会修改原文件。</span><span class="spacer"></span><span class="spreadsheet-pager" id="spreadsheetPager" hidden><button type="button" id="spreadsheetPrev">← 上一页</button><span class="hint" id="spreadsheetPageInfo"></span><button type="button" id="spreadsheetNext">下一页 →</button></span><a class="spreadsheet-download" id="spreadsheetDownload" href="#" target="_blank" rel="noopener noreferrer" download>下载原文件</a><button type="button" id="spreadsheetCloseBtn">关闭</button></div>
   </div>
 </div>
 
@@ -3874,19 +3913,62 @@ function saveAdminServerSession(data){
   adminServerSession=data.token;adminServerSessionExp=Date.parse(data.expires_at)||(Date.now()+315360000000);
   try{localStorage.setItem(ADMIN_SESSION_KEY,JSON.stringify({token:adminServerSession,exp:adminServerSessionExp,deviceId:getDeviceId()}));sessionStorage.removeItem('osoka-admin-session-v1')}catch(e){}
 }
-async function requireAdminPassword(actionLabel){
-  if(guestMode)return false;
-  const adminUser=(authConfig&&authConfig.username)||'Osokin';
-  const entered=window.prompt('请输入管理员密码以'+actionLabel);
-  if(entered===null)return false;
+const adminConfirmModal=document.getElementById('adminConfirmModal'),adminConfirmDesc=document.getElementById('adminConfirmDesc'),adminConfirmInput=$idAdmin('adminConfirmInput'),adminConfirmMsg=$idAdmin('adminConfirmMsg'),adminConfirmOk=$idAdmin('adminConfirmOk'),adminConfirmCancel=$idAdmin('adminConfirmCancel'),adminConfirmClose=$idAdmin('adminConfirmClose');
+function $idAdmin(id){return document.getElementById(id)}
+let adminConfirmResolve=null,adminConfirmBusy=false;
+function setAdminConfirmBusy(busy){
+  adminConfirmBusy=!!busy;
+  [adminConfirmInput,adminConfirmOk,adminConfirmCancel,adminConfirmClose].forEach(function(el){if(el)el.disabled=!!busy});
+}
+function finishAdminConfirm(result){
+  if(adminConfirmModal)adminConfirmModal.hidden=true;
+  if(adminConfirmInput)adminConfirmInput.value='';
+  if(adminConfirmMsg){adminConfirmMsg.textContent='';adminConfirmMsg.className='hint login-msg'}
+  setAdminConfirmBusy(false);
+  var resolve=adminConfirmResolve;adminConfirmResolve=null;
+  if(resolve)resolve(!!result);
+}
+async function submitAdminConfirm(){
+  if(adminConfirmBusy||!adminConfirmResolve)return;
+  const entered=adminConfirmInput?adminConfirmInput.value:'';
+  if(!entered){if(adminConfirmMsg){adminConfirmMsg.textContent='请输入管理员密码。';adminConfirmMsg.className='hint login-msg bad'}if(adminConfirmInput)adminConfirmInput.focus();return}
+  setAdminConfirmBusy(true);
+  if(adminConfirmMsg){adminConfirmMsg.textContent='正在验证…';adminConfirmMsg.className='hint login-msg'}
   try{
+    const adminUser=(authConfig&&authConfig.username)||'Osokin';
     const res=await fetch('https://pxovbafzqzywazeszvad.supabase.co/functions/v1/osoka-admin-auth',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_kWV0WqKveaA1ilX1cJ0xkA__Vpl_kOq'},body:JSON.stringify({username:adminUser,password:String(entered),deviceId:getDeviceId(),label:getDeviceLabel(),claim:true})});
     let data={};try{data=await res.json()}catch(e){}
-    if(!res.ok||!data.ok||!data.token){showTopNotice(adminAuthErrorMessage(data,res.status),'error');return false}
+    if(!res.ok||!data.ok||!data.token){
+      setAdminConfirmBusy(false);
+      if(adminConfirmMsg){adminConfirmMsg.textContent=adminAuthErrorMessage(data,res.status);adminConfirmMsg.className='hint login-msg bad'}
+      if(adminConfirmInput){adminConfirmInput.focus();adminConfirmInput.select()}
+      return;
+    }
     saveAdminServerSession(data);
-    return true;
-  }catch(e){showTopNotice('管理员验证失败：'+e.message,'error');return false}
+    finishAdminConfirm(true);
+  }catch(e){
+    setAdminConfirmBusy(false);
+    if(adminConfirmMsg){adminConfirmMsg.textContent='管理员验证失败：'+(e&&e.message||e);adminConfirmMsg.className='hint login-msg bad'}
+  }
 }
+function requireAdminPassword(actionLabel){
+  if(guestMode)return Promise.resolve(false);
+  if(!adminConfirmModal)return Promise.resolve(false);
+  if(adminConfirmResolve)finishAdminConfirm(false);
+  return new Promise(function(resolve){
+    adminConfirmResolve=resolve;
+    if(adminConfirmDesc)adminConfirmDesc.textContent='请输入管理员密码以'+actionLabel+'。';
+    if(adminConfirmInput)adminConfirmInput.value='';
+    if(adminConfirmMsg){adminConfirmMsg.textContent='';adminConfirmMsg.className='hint login-msg'}
+    setAdminConfirmBusy(false);
+    adminConfirmModal.hidden=false;
+    setTimeout(function(){if(adminConfirmInput)adminConfirmInput.focus()},50);
+  });
+}
+if(adminConfirmOk)adminConfirmOk.addEventListener('click',submitAdminConfirm);
+if(adminConfirmCancel)adminConfirmCancel.addEventListener('click',function(){if(!adminConfirmBusy)finishAdminConfirm(false)});
+if(adminConfirmClose)adminConfirmClose.addEventListener('click',function(){if(!adminConfirmBusy)finishAdminConfirm(false)});
+if(adminConfirmInput)adminConfirmInput.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();submitAdminConfirm()}else if(e.key==='Escape'&&!adminConfirmBusy){e.preventDefault();finishAdminConfirm(false)}});
 window.osokaRequireAdminPassword=requireAdminPassword;
 window.osokaFetchAdminSecret=async function(name){
   if(!adminServerSession||Date.now()>adminServerSessionExp-5000)throw new Error('管理员验证已过期，请重新输入密码');
@@ -4552,6 +4634,8 @@ window.addEventListener('focus',()=>syncTick());
   var sharedEssayMediaPreview=$('sharedEssayMediaPreview'),sharedEssayMediaInput=$('sharedEssayMediaInput'),sharedEssayPickMedia=$('sharedEssayPickMedia'),sharedEssayComposerTitle=$('sharedEssayComposerTitle'),sharedEssaySortHint=$('sharedEssaySortHint');
   var sharedEssayFormatBar=$('sharedEssayFormatBar'),sharedEssayJonasBtn=$('sharedEssayJonasBtn'),sharedJonasPanel=$('sharedJonasPanel'),sharedJonasPrompt=$('sharedJonasPrompt'),sharedJonasStatus=$('sharedJonasStatus'),sharedJonasGenerate=$('sharedJonasGenerate'),sharedJonasPanelClose=$('sharedJonasPanelClose'),sharedEssayColorInput=$('sharedEssayColorInput');
   var essaySavedRange=null,essayJonasRange=null,essayJonasBusy=false,essayJonasPanelOpen=false,essayJonasSeq=0;
+  var spreadsheetModal=$('spreadsheetModal'),spreadsheetTitle=$('spreadsheetTitle'),spreadsheetTabs=$('spreadsheetTabs'),spreadsheetBody=$('spreadsheetBody'),spreadsheetStatus=$('spreadsheetStatus'),spreadsheetDownload=$('spreadsheetDownload'),spreadsheetPrev=$('spreadsheetPrev'),spreadsheetNext=$('spreadsheetNext'),spreadsheetPageInfo=$('spreadsheetPageInfo'),spreadsheetPager=$('spreadsheetPager'),spreadsheetClose=$('spreadsheetClose'),spreadsheetCloseBtn=$('spreadsheetCloseBtn');
+  var spreadsheetWorkbook=null,spreadsheetSheetIndex=0,spreadsheetPage=0,spreadsheetRowsPerPage=100,spreadsheetLibraryPromise=null,spreadsheetLoadSeq=0;
   var openEssayComposeBtn=$('openEssayComposeBtn'),sharedEssayComposeBack=$('sharedEssayComposeBack');
   var sharedEssayFeedPage=$('sharedEssayFeedPage'),sharedEssayManagePage=$('sharedEssayManagePage'),sharedEssayManageStatus=$('sharedEssayManageStatus'),sharedEssayManageList=$('sharedEssayManageList'),essayManageBtn=$('essayManageBtn'),essayManageBackBtn=$('essayManageBackBtn'),essayManageTitle=$('essayManageTitle'),essayFeedHint=$('essayFeedHint');
   var authorProfileModal=$('authorProfileModal'),authorProfileBody=$('authorProfileBody'),authorProfileClose=$('authorProfileClose');
@@ -4975,9 +5059,120 @@ window.addEventListener('focus',()=>syncTick());
     var out=mediaHtml?'<div class="essay-images shared-essay-media">'+mediaHtml+'</div>':'';
     if(files.length)out+='<div class="essay-files">'+files.map(function(f){
       var name=f.name||'未命名文件',size=Number(f.size)||0,mime=f.mime||f.fileMime||'';
-      return '<a class="essay-file" href="'+esc(f.src)+'" download="'+esc(name)+'" target="_blank" rel="noopener noreferrer"><span class="essay-file-icon" aria-hidden="true">📎</span><span class="essay-file-info"><strong>'+esc(name)+'</strong><span class="hint">'+esc(formatBytes(size))+(mime?' · '+esc(mime):'')+'</span></span><span class="essay-file-action">打开 / 下载</span></a>';
+      return '<a class="essay-file" href="'+esc(f.src)+'" download="'+esc(name)+'" target="_blank" rel="noopener noreferrer"><span class="essay-file-icon" aria-hidden="true">📎</span><span class="essay-file-info"><strong>'+esc(name)+'</strong><span class="hint">'+esc(formatBytes(size))+(mime?' · '+esc(mime):'')+'</span></span><span class="essay-file-action">'+(isSpreadsheetFileName(name)?'预览 / 下载':'打开 / 下载')+'</span></a>';
     }).join('')+'</div>';
     return out;
+  }
+  const SPREADSHEET_LIB_URL='https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
+  function isSpreadsheetFileName(name){return /\.(xlsx|xlsm)$/i.test(String(name||''))}
+  function loadSpreadsheetLibrary(){
+    if(window.ExcelJS)return Promise.resolve(window.ExcelJS);
+    if(spreadsheetLibraryPromise)return spreadsheetLibraryPromise;
+    spreadsheetLibraryPromise=new Promise(function(resolve,reject){
+      var s=document.createElement('script');s.src=SPREADSHEET_LIB_URL;s.async=true;
+      s.onload=function(){if(window.ExcelJS)resolve(window.ExcelJS);else{spreadsheetLibraryPromise=null;reject(new Error('表格预览组件加载失败'))}};
+      s.onerror=function(){spreadsheetLibraryPromise=null;reject(new Error('表格预览组件加载失败，请检查网络后重试'))};
+      document.head.appendChild(s);
+    });
+    return spreadsheetLibraryPromise;
+  }
+  function spreadsheetColumnName(n){
+    var s='';while(n>0){var r=(n-1)%26;s=String.fromCharCode(65+r)+s;n=Math.floor((n-1)/26)}return s;
+  }
+  function spreadsheetSetStatus(text,kind){
+    if(!spreadsheetStatus)return;
+    spreadsheetStatus.textContent=text||'';spreadsheetStatus.className='spreadsheet-status hint'+(kind?' login-msg '+kind:'');
+  }
+  function closeSpreadsheetPreview(){
+    spreadsheetLoadSeq++;spreadsheetWorkbook=null;
+    if(spreadsheetModal)spreadsheetModal.hidden=true;
+    if(spreadsheetBody)spreadsheetBody.innerHTML='';
+    if(spreadsheetTabs)spreadsheetTabs.innerHTML='';
+    if(spreadsheetPager)spreadsheetPager.hidden=true;
+    spreadsheetSetStatus('');
+  }
+  function spreadsheetRenderTabs(){
+    if(!spreadsheetTabs||!spreadsheetWorkbook)return;
+    spreadsheetTabs.innerHTML='';
+    var wb=spreadsheetWorkbook,wss=wb.worksheets||[];
+    if(wss.length<=1){spreadsheetTabs.hidden=true;return}
+    spreadsheetTabs.hidden=false;
+    wss.forEach(function(ws,idx){
+      var b=document.createElement('button');b.type='button';b.className='spreadsheet-tab'+(idx===spreadsheetSheetIndex?' active':'');b.dataset.sheetIndex=String(idx);b.textContent=ws.name||('工作表 '+(idx+1));spreadsheetTabs.appendChild(b);
+    });
+  }
+  function spreadsheetRenderSheet(){
+    if(!spreadsheetBody||!spreadsheetWorkbook)return;
+    var ws=spreadsheetWorkbook.worksheets[spreadsheetSheetIndex];
+    if(!ws){spreadsheetBody.innerHTML='<div class="hint" style="padding:16px">没有可显示的工作表。</div>';spreadsheetSetStatus('');return}
+    var totalRows=Math.max(0,Number(ws.rowCount)||0),totalCols=Math.max(0,Number(ws.columnCount)||0);
+    var maxCols=Math.min(totalCols,80),perPage=spreadsheetRowsPerPage;
+    var maxPage=Math.max(0,Math.ceil(totalRows/perPage)-1);
+    spreadsheetPage=Math.min(Math.max(0,spreadsheetPage),maxPage);
+    spreadsheetTabs&&Array.prototype.forEach.call(spreadsheetTabs.children,function(b){b.classList.toggle('active',Number(b.dataset.sheetIndex)===spreadsheetSheetIndex)});
+    if(!totalRows||!totalCols){
+      spreadsheetBody.innerHTML='<div class="hint" style="padding:16px">此工作表为空。</div>';
+      if(spreadsheetPager)spreadsheetPager.hidden=true;
+      spreadsheetSetStatus('工作表「'+(ws.name||'')+'」为空','');
+      return;
+    }
+    var start=spreadsheetPage*perPage,end=Math.min(totalRows,start+perPage);
+    var table=document.createElement('table');table.className='spreadsheet-table';
+    var thead=document.createElement('thead'),htr=document.createElement('tr'),corner=document.createElement('th');
+    corner.className='spreadsheet-rowno';corner.textContent='行';htr.appendChild(corner);
+    for(var c=1;c<=maxCols;c++){var hth=document.createElement('th');hth.textContent=spreadsheetColumnName(c);htr.appendChild(hth)}
+    thead.appendChild(htr);table.appendChild(thead);
+    var tbody=document.createElement('tbody');
+    for(var r=start+1;r<=end;r++){
+      var row=ws.getRow(r),tr=document.createElement('tr'),rn=document.createElement('th');
+      rn.className='spreadsheet-rowno';rn.textContent=String(r);tr.appendChild(rn);
+      for(var cc=1;cc<=maxCols;cc++){
+        var td=document.createElement('td'),cell=row.getCell(cc);
+        td.textContent=cell&&typeof cell.text==='string'?cell.text:'';
+        tr.appendChild(td);
+      }
+      tbody.appendChild(tr);
+    }
+    table.appendChild(tbody);spreadsheetBody.innerHTML='';spreadsheetBody.appendChild(table);
+    spreadsheetBody.scrollTop=0;spreadsheetBody.scrollLeft=0;
+    var status='工作表「'+(ws.name||'')+'」 · 第 '+(start+1)+'–'+end+' 行 / 共 '+totalRows+' 行';
+    if(totalCols>maxCols)status+=' · 仅显示前 '+maxCols+' 列（共 '+totalCols+' 列）';
+    spreadsheetSetStatus(status,'');
+    if(spreadsheetPager){
+      if(totalRows>perPage){
+        spreadsheetPager.hidden=false;
+        if(spreadsheetPrev)spreadsheetPrev.disabled=spreadsheetPage<=0;
+        if(spreadsheetNext)spreadsheetNext.disabled=spreadsheetPage>=maxPage;
+        if(spreadsheetPageInfo)spreadsheetPageInfo.textContent='第 '+(spreadsheetPage+1)+' / '+(maxPage+1)+' 页';
+      }else spreadsheetPager.hidden=true;
+    }
+  }
+  async function openSpreadsheetPreview(url,name){
+    if(!spreadsheetModal||!spreadsheetBody)return;
+    var seq=++spreadsheetLoadSeq;
+    spreadsheetWorkbook=null;spreadsheetSheetIndex=0;spreadsheetPage=0;
+    spreadsheetModal.hidden=false;
+    if(spreadsheetTitle)spreadsheetTitle.textContent=name||'表格预览';
+    if(spreadsheetTabs){spreadsheetTabs.innerHTML='';spreadsheetTabs.hidden=true}
+    if(spreadsheetPager)spreadsheetPager.hidden=true;
+    if(spreadsheetDownload){spreadsheetDownload.href=url;spreadsheetDownload.setAttribute('download',name||'')}
+    spreadsheetBody.innerHTML='<div class="hint" style="padding:16px;line-height:1.7">正在加载表格预览…</div>';
+    spreadsheetSetStatus('正在读取表格文件…','');
+    try{
+      var lib=await loadSpreadsheetLibrary();
+      var res=await fetch(url,{cache:'no-store'});
+      if(!res.ok)throw new Error('文件读取失败（HTTP '+res.status+'）');
+      var buf=await res.arrayBuffer();if(!buf.byteLength)throw new Error('文件为空');
+      var wb=new lib.Workbook();await wb.xlsx.load(buf);
+      if(seq!==spreadsheetLoadSeq||!spreadsheetModal||spreadsheetModal.hidden)return;
+      if(!wb.worksheets||!wb.worksheets.length)throw new Error('没有可显示的工作表');
+      spreadsheetWorkbook=wb;spreadsheetSheetIndex=0;spreadsheetPage=0;
+      spreadsheetRenderTabs();spreadsheetRenderSheet();
+    }catch(e){
+      if(seq!==spreadsheetLoadSeq)return;
+      spreadsheetWorkbook=null;spreadsheetBody.innerHTML='';
+      var box=document.createElement('div');box.className='hint login-msg bad';box.style.cssText='padding:16px;line-height:1.7';box.textContent='无法预览这个表格：'+(e&&e.message||e)+'。可以点击「下载原文件」后用表格软件查看。';spreadsheetBody.appendChild(box);spreadsheetSetStatus('', 'bad');
+    }
   }
   function sharedAuthorHtml(e,stateNote){
     var card=sharedAuthorCard(e),admin=!!e.is_admin||!!card.is_admin;
@@ -5624,6 +5819,16 @@ window.addEventListener('focus',()=>syncTick());
     });
     sharedEssayMediaPreview.addEventListener('dragend',function(){sharedDraftDragIndex=null;clearSharedDraftDragClasses()});
   }
+  if(spreadsheetClose)spreadsheetClose.addEventListener('click',closeSpreadsheetPreview);
+  if(spreadsheetCloseBtn)spreadsheetCloseBtn.addEventListener('click',closeSpreadsheetPreview);
+  if(spreadsheetPrev)spreadsheetPrev.addEventListener('click',function(){if(!spreadsheetWorkbook||spreadsheetPage<=0)return;spreadsheetPage--;spreadsheetRenderSheet()});
+  if(spreadsheetNext)spreadsheetNext.addEventListener('click',function(){if(!spreadsheetWorkbook)return;var ws=spreadsheetWorkbook.worksheets[spreadsheetSheetIndex];if(!ws)return;var max=Math.max(0,Math.ceil((Number(ws.rowCount)||0)/spreadsheetRowsPerPage)-1);if(spreadsheetPage>=max)return;spreadsheetPage++;spreadsheetRenderSheet()});
+  if(spreadsheetTabs)spreadsheetTabs.addEventListener('click',function(e){
+    var tab=e.target.closest('button[data-sheet-index]');if(!tab||!spreadsheetWorkbook)return;
+    var idx=Number(tab.dataset.sheetIndex);if(!Number.isFinite(idx)||idx<0||idx>=spreadsheetWorkbook.worksheets.length)return;
+    spreadsheetSheetIndex=idx;spreadsheetPage=0;spreadsheetRenderSheet();
+  });
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&spreadsheetModal&&!spreadsheetModal.hidden)closeSpreadsheetPreview()});
   document.addEventListener('selectionchange',rememberEssaySelection);
   if(sharedEssayFormatBar)sharedEssayFormatBar.addEventListener('mousedown',function(e){
     if(e.target.closest('button[data-rich-cmd],button[data-rich-color],#sharedEssayJonasBtn'))e.preventDefault();
@@ -5685,6 +5890,11 @@ window.addEventListener('focus',()=>syncTick());
   if(sharedEssayCancel)sharedEssayCancel.addEventListener('click',resetSharedComposer);
   async function onSharedEssayListClick(e){
     var admin=sharedAdminMode();
+    var fileLink=e.target.closest('a.essay-file');
+    if(fileLink&&!(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)){
+      var fileName=fileLink.getAttribute('download')||'';
+      if(isSpreadsheetFileName(fileName)){e.preventDefault();openSpreadsheetPreview(fileLink.href,fileName);return}
+    }
     var mentionBtn=e.target.closest('button[data-mention-oid]');if(mentionBtn){var mentionTarget=sharedMentionTargets()[mentionBtn.dataset.mentionOid];if(mentionTarget)showAuthorProfile(mentionTarget.key);return}
     var authorBtn=e.target.closest('button[data-shared-author]');if(authorBtn){showAuthorProfile(authorBtn.dataset.sharedAuthor);return}
     var thumb=e.target.closest('[data-shared-media-open]');
@@ -5726,6 +5936,7 @@ window.addEventListener('focus',()=>syncTick());
     }
     var adminEdit=e.target.closest('button[data-shared-admin-edit]');
     if(admin&&adminEdit){
+      if(!await window.osokaRequireAdminPassword('修改共享随笔'))return;
       var ae=findSharedEssay(adminEdit.dataset.sharedAdminEdit);
       if(!ae){showActionError('找不到这篇随笔，请刷新后重试。');return}
       try{fillSharedComposer(ae,'管理员编辑')}catch(err){showActionError('打开编辑失败：'+describeError(err));if(typeof showTopNotice==='function')showTopNotice('打开编辑失败：'+describeError(err),'error')}
@@ -5756,6 +5967,7 @@ window.addEventListener('focus',()=>syncTick());
     if(edit){
       var es=findSharedEssay(edit.dataset.sharedEssayEdit);if(!es)return;
       if(!admin&&(!memberMode||!currentUserId||es.author_user_id!==currentUserId))return;
+      if(admin&&!await window.osokaRequireAdminPassword('修改共享随笔'))return;
       try{fillSharedComposer(es,admin?'管理员编辑':(essayPane==='manage'?'我的私密 / 已删除 · 编辑':'正在编辑'))}catch(err){showActionError('打开编辑失败：'+describeError(err));if(typeof showTopNotice==='function')showTopNotice('打开编辑失败：'+describeError(err),'error')}
       return;
     }
