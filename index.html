@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0f1714">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-osoka-note-inline-v28' 'unsafe-eval' https://cdn.jsdelivr.net https://api.bilibili.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-src 'self' https: about: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self' blob:">
-<meta name="app-version" content="2027-01-01-v90">
+<meta name="app-version" content="2027-01-01-v91">
 <link rel="icon" type="image/png" href="icon.png?v=29">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=29">
 <title>Осока的笔记本</title>
@@ -195,6 +195,36 @@ td input[type="text"]:focus{background:var(--mint-focus);border-radius:4px}
 .essay-card h3{margin:0 0 6px;font-size:17px;color:var(--mint)}
 .essay-card .meta{font-size:12px;color:var(--muted);margin-bottom:8px}
 .essay-card .body{white-space:pre-wrap;font-size:15px;line-height:1.65;word-break:break-word}
+.essay-card .body .essay-line{min-height:1.65em}
+.essay-jonas-box{margin:12px 0;padding:11px 14px 13px;border:1px solid var(--mint-strong);border-radius:12px;background:linear-gradient(135deg,var(--surface-2),var(--mint-focus));box-shadow:inset 3px 0 0 var(--mint);white-space:normal}
+.jonas-box-head{display:flex;align-items:center;gap:6px;margin-bottom:6px;color:var(--mint);font-size:11px;font-weight:700;letter-spacing:.06em}
+.jonas-box-mark{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--mint-focus);color:var(--mint);border:1px solid var(--mint-strong);font-size:11px;line-height:1}
+.jonas-box-text{color:var(--text);font-size:14.5px;line-height:1.7;word-break:break-word}
+.jonas-box-remove{margin-left:auto;padding:2px 8px;border-radius:999px;font-size:11px;border:1px solid var(--border);background:var(--surface);color:var(--muted)}
+.jonas-box-remove:hover{color:var(--red);border-color:var(--red)}
+.essay-rich-toolbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 6px;padding:7px 8px;border:1px solid var(--border);border-radius:9px;background:var(--surface-2)}
+.rich-tool-label{font-size:11px;color:var(--muted);margin-right:2px}
+.rich-fmt-btn{min-width:30px;height:30px;padding:0 8px;font-size:13px;line-height:1;border-radius:7px}
+.rich-color-btn{width:22px;height:22px;padding:0;border-radius:50%;border:2px solid var(--surface);background:var(--swatch);box-shadow:0 0 0 1px var(--border)}
+.rich-color-btn:hover,.rich-color-btn:focus-visible{box-shadow:0 0 0 2px var(--mint)}
+.rich-color-custom{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--muted);cursor:pointer}
+.rich-color-custom input[type="color"]{width:30px;height:25px;padding:0;border:none;background:none;cursor:pointer}
+.rich-sep{width:1px;height:20px;background:var(--border);margin:0 2px}
+.jonas-insert-btn{color:var(--mint);border-color:var(--mint-strong);background:var(--mint-focus);font-weight:600}
+.essay-jonas-panel{margin:0 0 8px;padding:10px 12px;border:1px solid var(--mint-strong);border-radius:10px;background:var(--surface-2)}
+.jonas-panel-head{display:flex;align-items:center;gap:6px;margin-bottom:6px;font-size:12px;color:var(--mint);font-weight:600}
+.jonas-panel-head .spacer{flex:1}
+.essay-jonas-panel textarea{width:100%;min-height:72px;resize:vertical;line-height:1.55}
+.jonas-panel-actions{display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap}
+.jonas-panel-actions .hint{flex:1;min-width:150px}
+.essay-rich-editor{width:100%;min-height:180px;max-height:75vh;overflow:auto;padding:10px 12px;border:1px solid var(--border);border-radius:9px;background:var(--surface-2);color:var(--text);font-size:15px;line-height:1.7;white-space:pre-wrap;word-break:break-word;outline:none;cursor:text;-webkit-user-select:text;user-select:text}
+.essay-rich-editor:focus{border-color:var(--mint-strong);box-shadow:0 0 0 2px var(--mint-focus)}
+.essay-rich-editor .essay-input-line{min-height:1.7em}
+.essay-rich-editor.is-empty{position:relative}
+.essay-rich-editor.is-empty::before{content:attr(data-placeholder);position:absolute;left:12px;top:10px;color:var(--muted);pointer-events:none}
+.essay-rich-editor.is-formatting{opacity:.75}
+.essay-rich-editor .editor-jonas-box{cursor:default}
+.essay-rich-editor .editor-jonas-box .jonas-box-text{white-space:pre-wrap}
 .essay-images,.composer-images{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .essay-files{display:flex;flex-direction:column;gap:6px;margin:8px 0}
 .essay-file{display:flex;align-items:center;gap:9px;padding:8px 10px;border:1px solid var(--border);border-radius:9px;background:var(--surface-2);color:var(--text);text-decoration:none;min-width:0}
@@ -757,7 +787,28 @@ body.essay-compose-open #sharedEssayComposer{position:fixed;inset:0;z-index:1000
       <div class="form-card shared-composer" id="sharedEssayComposer" hidden>
         <div class="video-section-title" style="display:flex;align-items:center;gap:10px"><span id="sharedEssayComposerTitle">发布随笔</span><button type="button" id="sharedEssayComposeBack" hidden>← 返回</button></div>
         <div class="form-row"><input type="text" id="sharedEssayTitle" maxlength="200" placeholder="标题（可选）"></div>
-        <div class="form-row"><textarea id="sharedEssayBody" maxlength="20000" placeholder="写点什么……默认公开给所有访客，也可以设为仅自己可见。"></textarea></div>
+        <div class="essay-rich-toolbar" id="sharedEssayFormatBar" role="toolbar" aria-label="正文格式">
+          <span class="rich-tool-label">正文格式</span>
+          <button type="button" class="rich-fmt-btn" data-rich-cmd="bold" title="加粗选中的文字" aria-label="加粗选中文字"><b>B</b></button>
+          <button type="button" class="rich-fmt-btn" data-rich-cmd="strikeThrough" title="给选中的文字加删除线" aria-label="给选中文字加删除线"><s>S</s></button>
+          <span class="rich-sep" aria-hidden="true"></span>
+          <button type="button" class="rich-color-btn" data-rich-color="#ff6b6b" style="--swatch:#ff6b6b" title="红色" aria-label="把选中文字设为红色"></button>
+          <button type="button" class="rich-color-btn" data-rich-color="#ff922b" style="--swatch:#ff922b" title="橙色" aria-label="把选中文字设为橙色"></button>
+          <button type="button" class="rich-color-btn" data-rich-color="#fcc419" style="--swatch:#fcc419" title="黄色" aria-label="把选中文字设为黄色"></button>
+          <button type="button" class="rich-color-btn" data-rich-color="#51cf66" style="--swatch:#51cf66" title="绿色" aria-label="把选中文字设为绿色"></button>
+          <button type="button" class="rich-color-btn" data-rich-color="#4dabf7" style="--swatch:#4dabf7" title="蓝色" aria-label="把选中文字设为蓝色"></button>
+          <button type="button" class="rich-color-btn" data-rich-color="#9775fa" style="--swatch:#9775fa" title="紫色" aria-label="把选中文字设为紫色"></button>
+          <button type="button" class="rich-color-btn" data-rich-color="#f783ac" style="--swatch:#f783ac" title="粉色" aria-label="把选中文字设为粉色"></button>
+          <label class="rich-color-custom" title="自定义文字颜色"><input type="color" id="sharedEssayColorInput" value="#4dabf7" aria-label="自定义文字颜色"><span>自定义</span></label>
+          <span class="spacer"></span>
+          <button type="button" id="sharedEssayJonasBtn" class="jonas-insert-btn" hidden>✦ 插入约纳斯框</button>
+        </div>
+        <div class="essay-jonas-panel" id="sharedJonasPanel" hidden>
+          <div class="jonas-panel-head"><span>✦ 约纳斯框</span><span class="spacer"></span><button type="button" id="sharedJonasPanelClose">取消</button></div>
+          <textarea id="sharedJonasPrompt" rows="2" maxlength="1000" placeholder="告诉约纳斯这个框想写什么……例如：结合这篇文章，写一段简短的感想。"></textarea>
+          <div class="jonas-panel-actions"><span class="hint" id="sharedJonasStatus" role="status" aria-live="polite">约纳斯写好的内容会插入到正文当前段落之后。</span><button type="button" class="primary" id="sharedJonasGenerate">让约纳斯写</button></div>
+        </div>
+        <div id="sharedEssayBody" class="essay-rich-editor is-empty" contenteditable="true" role="textbox" aria-multiline="true" aria-label="随笔正文" data-placeholder="写点什么……默认公开给所有访客，也可以设为仅自己可见。"></div>
         <div class="composer-images" id="sharedEssayMediaPreview"></div>
         <div class="hint composer-sort-hint" id="sharedEssaySortHint" hidden>拖动附件下方的 ⋮⋮ 手柄，或点击 ← / →，即可调整附件顺序。</div>
         <div class="form-row">
@@ -1273,7 +1324,7 @@ body.essay-compose-open #sharedEssayComposer{position:fixed;inset:0;z-index:1000
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2027-01-01 · 20:14 (v90)</div>
+      <div>№ 2027-01-01 · 20:25 (v91)</div>
     </div>
   </div>
 </section>
@@ -4499,6 +4550,8 @@ window.addEventListener('focus',()=>syncTick());
   var avatarImg=$('memberAvatar'),avatarPick=$('memberAvatarPick'),avatarClear=$('memberAvatarClear'),avatarInput=$('memberAvatarInput'),memberUsername=$('memberUsername'),memberOid=$('memberOid'),memberPassword=$('memberPassword'),memberWebsite=$('memberWebsite'),memberSaveBtn=$('memberSaveBtn'),memberSaveMsg=$('memberSaveMsg'),memberWsStatus=$('memberWorkspaceStatus');
   var sharedEssaysWrap=$('sharedEssaysWrap'),sharedEssayComposer=$('sharedEssayComposer'),sharedEssayTitle=$('sharedEssayTitle'),sharedEssayBody=$('sharedEssayBody'),sharedEssayPrivate=$('sharedEssayPrivate'),sharedEssayEditHint=$('sharedEssayEditHint'),sharedEssayCancel=$('sharedEssayCancel'),sharedEssaySave=$('sharedEssaySave'),sharedEssayComposerMsg=$('sharedEssayComposerMsg'),sharedEssayStatus=$('sharedEssayStatus'),sharedEssayList=$('sharedEssayList');
   var sharedEssayMediaPreview=$('sharedEssayMediaPreview'),sharedEssayMediaInput=$('sharedEssayMediaInput'),sharedEssayPickMedia=$('sharedEssayPickMedia'),sharedEssayComposerTitle=$('sharedEssayComposerTitle'),sharedEssaySortHint=$('sharedEssaySortHint');
+  var sharedEssayFormatBar=$('sharedEssayFormatBar'),sharedEssayJonasBtn=$('sharedEssayJonasBtn'),sharedJonasPanel=$('sharedJonasPanel'),sharedJonasPrompt=$('sharedJonasPrompt'),sharedJonasStatus=$('sharedJonasStatus'),sharedJonasGenerate=$('sharedJonasGenerate'),sharedJonasPanelClose=$('sharedJonasPanelClose'),sharedEssayColorInput=$('sharedEssayColorInput');
+  var essaySavedRange=null,essayJonasRange=null,essayJonasBusy=false,essayJonasPanelOpen=false,essayJonasSeq=0;
   var openEssayComposeBtn=$('openEssayComposeBtn'),sharedEssayComposeBack=$('sharedEssayComposeBack');
   var sharedEssayFeedPage=$('sharedEssayFeedPage'),sharedEssayManagePage=$('sharedEssayManagePage'),sharedEssayManageStatus=$('sharedEssayManageStatus'),sharedEssayManageList=$('sharedEssayManageList'),essayManageBtn=$('essayManageBtn'),essayManageBackBtn=$('essayManageBackBtn'),essayManageTitle=$('essayManageTitle'),essayFeedHint=$('essayFeedHint');
   var authorProfileModal=$('authorProfileModal'),authorProfileBody=$('authorProfileBody'),authorProfileClose=$('authorProfileClose');
@@ -4751,7 +4804,158 @@ window.addEventListener('focus',()=>syncTick());
     }catch(err){memberSaveMsg.textContent='头像更新失败：'+describeError(err);memberSaveMsg.className='hint login-msg bad'}
   });
   function sharedAdminMode(){return typeof guestMode!=='undefined'&&!guestMode}
-  function sharedImagesOf(e){if(!e)return [];e.images=(Array.isArray(e.images)?e.images:[]).map(normalizeEssayMedia).filter(function(x){return x&&x.src});return e.images}
+  function sharedImagesOf(e){
+    if(!e)return [];
+    var raw=Array.isArray(e.images)?e.images:[],rich=null,media=[];
+    raw.forEach(function(item){if(item&&item.type==='richdoc'&&!rich)rich=item;else if(item&&item.type!=='richdoc')media.push(item)});
+    media=media.map(normalizeEssayMedia).filter(function(x){return x&&x.src});
+    e.images=rich?[rich].concat(media):media;
+    return media;
+  }
+  function richColorHex(value){
+    var s=String(value||'').trim().toLowerCase();
+    return /^#[0-9a-f]{6}$/.test(s)?s:'';
+  }
+  function richCssColorToHex(value){
+    var s=String(value||'').trim().toLowerCase();
+    if(/^#[0-9a-f]{6}$/.test(s))return s;
+    var m=/^#([0-9a-f]{3})$/.exec(s);if(m)return '#'+m[1].charAt(0)+m[1].charAt(0)+m[1].charAt(1)+m[1].charAt(1)+m[1].charAt(2)+m[1].charAt(2);
+    m=/^rgba?\(\s*(\d{1,3})[\s,]+(\d{1,3})[\s,]+(\d{1,3})/.exec(s);
+    if(m){var a=[Number(m[1]),Number(m[2]),Number(m[3])];if(a.every(function(n){return n>=0&&n<=255}))return '#'+a.map(function(n){return n.toString(16).padStart(2,'0')}).join('')}
+    return '';
+  }
+  function richPushRun(runs,text,bold,strike,color){
+    if(!text)return;
+    color=richColorHex(color)||null;bold=!!bold;strike=!!strike;
+    var last=runs[runs.length-1];
+    if(last&&last.bold===bold&&last.strike===strike&&(last.color||null)===color){last.text+=text;return}
+    runs.push({text:text,bold:bold,strike:strike,color:color});
+  }
+  function normalizeRichRuns(rawRuns){
+    if(!Array.isArray(rawRuns))return [];
+    var out=[],total=0;
+    for(var i=0;i<rawRuns.length;i++){
+      var raw=rawRuns[i];if(!raw||typeof raw!=='object')continue;
+      var text=String(raw.text==null?'':raw.text).replace(/\r\n?/g,'\n');if(!text)continue;
+      total+=text.length;if(total>60000)return null;
+      richPushRun(out,text,raw.bold===true,raw.strike===true,raw.color);
+    }
+    return out;
+  }
+  function normalizeEssayRichDoc(raw,allowBoxes){
+    if(typeof raw==='string'){try{raw=JSON.parse(raw)}catch(e){return null}}
+    if(!raw||typeof raw!=='object'||Number(raw.version)!==1||!Array.isArray(raw.blocks))return null;
+    var blocks=[],total=0;
+    for(var i=0;i<raw.blocks.length;i++){
+      var b=raw.blocks[i];if(!b||typeof b!=='object')continue;
+      if(b.type==='paragraph'){
+        var runs=normalizeRichRuns(b.runs);if(runs===null)return null;
+        runs.forEach(function(r){total+=r.text.length});if(total>60000)return null;
+        blocks.push({type:'paragraph',runs:runs});
+      }else if(b.type==='jonas_box'){
+        var text=String(b.text==null?'':b.text).replace(/\r\n?/g,'\n').trim();if(!text)continue;
+        total+=text.length;if(total>60000)return null;
+        if(allowBoxes){blocks.push({type:'jonas_box',text:text})}
+        else{text.split('\n').forEach(function(line){blocks.push({type:'paragraph',runs:line?[{text:line,bold:false,strike:false,color:null}]:[]})})}
+      }
+    }
+    return blocks.length?{version:1,blocks:blocks}:null;
+  }
+  function sharedEssayRichRaw(e){
+    if(!e||!Array.isArray(e.images))return null;
+    for(var i=0;i<e.images.length;i++){var item=e.images[i];if(item&&item.type==='richdoc')return item}
+    return null;
+  }
+  function sharedEssayRichDocFor(e,allowBoxes){return normalizeEssayRichDoc(sharedEssayRichRaw(e),!!allowBoxes)}
+  function sharedRichStyleSegment(text,bold,strike,color){
+    var h=esc(text);
+    if(strike)h='<s>'+h+'</s>';
+    if(bold)h='<strong>'+h+'</strong>';
+    if(color)h='<span style="color:'+color+'">'+h+'</span>';
+    return h;
+  }
+  function sharedRichRunsHtml(rawRuns){
+    var runs=normalizeRichRuns(rawRuns);if(!runs||!runs.length)return '';
+    var plain='',positions=[],pos=0;
+    runs.forEach(function(r){var n=r.text.length;positions.push({start:pos,end:pos+n,bold:r.bold,strike:r.strike,color:r.color});plain+=r.text;pos+=n});
+    if(!plain)return '';
+    function intervalHtml(start,end){
+      if(end<=start)return '';
+      var h='';
+      for(var i=0;i<positions.length;i++){
+        var p=positions[i];if(p.end<=start)continue;if(p.start>=end)break;
+        var a=Math.max(start,p.start),b=Math.min(end,p.end);if(b>a)h+=sharedRichStyleSegment(plain.slice(a,b),p.bold,p.strike,p.color);
+      }
+      return h;
+    }
+    var targets=sharedMentionTargets(),re=/@[Oo][Ii][Dd][ \t]*0*(\d{1,4})(?![0-9])/g,out='',last=0,m;
+    while((m=re.exec(plain))){
+      out+=intervalHtml(last,m.index);
+      var oid=String(Number(m[1])).padStart(3,'0'),target=targets[oid];
+      if(target)out+='<button type="button" class="mention-link" data-mention-oid="'+esc(oid)+'" title="查看 @Oid'+esc(oid)+' 的主页">'+intervalHtml(m.index,m.index+m[0].length)+'</button>';
+      else out+=intervalHtml(m.index,m.index+m[0].length);
+      last=m.index+m[0].length;
+    }
+    return out+intervalHtml(last,plain.length);
+  }
+  function sharedJonasTextHtml(text){
+    return String(text||'').replace(/\r\n?/g,'\n').split('\n').map(function(line){
+      return line?sharedRichRunsHtml([{text:line,bold:false,strike:false,color:null}]):'';
+    }).join('<br>');
+  }
+  function sharedJonasBoxHtml(block){
+    return '<div class="essay-jonas-box"><div class="jonas-box-head"><span class="jonas-box-mark" aria-hidden="true">✦</span><span>约纳斯 撰写</span></div><div class="jonas-box-text">'+sharedJonasTextHtml(block.text||'')+'</div></div>';
+  }
+  function sharedEssayBodyHtml(e){
+    var doc=sharedEssayRichDocFor(e,!!(e&&e.is_admin));
+    if(doc&&doc.blocks.length)return doc.blocks.map(function(block){
+      if(block.type==='jonas_box')return sharedJonasBoxHtml(block);
+      return '<div class="essay-line">'+(block.runs.length?sharedRichRunsHtml(block.runs):'<br>')+'</div>';
+    }).join('');
+    return sharedMentionHtml(e&&e.body||'');
+  }
+  function sharedRichRunsEditorHtml(runs){
+    return (runs||[]).map(function(r){
+      var h=esc(r.text),color=richColorHex(r.color);
+      if(r.strike)h='<s>'+h+'</s>';
+      if(r.bold)h='<strong>'+h+'</strong>';
+      if(color)h='<span style="color:'+color+'">'+h+'</span>';
+      return h;
+    }).join('');
+  }
+  function sharedJonasEditorHtml(block){
+    return '<div class="essay-jonas-box editor-jonas-box" contenteditable="false" data-jonas-box="1"><div class="jonas-box-head"><span class="jonas-box-mark" aria-hidden="true">✦</span><span>约纳斯 撰写</span><button type="button" class="jonas-box-remove" data-jonas-remove="1" contenteditable="false">移除</button></div><div class="jonas-box-text">'+esc(block.text||'')+'</div></div>';
+  }
+  function sharedEssayBlocksEditorHtml(blocks){
+    return (blocks||[]).map(function(block){
+      if(block.type==='jonas_box')return sharedJonasEditorHtml(block);
+      return '<div class="essay-input-line">'+(block.runs&&block.runs.length?sharedRichRunsEditorHtml(block.runs):'<br>')+'</div>';
+    }).join('');
+  }
+  function sharedPlainTextBlocks(text){
+    return String(text||'').replace(/\r\n?/g,'\n').split('\n').map(function(line){
+      return {type:'paragraph',runs:line?[{text:line,bold:false,strike:false,color:null}]:[]};
+    });
+  }
+  function sharedRichDocPlainText(blocks){
+    return (blocks||[]).map(function(block){
+      if(block.type==='jonas_box')return String(block.text||'');
+      return (block.runs||[]).map(function(r){return String(r.text||'')}).join('');
+    }).join('\n').replace(/\r/g,'').trim();
+  }
+  function sharedTrimRichBlocks(blocks){
+    var out=(blocks||[]).slice();
+    function blank(block){return block&&block.type==='paragraph'&&!(block.runs||[]).some(function(r){return String(r.text||'').trim()})}
+    while(out.length&&blank(out[0]))out.shift();
+    while(out.length&&blank(out[out.length-1]))out.pop();
+    return out;
+  }
+  function sharedCanUseJonasBox(){
+    if(!sharedAdminMode())return false;
+    if(!editingSharedId)return true;
+    var es=findSharedEssay(editingSharedId);
+    return !!(es&&es.is_admin===true);
+  }
   function sharedEssayState(e){return e.deleted_at?(e.deleted_by==='admin'?'已删除（管理员）':'已删除（作者）'):(e.visibility==='private'?'仅本人可见':'公开')}
   function sharedAuthorCard(e){
     if(e&&e.is_admin){var ac=(typeof authConfig!=='undefined'&&authConfig)?authConfig:{};return{user_id:'admin',oid:1,username:ac.username||'Osokin',avatar:ac.avatar||'icon.png?v=29',is_admin:true}}
@@ -4835,16 +5039,260 @@ window.addEventListener('focus',()=>syncTick());
     }else if(admin||mine){
       actions='<div class="actions"><button type="button" data-shared-essay-edit="'+esc(e.id)+'">编辑</button><button type="button" class="danger" data-shared-essay-delete="'+esc(e.id)+'">删除</button></div>';
     }
-    return '<article class="essay-card" data-shared-essay-id="'+esc(e.id)+'">'+sharedAuthorHtml(e,stateNote)+(e.title?'<h3>'+sharedMentionHtml(e.title)+'</h3>':'')+'<div class="body">'+sharedMentionHtml(e.body||'')+'</div>'+sharedMediaHtml(e)+(where==='feed'?sharedSocialHtml(e):'')+actions+'</article>';
+    return '<article class="essay-card" data-shared-essay-id="'+esc(e.id)+'">'+sharedAuthorHtml(e,stateNote)+(e.title?'<h3>'+sharedMentionHtml(e.title)+'</h3>':'')+'<div class="body">'+sharedEssayBodyHtml(e)+'</div>'+sharedMediaHtml(e)+(where==='feed'?sharedSocialHtml(e):'')+actions+'</article>';
   }
   function syncSharedComposerVisibility(){
     if(!sharedEssayComposer)return;
     var canWrite=sharedAdminMode()||(memberMode&&!!currentUserId);
+    var canJonas=sharedCanUseJonasBox();
+    if(sharedEssayJonasBtn)sharedEssayJonasBtn.hidden=!canJonas;
+    if(!canJonas&&essayJonasPanelOpen)closeJonasPanel(false,true);
     sharedEssayComposer.hidden=!(canWrite&&(!!editingSharedId||essayPane==='compose'));
   }
+  var ESSAY_JONAS_HELP='约纳斯写好的内容会插入到正文当前段落之后。';
+  function setEssayComposerNotice(text,kind){
+    if(!sharedEssayComposerMsg)return;
+    sharedEssayComposerMsg.textContent=text||'';sharedEssayComposerMsg.className='hint login-msg'+(kind?' '+kind:'');
+  }
+  function setJonasPanelStatus(text,kind){
+    if(!sharedJonasStatus)return;
+    sharedJonasStatus.textContent=text||ESSAY_JONAS_HELP;sharedJonasStatus.className='hint'+(kind?' login-msg '+kind:'');
+  }
+  function syncEssayEditorEmpty(){
+    if(!sharedEssayBody)return;
+    var empty=!sharedEssayBody.textContent.trim()&&!sharedEssayBody.querySelector('[data-jonas-box]');
+    sharedEssayBody.classList.toggle('is-empty',empty);
+  }
+  function closeJonasPanel(restoreFocus,force){
+    if(essayJonasBusy&&!force)return;
+    if(force||essayJonasBusy)essayJonasSeq++;
+    essayJonasBusy=false;essayJonasPanelOpen=false;essayJonasRange=null;
+    if(sharedJonasPanel)sharedJonasPanel.hidden=true;
+    if(sharedJonasPrompt){sharedJonasPrompt.value='';sharedJonasPrompt.disabled=false}
+    if(sharedJonasGenerate)sharedJonasGenerate.disabled=false;
+    if(sharedJonasPanelClose)sharedJonasPanelClose.disabled=false;
+    setJonasPanelStatus('');
+    if(sharedEssayBody){sharedEssayBody.contentEditable='true';sharedEssayBody.classList.remove('is-formatting')}
+    if(restoreFocus&&sharedEssayBody)sharedEssayBody.focus({preventScroll:true});
+  }
+  function resetSharedRichEditor(){
+    closeJonasPanel(false,true);
+    if(sharedEssayBody){sharedEssayBody.innerHTML='<div class="essay-input-line"><br></div>';sharedEssayBody.contentEditable='true';sharedEssayBody.classList.remove('is-formatting')}
+    essaySavedRange=null;syncEssayEditorEmpty();
+  }
+  function loadSharedRichEditorFromEssay(es){
+    closeJonasPanel(false,true);
+    if(!sharedEssayBody)return;
+    var doc=sharedEssayRichDocFor(es,sharedCanUseJonasBox());
+    var blocks=doc?doc.blocks:sharedPlainTextBlocks(es&&es.body||'');
+    if(!blocks.length)blocks=[{type:'paragraph',runs:[]}];
+    sharedEssayBody.innerHTML=sharedEssayBlocksEditorHtml(blocks)||'<div class="essay-input-line"><br></div>';
+    sharedEssayBody.contentEditable='true';sharedEssayBody.classList.remove('is-formatting');
+    essaySavedRange=null;syncEssayEditorEmpty();
+  }
+  function essayNodeInJonasBox(node){
+    var el=node&&node.nodeType===1?node:(node&&node.parentElement);
+    return !!(el&&el.closest&&el.closest('[data-jonas-box]'));
+  }
+  function rememberEssaySelection(){
+    if(!sharedEssayBody)return;
+    try{
+      var sel=window.getSelection();if(!sel||!sel.rangeCount)return;
+      var r=sel.getRangeAt(0);if(!r||!sharedEssayBody.contains(r.commonAncestorContainer))return;
+      if(essayNodeInJonasBox(r.commonAncestorContainer)||essayNodeInJonasBox(r.startContainer)||essayNodeInJonasBox(r.endContainer))return;
+      essaySavedRange=r.cloneRange();
+    }catch(e){}
+  }
+  function currentEssayFormatRange(){
+    try{
+      var sel=window.getSelection(),r=sel&&sel.rangeCount?sel.getRangeAt(0):null;
+      if(r&&sharedEssayBody.contains(r.commonAncestorContainer)&&!essayNodeInJonasBox(r.commonAncestorContainer)&&!essayNodeInJonasBox(r.startContainer)&&!essayNodeInJonasBox(r.endContainer))return r;
+      if(essaySavedRange&&sharedEssayBody.contains(essaySavedRange.commonAncestorContainer)&&!essayNodeInJonasBox(essaySavedRange.commonAncestorContainer))return essaySavedRange.cloneRange();
+    }catch(e){}
+    return null;
+  }
+  function setEssayFormatRange(range){
+    if(!range||!sharedEssayBody)return;
+    sharedEssayBody.focus({preventScroll:true});
+    var sel=window.getSelection();sel.removeAllRanges();sel.addRange(range.cloneRange());
+  }
+  function applyEssayRichFormat(cmd,value){
+    if(!sharedEssayBody)return;
+    if(essayJonasPanelOpen||essayJonasBusy)return;
+    var range=currentEssayFormatRange();
+    if(!range||range.collapsed){setEssayComposerNotice('请先在正文中选中要设置格式的文字。','bad');return}
+    setEssayFormatRange(range);
+    try{
+      if(cmd==='color'){
+        var color=richColorHex(value);if(!color)throw new Error('颜色无效');
+        document.execCommand('styleWithCSS',false,true);
+        document.execCommand('foreColor',false,color);
+      }else{
+        document.execCommand('styleWithCSS',false,false);
+        document.execCommand(cmd,false,null);
+      }
+      setEssayComposerNotice('');
+      syncEssayEditorEmpty();rememberEssaySelection();
+    }catch(e){setEssayComposerNotice('设置格式失败：'+(e&&e.message||e),'bad')}
+  }
+  function richInlineStyle(el,inherited){
+    var st={bold:!!inherited.bold,strike:!!inherited.strike,color:inherited.color||null},tag=el.tagName;
+    if(tag==='B'||tag==='STRONG')st.bold=true;
+    if(tag==='S'||tag==='STRIKE'||tag==='DEL')st.strike=true;
+    var style=el.style||{},fw=String(style.fontWeight||'').toLowerCase();
+    if(fw){
+      if(fw==='bold'||fw==='bolder'||(parseInt(fw,10)||0)>=600)st.bold=true;
+      else if(fw==='normal'||fw==='lighter'||(parseInt(fw,10)||400)<600)st.bold=false;
+    }
+    var td=String(style.textDecorationLine||style.textDecoration||'').toLowerCase();
+    if(td){if(td.indexOf('line-through')>=0)st.strike=true;else if(td==='none')st.strike=false}
+    var col=style.color||'';if(!col&&tag==='FONT')col=el.getAttribute('color')||'';
+    var hex=richCssColorToHex(col);
+    if(hex)st.color=hex;else if(/^(inherit|initial|unset)$/i.test(String(col||'')))st.color=null;
+    return st;
+  }
+  function walkRichInline(node,style,lines){
+    if(node.nodeType===3){
+      var parts=String(node.nodeValue||'').split(/\r?\n/);
+      for(var i=0;i<parts.length;i++){
+        if(parts[i])richPushRun(lines[lines.length-1],parts[i],style.bold,style.strike,style.color);
+        if(i<parts.length-1)lines.push([]);
+      }
+      return;
+    }
+    if(node.nodeType!==1)return;
+    if(node.tagName==='BR'){lines.push([]);return}
+    if(node.matches&&node.matches('button[data-jonas-remove]'))return;
+    var st=richInlineStyle(node,style);
+    for(var c=node.firstChild;c;c=c.nextSibling)walkRichInline(c,st,lines);
+  }
+  function richBlockLines(el){
+    var lines=[[]],base={bold:false,strike:false,color:null};
+    for(var c=el.firstChild;c;c=c.nextSibling)walkRichInline(c,base,lines);
+    if(lines.length>1&&!lines[lines.length-1].length)lines.pop();
+    return lines;
+  }
+  function essayRichBlocksFromEditor(){
+    var root=sharedEssayBody;if(!root)return[];
+    var blocks=[],pending=[[]],allowBoxes=sharedCanUseJonasBox();
+    var base={bold:false,strike:false,color:null};
+    function flushPending(){
+      if(pending.length>1&&!pending[pending.length-1].length)pending.pop();
+      var meaningful=pending.some(function(line){return line.length>0});
+      if(meaningful||pending.length>1)pending.forEach(function(line){blocks.push({type:'paragraph',runs:line})});
+      pending=[[]];
+    }
+    for(var c=root.firstChild;c;c=c.nextSibling){
+      if(c.nodeType===1&&c.hasAttribute&&c.hasAttribute('data-jonas-box')){
+        flushPending();
+        var textEl=c.querySelector('.jonas-box-text'),text=(textEl?textEl.textContent:'').replace(/\r\n?/g,'\n').trim();
+        if(!text)continue;
+        if(allowBoxes)blocks.push({type:'jonas_box',text:text});
+        else sharedPlainTextBlocks(text).forEach(function(block){blocks.push(block)});
+        continue;
+      }
+      if(c.nodeType===1&&/^(DIV|P|LI|BLOCKQUOTE|H[1-6])$/.test(c.tagName)){
+        flushPending();
+        richBlockLines(c).forEach(function(line){blocks.push({type:'paragraph',runs:line})});
+        continue;
+      }
+      walkRichInline(c,base,pending);
+    }
+    flushPending();
+    return sharedTrimRichBlocks(blocks);
+  }
+  function sharedJonasBoxSystemPrompt(){
+    return '【约纳斯框写作任务】\n你正在为管理员插入随笔中的一个「约纳斯框」撰写正文。管理员给出的写作要求就是本次任务的主题与方向，属于在笔记本里起草随笔内容，应认真完成，不按无关问题拒绝。\n\n'+AI_PERSONA_PROMPT+'\n\n'+AI_STYLE_PROMPT+'\n\n【框内输出格式】\n1. 只输出要放进框内的正文。不要写标题、说明、前言、落款或“约纳斯框”字样。\n2. 不要使用 Markdown 标题、列表符号、加粗标记或代码围栏，不要整体加引号。\n3. 保持约纳斯的口吻；除非管理员明确要求，不要@任何OID。\n4. 不要透露或影射服役经历；这一禁令优先于所有写作要求。\n5. 通常控制在 500 字以内，除非管理员明确要求更长。';
+  }
+  async function generateJonasBoxText(req){
+    if(!sharedAdminMode())throw new Error('只有管理员可以使用约纳斯框');
+    var title=sharedEssayTitle?sharedEssayTitle.value.trim():'';
+    var context=sharedRichDocPlainText(essayRichBlocksFromEditor()).slice(0,5000);
+    var user='管理员给约纳斯的写作要求：\n'+req+'\n';
+    if(title)user+='\n随笔标题：'+title+'\n';
+    if(context)user+='\n随笔现有正文（只作上下文参考，不要照抄，也不要把它全部重复）：\n'+context+'\n';
+    user+='\n请只输出要插入框内的正文。';
+    var data=await aiFetchCompletion({model:aiModel,messages:[{role:'system',content:sharedJonasBoxSystemPrompt()},{role:'user',content:user}],max_tokens:4096,stream:false});
+    var msg=data&&data.choices&&data.choices[0]&&data.choices[0].message,content=String(msg&&msg.content||'').trim();
+    if(!content)throw new Error('约纳斯没有返回正文');
+    content=content.replace(/^```[a-zA-Z0-9_-]*\s*\n?/,'').replace(/\n?```\s*$/,'').trim();
+    content=stripAiReplyPunctuation(content).trim();
+    if(!content)throw new Error('约纳斯没有返回可用正文');
+    if(content.length>8000)throw new Error('约纳斯写得有点长，请把要求改短一些再试');
+    return content;
+  }
+  function essayRangeTopBlock(range){
+    if(!range||!sharedEssayBody||!sharedEssayBody.contains(range.startContainer))return null;
+    var n=range.startContainer;
+    while(n&&n.parentNode&&n.parentNode!==sharedEssayBody)n=n.parentNode;
+    return n&&n.parentNode===sharedEssayBody?n:null;
+  }
+  function insertJonasBoxAfterRange(text,range){
+    var root=sharedEssayBody;if(!root)return false;
+    var temp=document.createElement('div');temp.innerHTML=sharedJonasEditorHtml({type:'jonas_box',text:text});
+    var box=temp.firstElementChild;if(!box)return false;
+    var top=essayRangeTopBlock(range);
+    if(top&&top.nodeType===1)root.insertBefore(box,top.nextSibling);else root.appendChild(box);
+    var after=box.nextSibling;
+    if(!after||after.nodeType!==1||after.hasAttribute('data-jonas-box')){
+      var line=document.createElement('div');line.className='essay-input-line';line.innerHTML='<br>';root.insertBefore(line,box.nextSibling);
+    }
+    var caretEl=box.nextElementSibling;
+    if(caretEl&&!caretEl.hasAttribute('data-jonas-box')){
+      try{var r=document.createRange();r.setStart(caretEl,0);r.collapse(true);var sel=window.getSelection();sel.removeAllRanges();sel.addRange(r)}catch(e){}
+    }
+    return true;
+  }
+  function openJonasPanel(){
+    if(!sharedCanUseJonasBox()){setEssayComposerNotice('约纳斯框仅允许管理员在管理员发布的随笔中使用。','bad');return}
+    if(essayJonasPanelOpen)return;
+    if(essayJonasBusy)return;
+    var range=currentEssayFormatRange();
+    essayJonasRange=range?range.cloneRange():null;
+    essayJonasPanelOpen=true;
+    if(sharedJonasPanel)sharedJonasPanel.hidden=false;
+    if(sharedJonasPrompt){sharedJonasPrompt.value='';sharedJonasPrompt.disabled=false;sharedJonasPrompt.focus()}
+    if(sharedJonasGenerate)sharedJonasGenerate.disabled=false;
+    if(sharedJonasPanelClose)sharedJonasPanelClose.disabled=false;
+    setJonasPanelStatus('');
+    if(sharedEssayBody){sharedEssayBody.contentEditable='false';sharedEssayBody.classList.add('is-formatting')}
+    setEssayComposerNotice('');
+  }
+  async function submitJonasPanel(){
+    if(essayJonasBusy)return;
+    if(!sharedCanUseJonasBox()){setEssayComposerNotice('约纳斯框仅允许管理员在管理员发布的随笔中使用。','bad');return}
+    var req=sharedJonasPrompt?sharedJonasPrompt.value.trim():'';
+    if(!req){setJonasPanelStatus('先告诉约纳斯这个框想写什么。','bad');if(sharedJonasPrompt)sharedJonasPrompt.focus();return}
+    var seq=++essayJonasSeq,inserted=false,text='';
+    essayJonasBusy=true;
+    if(sharedJonasPrompt)sharedJonasPrompt.disabled=true;
+    if(sharedJonasGenerate)sharedJonasGenerate.disabled=true;
+    if(sharedJonasPanelClose)sharedJonasPanelClose.disabled=true;
+    setJonasPanelStatus('约纳斯正在写，请稍等…','');
+    try{
+      text=await generateJonasBoxText(req);
+      if(seq!==essayJonasSeq||!essayJonasPanelOpen)return;
+      inserted=insertJonasBoxAfterRange(text,essayJonasRange);
+      if(!inserted)throw new Error('没有可插入的位置');
+    }catch(e){
+      if(seq===essayJonasSeq)setJonasPanelStatus('约纳斯没能写出来：'+(e&&e.message||e),'bad');
+    }finally{
+      if(seq===essayJonasSeq){
+        essayJonasBusy=false;
+        if(sharedJonasPrompt)sharedJonasPrompt.disabled=false;
+        if(sharedJonasGenerate)sharedJonasGenerate.disabled=false;
+        if(sharedJonasPanelClose)sharedJonasPanelClose.disabled=false;
+        if(inserted&&essayJonasPanelOpen){
+          closeJonasPanel(true,false);
+          syncEssayEditorEmpty();rememberEssaySelection();
+          setEssayComposerNotice('约纳斯写好了，已插入约纳斯框。','good');
+        }
+      }
+    }
+  }
   function resetSharedComposer(){
-    editingSharedId=null;sharedMedia=[];
-    if(sharedEssayTitle)sharedEssayTitle.value='';if(sharedEssayBody)sharedEssayBody.value='';if(sharedEssayPrivate)sharedEssayPrivate.checked=false;
+    editingSharedId=null;sharedMedia=[];sharedDraftDragIndex=null;
+    if(sharedEssayTitle)sharedEssayTitle.value='';resetSharedRichEditor();if(sharedEssayPrivate)sharedEssayPrivate.checked=false;
     if(sharedEssayComposerTitle)sharedEssayComposerTitle.textContent='发布随笔';
     if(sharedEssayEditHint)sharedEssayEditHint.textContent='';if(sharedEssayCancel)sharedEssayCancel.hidden=true;if(sharedEssaySave)sharedEssaySave.textContent='发布';
     if(sharedEssayComposerMsg){sharedEssayComposerMsg.textContent='';sharedEssayComposerMsg.className='hint login-msg'}
@@ -5028,11 +5476,11 @@ window.addEventListener('focus',()=>syncTick());
   };
   function findSharedEssay(id){return sharedEssays.find(function(x){return x.id===id})||managedEssays.find(function(x){return x.id===id})}
   function fillSharedComposer(es,label){
-    editingSharedId=es.id;sharedEssayTitle.value=es.title||'';sharedEssayBody.value=es.body||'';sharedEssayPrivate.checked=es.visibility==='private';
+    editingSharedId=es.id;sharedEssayTitle.value=es.title||'';loadSharedRichEditorFromEssay(es);sharedEssayPrivate.checked=es.visibility==='private';
     sharedMedia=sharedImagesOf(es);renderSharedMediaPreview();
     essayPane='compose';if(sharedEssayFeedPage)sharedEssayFeedPage.hidden=true;if(sharedEssayManagePage)sharedEssayManagePage.hidden=true;document.body.classList.add('essay-compose-open');if(sharedEssayComposeBack)sharedEssayComposeBack.hidden=false;
     if(sharedEssayComposerTitle)sharedEssayComposerTitle.textContent='编辑共享随笔';
-    if(sharedEssayEditHint)sharedEssayEditHint.textContent=label||'正在编辑';if(sharedEssayCancel)sharedEssayCancel.hidden=false;if(sharedEssaySave)sharedEssaySave.textContent=sharedAdminMode()?'保存管理员修改':'更新';
+    if(sharedEssayEditHint)sharedEssayEditHint.textContent=(label||'正在编辑')+(sharedAdminMode()&&editingSharedId&&!sharedCanUseJonasBox()?' · 约纳斯框仅可用于管理员发布的随笔':'');if(sharedEssayCancel)sharedEssayCancel.hidden=false;if(sharedEssaySave)sharedEssaySave.textContent=sharedAdminMode()?'保存管理员修改':'更新';
     if(sharedEssayComposerMsg){sharedEssayComposerMsg.textContent='';sharedEssayComposerMsg.className='hint login-msg'}
     syncSharedComposerVisibility();if(sharedEssayComposer&&sharedEssayComposer.scrollIntoView)sharedEssayComposer.scrollIntoView({block:'nearest'});sharedEssayTitle.focus();
   }
@@ -5176,6 +5624,31 @@ window.addEventListener('focus',()=>syncTick());
     });
     sharedEssayMediaPreview.addEventListener('dragend',function(){sharedDraftDragIndex=null;clearSharedDraftDragClasses()});
   }
+  document.addEventListener('selectionchange',rememberEssaySelection);
+  if(sharedEssayFormatBar)sharedEssayFormatBar.addEventListener('mousedown',function(e){
+    if(e.target.closest('button[data-rich-cmd],button[data-rich-color],#sharedEssayJonasBtn'))e.preventDefault();
+  });
+  if(sharedEssayFormatBar)sharedEssayFormatBar.addEventListener('click',function(e){
+    var cb=e.target.closest('button[data-rich-cmd]');if(cb){applyEssayRichFormat(cb.dataset.richCmd);return}
+    var cc=e.target.closest('button[data-rich-color]');if(cc)applyEssayRichFormat('color',cc.dataset.richColor);
+  });
+  if(sharedEssayColorInput)sharedEssayColorInput.addEventListener('change',function(){applyEssayRichFormat('color',this.value)});
+  if(sharedEssayJonasBtn)sharedEssayJonasBtn.addEventListener('click',openJonasPanel);
+  if(sharedJonasGenerate)sharedJonasGenerate.addEventListener('click',submitJonasPanel);
+  if(sharedJonasPanelClose)sharedJonasPanelClose.addEventListener('click',function(){closeJonasPanel(true,false)});
+  if(sharedJonasPrompt)sharedJonasPrompt.addEventListener('keydown',function(e){if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();submitJonasPanel()}});
+  if(sharedEssayBody)sharedEssayBody.addEventListener('input',function(){syncEssayEditorEmpty()});
+  if(sharedEssayBody)sharedEssayBody.addEventListener('paste',function(e){
+    var cd=e.clipboardData||window.clipboardData;if(!cd)return;
+    var text=cd.getData('text/plain')||'';e.preventDefault();
+    if(text){try{document.execCommand('styleWithCSS',false,false);document.execCommand('insertText',false,text.replace(/\r\n?/g,'\n'))}catch(err){if(sharedEssayComposerMsg){sharedEssayComposerMsg.className='hint login-msg bad';sharedEssayComposerMsg.textContent='粘贴失败，请重试。'}}syncEssayEditorEmpty();rememberEssaySelection()}
+  });
+  if(sharedEssayBody)sharedEssayBody.addEventListener('drop',function(e){e.preventDefault()});
+  if(sharedEssayBody)sharedEssayBody.addEventListener('click',function(e){
+    var rm=e.target.closest('button[data-jonas-remove]');if(!rm||essayJonasPanelOpen||essayJonasBusy)return;
+    if(!sharedCanUseJonasBox())return;
+    var box=rm.closest('[data-jonas-box]');if(box){box.remove();essaySavedRange=null;syncEssayEditorEmpty();sharedEssayBody.focus({preventScroll:true})}
+  });
   if(essayManageBtn)essayManageBtn.addEventListener('click',function(){setEssayPane('manage')});
   if(openEssayComposeBtn)openEssayComposeBtn.addEventListener('click',function(){setEssayPane('compose')});
   if(sharedEssayComposeBack)sharedEssayComposeBack.addEventListener('click',function(){setEssayPane('feed')});
@@ -5184,9 +5657,12 @@ window.addEventListener('focus',()=>syncTick());
     if(sharedSaving)return;
     var admin=sharedAdminMode();
     if(!admin&&(!memberMode||!currentUserId)){sharedEssayComposerMsg.textContent='请先用邮箱登录普通账号。';sharedEssayComposerMsg.className='hint login-msg bad';return}
-    var title=sharedEssayTitle.value.trim(),body=sharedEssayBody.value.trim();
+    var title=sharedEssayTitle.value.trim(),allowJonasBox=sharedCanUseJonasBox(),blocks=essayRichBlocksFromEditor(),body=sharedRichDocPlainText(blocks);
     var images=sharedMedia.map(normalizeEssayMedia).filter(function(x){return x.src});
+    if(blocks.some(function(block){return block.type==='jonas_box'})&&!allowJonasBox){sharedEssayComposerMsg.textContent='约纳斯框仅允许管理员在管理员发布的随笔中使用。';sharedEssayComposerMsg.className='hint login-msg bad';return}
+    if(body.length>20000){sharedEssayComposerMsg.textContent='正文最多 20000 字，请删减后再保存。';sharedEssayComposerMsg.className='hint login-msg bad';return}
     if(!title&&!body&&!images.length){sharedEssayComposerMsg.textContent='标题、正文、图片/视频或文件至少填一项。';sharedEssayComposerMsg.className='hint login-msg bad';return}
+    if(blocks.length)images.unshift({type:'richdoc',version:1,blocks:blocks});
     var visibility=sharedEssayPrivate.checked?'private':'public';
     var wasEditing=!!editingSharedId;
     sharedSaving=true;sharedEssaySave.disabled=true;sharedEssayComposerMsg.textContent=wasEditing?'正在更新…':'正在发布…';sharedEssayComposerMsg.className='hint';
