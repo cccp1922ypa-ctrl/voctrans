@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0f1714">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-osoka-note-inline-v28' 'unsafe-eval' https://cdn.jsdelivr.net https://api.bilibili.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-src 'self' https: about: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self' blob:">
-<meta name="app-version" content="2027-01-01-v89">
+<meta name="app-version" content="2027-01-01-v90">
 <link rel="icon" type="image/png" href="icon.png?v=29">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=29">
 <title>Осока的笔记本</title>
@@ -1153,6 +1153,7 @@ body.essay-compose-open #sharedEssayComposer{position:fixed;inset:0;z-index:1000
       <div class="form-row" style="margin-top:8px"><button class="primary" id="acctSaveBtn">保存登录信息</button><span class="hint" id="acctSaveMsg"></span></div>
       <div class="acct-devices">
         <div class="video-section-title" style="margin-top:12px">已登录设备 <span id="acctDeviceCount"></span></div>
+        <div class="hint">设备名额由服务器实时控制：移除后旧设备的管理员权限立即失效，空出的名额可马上给新设备登录。</div>
         <div class="acct-device-list" id="acctDeviceList"></div>
         <div class="hint" id="acctThisDevice"></div>
         <div class="video-section-title" style="margin-top:12px">安全设备（最多一个，属于两台已登录设备之一）</div>
@@ -1272,7 +1273,7 @@ body.essay-compose-open #sharedEssayComposer{position:fixed;inset:0;z-index:1000
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2027-01-01 · 19:59 (v89)</div>
+      <div>№ 2027-01-01 · 20:14 (v90)</div>
     </div>
   </div>
 </section>
@@ -3828,9 +3829,9 @@ async function requireAdminPassword(actionLabel){
   const entered=window.prompt('请输入管理员密码以'+actionLabel);
   if(entered===null)return false;
   try{
-    const res=await fetch('https://pxovbafzqzywazeszvad.supabase.co/functions/v1/osoka-admin-auth',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_kWV0WqKveaA1ilX1cJ0xkA__Vpl_kOq'},body:JSON.stringify({username:adminUser,password:String(entered),deviceId:getDeviceId()})});
+    const res=await fetch('https://pxovbafzqzywazeszvad.supabase.co/functions/v1/osoka-admin-auth',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_kWV0WqKveaA1ilX1cJ0xkA__Vpl_kOq'},body:JSON.stringify({username:adminUser,password:String(entered),deviceId:getDeviceId(),label:getDeviceLabel(),claim:true})});
     let data={};try{data=await res.json()}catch(e){}
-    if(!res.ok||!data.ok||!data.token){showTopNotice(res.status===401?'管理员密码错误':res.status===403?'此设备不在管理员允许列表中':'管理员验证服务暂时不可用','error');return false}
+    if(!res.ok||!data.ok||!data.token){showTopNotice(adminAuthErrorMessage(data,res.status),'error');return false}
     saveAdminServerSession(data);
     return true;
   }catch(e){showTopNotice('管理员验证失败：'+e.message,'error');return false}
@@ -3876,6 +3877,36 @@ function normalizeAuthConfig(a){
   const oid=normalizeOid(a.oid)||'001';
   const registeredAt=Number(a.registeredAt)||Number(a.createdAt)||Number(a.updatedAt)||Date.now();
   return{oid,registeredAt,username:String(a.username||DEFAULT_USERNAME)||DEFAULT_USERNAME,password:(typeof a.password==='string'&&a.password.length)?a.password:DEFAULT_PASSWORD,website:(typeof a.website==='string'&&a.website.trim())?a.website:DEFAULT_WEBSITE,blockGuestAi:a.blockGuestAi===true,blockAllAi:a.blockAllAi===true,aiBlockedOids:Array.from(new Set((Array.isArray(a.aiBlockedOids)?a.aiBlockedOids:[]).map(x=>normalizeOid(x)).filter(Boolean))),devices,safeDevice:safe,avatar:typeof a.avatar==='string'?a.avatar:'',updatedAt:Number(a.updatedAt)||0};
+}
+async function adminDeviceRpc(fn,args){
+  if(!adminModerationToken)await window.osokaRefreshAdminModerationToken();
+  const res=await _osokaNativeFetch('https://pxovbafzqzywazeszvad.supabase.co/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_kWV0WqKveaA1ilX1cJ0xkA__Vpl_kOq'},body:JSON.stringify(args)});
+  let j=null;try{j=await res.json()}catch(e){}
+  if(!res.ok||!j||j.ok!==true)throw new Error((j&&(j.message||j.error))||('设备服务错误 '+res.status));
+  return j;
+}
+function adminAuthErrorMessage(data,status){
+  if(data&&data.error==='device_limit_reached')return '管理员账号已满两台设备，请先在已登录设备中移除一台旧设备。';
+  if(data&&data.error==='device_required')return '没有取得本机设备标识，请刷新页面后重试。';
+  if(data&&data.error==='too_many_attempts')return '尝试次数过多，请稍后再试。';
+  if(status===401)return '密码错误，请重新输入。';
+  if(status===403)return '此设备未获管理员授权。';
+  return '管理员验证服务暂时不可用。';
+}
+async function loadServerAdminDevices(){
+  if(guestMode)return null;
+  const j=await adminDeviceRpc('osoka_admin_device_list',{p_token:window._openAdminToken()});
+  return Array.isArray(j.devices)?j.devices:null;
+}
+function applyAdminDeviceList(list){
+  if(!Array.isArray(list))return false;
+  authConfig=normalizeAuthConfig(Object.assign({},authConfig,{devices:list}));
+  return true;
+}
+async function syncAdminDevicesFromServer(){
+  const list=await loadServerAdminDevices();if(!list)return null;
+  applyAdminDeviceList(list);
+  return authConfig.devices;
 }
 function authGhHeaders(){return authHeaders()}
 function authFileApi(){return `https://api.github.com/repos/${DEFAULT_CLOUD.owner}/${DEFAULT_CLOUD.repo}/contents/${AUTH_FILE_NAME}`}
@@ -3932,7 +3963,9 @@ async function loadAuthForAccount(){
     if(!adminServerSession||Date.now()>adminServerSessionExp-5000){if(!await requireAdminPassword('恢复管理员服务会话'))throw new Error('管理员服务端验证未完成')}
     if(!adminModerationToken)await window.osokaRefreshAdminModerationToken();
     await authLoad(true);
-    if(!authConfig.devices.some(d=>d.id===getDeviceId())){
+    let serverDevices=null;
+    try{serverDevices=await syncAdminDevicesFromServer()}catch(devErr){console.warn('admin device list sync failed',devErr&&devErr.message||devErr)}
+    if((serverDevices||authConfig.devices).every(d=>d.id!==getDeviceId())){
       try{localStorage.removeItem(FULL_ACCESS_KEY)}catch(e){}
       location.reload();return;
     }
@@ -4001,12 +4034,15 @@ async function submitLoginStep(){
     const un=document.getElementById('loginUsername').value.trim(),p=document.getElementById('unlockCode').value;
     setLoginBusy(true);
     try{
-      const lr=await fetch('https://pxovbafzqzywazeszvad.supabase.co/functions/v1/osoka-admin-auth',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_kWV0WqKveaA1ilX1cJ0xkA__Vpl_kOq'},body:JSON.stringify({username:un,password:p,deviceId:getDeviceId()})});
+      const lr=await fetch('https://pxovbafzqzywazeszvad.supabase.co/functions/v1/osoka-admin-auth',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_kWV0WqKveaA1ilX1cJ0xkA__Vpl_kOq'},body:JSON.stringify({username:un,password:p,deviceId:getDeviceId(),label:getDeviceLabel(),claim:false})});
       let ld={};try{ld=await lr.json()}catch(e){}
-      if(!lr.ok||!ld.ok||!ld.token){loginMsg(lr.status===403?'此设备未获管理员授权。':LOGIN_DECOY,'bad');document.getElementById('unlockCode').value='';document.getElementById('unlockCode').focus();return}
-      saveAdminServerSession(ld);
-      const cfg=await authLoad(true);
-      if(un!==cfg.username){adminServerSession='';adminServerSessionExp=0;try{localStorage.removeItem(ADMIN_SESSION_KEY);sessionStorage.removeItem('osoka-admin-session-v1')}catch(e){}loginMsg(LOGIN_DECOY,'bad');return}
+      if(!lr.ok||!ld.ok){
+        loginMsg(adminAuthErrorMessage(ld,lr.status),'bad');
+        if(ld&&ld.error==='device_limit_reached')updateLoginDeviceHint('当前 '+Number(ld.device_count||0)+'/'+Number(ld.device_limit||2)+' 台；请先在已登录设备的「个人 → 登录信息与安全」中移除一台旧设备后再试。');
+        else updateLoginDeviceHint('');
+        if(lr.status===401){document.getElementById('unlockCode').value='';document.getElementById('unlockCode').focus()}
+        return;
+      }
       loginAccount={username:un};setLoginStage(2);loginMsg(LOGIN_DECOY,'good');setTimeout(()=>{const x=document.getElementById('loginPassword2');if(x)x.focus()},60);
     }catch(e){loginMsg('读取登录信息失败：'+e.message,'bad')}
     finally{setLoginBusy(false)}
@@ -4015,23 +4051,30 @@ async function submitLoginStep(){
   const p=document.getElementById('loginPassword2').value;
   setLoginBusy(true);
   try{
-    const cfg=await authLoad(true);
-    if(!loginAccount||loginAccount.username!==cfg.username||!adminServerSession||Date.now()>adminServerSessionExp-5000){setLoginStage(1);loginAccount=null;loginMsg(LOGIN_DECOY,'bad');return}
-    const adminLoginRes=await fetch('https://pxovbafzqzywazeszvad.supabase.co/functions/v1/osoka-admin-auth',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_kWV0WqKveaA1ilX1cJ0xkA__Vpl_kOq'},body:JSON.stringify({username:cfg.username,password:p,deviceId:getDeviceId()})});
+    if(!loginAccount||!loginAccount.username){setLoginStage(1);loginAccount=null;loginMsg(LOGIN_DECOY,'bad');return}
+    const adminLoginRes=await fetch('https://pxovbafzqzywazeszvad.supabase.co/functions/v1/osoka-admin-auth',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_kWV0WqKveaA1ilX1cJ0xkA__Vpl_kOq'},body:JSON.stringify({username:loginAccount.username,password:p,deviceId:getDeviceId(),label:getDeviceLabel(),claim:true})});
     let adminLoginData={};try{adminLoginData=await adminLoginRes.json()}catch(e){}
-    if(!adminLoginRes.ok||!adminLoginData.ok||!adminLoginData.token)throw new Error('管理员服务端验证失败，请稍后重试');
-    saveAdminServerSession(adminLoginData);
-    const did=getDeviceId(),now=new Date().toISOString(),label=getDeviceLabel();
-    const normal=cfg.devices.find(d=>d.id===did);
-    if(!normal&&cfg.devices.length>=2){
+    if(!adminLoginRes.ok||!adminLoginData.ok||!adminLoginData.token){
+      const msg=adminAuthErrorMessage(adminLoginData,adminLoginRes.status);
       setLoginStage(1);loginAccount=null;
-      loginMsg('该账号已在两台设备登录，本机无法登录。','bad');
-      updateLoginDeviceHint('两台设备名额已满；请先在已登录设备的「个人 → 登录信息与安全」中移除一台旧设备后再试。');
-      return;
+      if(adminLoginData&&adminLoginData.error==='device_limit_reached')updateLoginDeviceHint('当前 '+Number(adminLoginData.device_count||0)+'/'+Number(adminLoginData.device_limit||2)+' 台；请先在已登录设备的「个人 → 登录信息与安全」中移除一台旧设备后再试。');
+      else updateLoginDeviceHint('');
+      loginMsg(msg,'bad');return;
     }
-    if(normal){normal.lastLoginAt=now;normal.name=label||normal.name;if(cfg.safeDevice&&cfg.safeDevice.id===did)cfg.safeDevice.lastLoginAt=now}
-    else{cfg.devices.push({id:did,name:label,addedAt:now,lastLoginAt:now})}
-    await authSave(normal?'设备重新登录：'+label:'新设备登录：'+label);
+    saveAdminServerSession(adminLoginData);
+    const cfg=await authLoad(true);
+    if(loginAccount.username!==cfg.username){adminServerSession='';adminServerSessionExp=0;try{localStorage.removeItem(ADMIN_SESSION_KEY);sessionStorage.removeItem('osoka-admin-session-v1')}catch(e){}loginAccount=null;setLoginStage(1);loginMsg(LOGIN_DECOY,'bad');return}
+    const did=getDeviceId(),now=new Date().toISOString(),label=getDeviceLabel();
+    if(!applyAdminDeviceList(adminLoginData.devices)){
+      const normal=cfg.devices.find(d=>d.id===did);
+      if(normal){normal.lastLoginAt=now;normal.name=label||normal.name;if(cfg.safeDevice&&cfg.safeDevice.id===did)cfg.safeDevice.lastLoginAt=now}
+      else cfg.devices.push({id:did,name:label,addedAt:now,lastLoginAt:now});
+      authConfig=normalizeAuthConfig(cfg);
+    }
+    if(!authConfig.devices.some(d=>d.id===did)){authConfig.devices.push({id:did,name:adminLoginData.device||label,addedAt:now,lastLoginAt:now});authConfig=normalizeAuthConfig(authConfig)}
+    const normal=authConfig.devices.find(d=>d.id===did);
+    if(normal){normal.lastLoginAt=now;normal.name=adminLoginData.device||normal.name||label;if(authConfig.safeDevice&&authConfig.safeDevice.id===did)authConfig.safeDevice.lastLoginAt=now}
+    await authSave((adminLoginData.device_slot_status==='existing'?'管理员重新登录：':'新设备登录：')+(adminLoginData.device||label));
     localStorage.setItem(FULL_ACCESS_KEY,'1');
     loginMsg('登录成功，正在进入…','good');
     setTimeout(()=>location.reload(),350);
@@ -4137,8 +4180,26 @@ function initAccessMode(){
   byId('acctDeviceList').addEventListener('click',async e=>{
     const btn=e.target.closest('button[data-remove-device]');if(!btn||guestMode)return;
     const id=btn.dataset.removeDevice;if(id===getDeviceId()){alert('不能移除当前正在使用的设备。');return}
-    if(!confirm('移除这台已登录设备？移除后它将需要重新登录。'))return;
-    try{await authLoad(true);const d=authConfig.devices.find(x=>x.id===id);if(!d)return;authConfig.devices=authConfig.devices.filter(x=>x.id!==id);if(authConfig.safeDevice&&authConfig.safeDevice.id===id)authConfig.safeDevice=null;await authSave('移除登录设备：'+(d.name||id));renderAccountUI();byId('acctSafeMsg').textContent='已移除设备。';showTopNotice('已移除该设备','ok')}catch(err){byId('acctSafeMsg').textContent='移除失败：'+err.message}
+    if(!confirm('移除这台已登录设备？它的管理员权限会立即失效，并马上释放一个登录名额。'))return;
+    btn.disabled=true;let serverRemoved=false;
+    try{
+      await authLoad(true);
+      const d=authConfig.devices.find(x=>x.id===id);
+      const rr=await adminDeviceRpc('osoka_admin_device_remove',{p_token:window._openAdminToken(),p_device_id:id,p_current_device_id:getDeviceId()});
+      serverRemoved=true;
+      if(!applyAdminDeviceList(rr.devices)){
+        authConfig.devices=authConfig.devices.filter(x=>x.id!==id);
+        if(authConfig.safeDevice&&authConfig.safeDevice.id===id)authConfig.safeDevice=null;
+        authConfig=normalizeAuthConfig(authConfig);
+      }
+      await authSave('移除登录设备：'+(d&&d.name||id));
+      renderAccountUI();byId('acctSafeMsg').textContent='已移除设备，名额已实时释放。';showTopNotice('已移除该设备并释放名额','ok');
+    }catch(err){
+      if(serverRemoved){
+        try{await syncAdminDevicesFromServer()}catch(e){}
+        renderAccountUI();byId('acctSafeMsg').textContent='服务器已移除该设备并释放名额，但同步登录配置失败：'+err.message;showTopNotice('名额已释放，但配置同步失败','warn');
+      }else byId('acctSafeMsg').textContent='移除失败：'+err.message;
+    }finally{btn.disabled=false}
   });
   byId('acctSafeRemoveBtn').addEventListener('click',async()=>{
     if(guestMode)return;const msg=byId('acctSafeMsg');if(!confirm('解除安全设备？'))return;
