@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "Осока教务助手（北工大）",
+  "version": "0.1.3",
+  "description": "在校园网下使用当前浏览器已登录的正方教务会话，读取本人的课程表、考试与成绩，并交给 Осока 的笔记本显示。",
+  "permissions": ["storage", "alarms", "tabs"],
+  "host_permissions": ["https://jwglxt.bjut.edu.cn/*", "https://cccp1922ypa-ctrl.github.io/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Осока教务助手",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://cccp1922ypa-ctrl.github.io/voctrans/*"],
+      "js": ["content.js"],
+      "run_at": "document_start"
+    }
+  ]
+}
