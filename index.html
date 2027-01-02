@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0f1714">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-osoka-note-inline-v28' 'unsafe-eval' https://cdn.jsdelivr.net https://api.bilibili.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-src 'self' https: about: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self' blob:">
-<meta name="app-version" content="2027-01-02-v98">
+<meta name="app-version" content="2027-01-02-v99">
 <link rel="icon" type="image/png" href="icon.png?v=29">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=29">
 <title>Осока的笔记本</title>
@@ -674,6 +674,25 @@ body.study-view-active .bottom-nav button.active{color:#ff9f90!important}
 .tt-event-title{font-size:13px;font-weight:600;line-height:1.45;word-break:break-word}
 .tt-event-meta{font-size:11px;color:var(--muted);margin-top:2px;word-break:break-word}
 .timetable-legacy-note{font-size:12px;color:var(--muted);margin-bottom:6px}
+.academic-intro{line-height:1.8;margin-bottom:8px}
+.academic-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.academic-actions button:disabled{opacity:.4}
+.academic-meta{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--muted);margin-bottom:8px}
+.academic-meta strong{color:var(--mint);font-size:15px}
+.academic-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 12px}
+.academic-tabs button{border-radius:999px;padding:5px 14px;font-size:12px}
+.academic-tabs button.active{background:var(--mint-focus);color:var(--mint);border-color:var(--mint-strong);font-weight:600}
+.academic-day{margin:12px 0}
+.academic-day h4{margin:0 0 6px;font-size:13px;color:var(--mint)}
+.academic-list{display:flex;flex-direction:column;gap:6px}
+.academic-item{border:1px solid var(--border);border-radius:8px;background:var(--surface-2);padding:8px 10px;word-break:break-word}
+.academic-item strong{display:block;font-size:13.5px;line-height:1.5}
+.academic-item .academic-line{font-size:12px;color:var(--muted);line-height:1.65;margin-top:2px}
+.academic-item .academic-score{color:var(--mint);font-weight:700;font-size:14px}
+.academic-empty{color:var(--muted);text-align:center;padding:24px 10px;font-size:13px}
+.academic-warning{border:1px solid #7a6228;border-radius:8px;padding:7px 10px;background:rgba(255,209,102,.08);color:#ffd166;font-size:12px;line-height:1.65;margin-bottom:10px}
+.academic-help{border:1px dashed var(--border);border-radius:8px;padding:10px 12px;margin-top:8px;line-height:1.8}
+.academic-help code{color:var(--mint);word-break:break-all}
 </style>
 <style>
 #aiSend{min-width:90px;min-height:40px;padding:8px 18px!important;border:0!important;border-radius:999px!important;background:linear-gradient(135deg,var(--mint),var(--mint-strong))!important;color:var(--primary-text)!important;font-weight:800;letter-spacing:.06em;box-shadow:0 4px 14px rgba(46,184,134,.24);transition:transform .15s ease,filter .15s ease,opacity .15s ease}
@@ -1212,6 +1231,36 @@ body.essay-compose-open #sharedEssayComposer{position:fixed;inset:0;z-index:1000
   </div>
 </section>
 
+<section id="view-academic" class="feature-view" hidden>
+  <div class="feature-bar"><span class="feature-title">教务</span><span class="spacer"></span><span class="hint" id="academicStatus"></span></div>
+  <div class="panel-inner">
+    <div class="form-card">
+      <div class="video-section-title">北工大教务系统 · 本机浏览器读取</div>
+      <div class="hint academic-intro">连接校园网后，用「Осока教务助手」扩展读取当前浏览器已登录的教务数据。扩展不会保存学号密码或 Cookie，也不会把课表、考试、成绩上传到云端。</div>
+      <div class="academic-actions">
+        <button type="button" id="academicCheckBtn">检测浏览器插件</button>
+        <button type="button" id="academicLoginBtn" class="primary" disabled>打开教务登录页</button>
+        <button type="button" id="academicSyncBtn" disabled>立即刷新</button>
+        <button type="button" id="academicClearBtn" disabled>清除本机缓存</button>
+      </div>
+      <div class="hint login-msg" id="academicMessage" role="status" aria-live="polite"></div>
+      <div class="hint" id="academicExtensionNote" hidden></div>
+    </div>
+    <div id="academicContent" hidden>
+      <div class="form-card">
+        <div class="academic-meta" id="academicMeta"></div>
+        <div id="academicWarnings"></div>
+        <div class="academic-tabs" id="academicTabs" role="tablist" aria-label="教务信息">
+          <button type="button" data-academic-tab="timetable" class="active">课程表</button>
+          <button type="button" data-academic-tab="exams">考试安排</button>
+          <button type="button" data-academic-tab="grades">成绩</button>
+        </div>
+        <div id="academicPanel"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section id="view-profile" class="feature-view" hidden>
   <div class="feature-bar"><span class="feature-title">个人</span></div>
   <div class="panel-inner">
@@ -1392,7 +1441,7 @@ body.essay-compose-open #sharedEssayComposer{position:fixed;inset:0;z-index:1000
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2027-01-02 · 12:15 (v98)</div>
+      <div>№ 2027-01-02 · 20:08 (v99)</div>
     </div>
   </div>
 </section>
@@ -1586,6 +1635,7 @@ const SVG_ICONS={
   ,chat:'<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5z"/><path d="M8 9h8M8 12h5"/></svg>'
   ,pomodoro:'<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>'
   ,timetable:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h4M14 14h3M7 17h3"/></svg>'
+  ,academic:'<svg viewBox="0 0 24 24"><path d="M3 9l9-5 9 5-9 5-9-5z"/><path d="M6 11v5c2 2 4 3 6 3s4-1 6-3v-5M21 9v7"/></svg>'
 };
 
 const FEATURES={
@@ -1602,9 +1652,10 @@ const FEATURES={
   ai:{name:'AI 助手',desc:'DeepSeek 聊天与修改建议'},
   chat:{name:'聊天',desc:'用户之间私信聊天'},
   pomodoro:{name:'番茄钟',desc:'专注计时与休息提醒'},
-  timetable:{name:'时间表',desc:'上传时间表，AI 结合日历排期'}
+  timetable:{name:'时间表',desc:'上传时间表，AI 结合日历排期'},
+  academic:{name:'教务',desc:'北工大课表 / 考试 / 成绩（本机扩展）'}
 };
-const DEFAULT_ORDER=['chars','todos','essays','photos','sketches','web','files','camera','video','study','ai','chat','pomodoro','timetable'];
+const DEFAULT_ORDER=['chars','todos','essays','photos','sketches','web','files','camera','video','study','ai','chat','pomodoro','timetable','academic'];
 
 let rows=[],essays=[],todos=[],photos=[],sketches=[],bookmarks=[],files=[];
 let aiMessages=[];
@@ -1627,7 +1678,7 @@ try{guestMode=localStorage.getItem(FULL_ACCESS_KEY)!=='1'}catch(e){}
 let memberMode=false;
 const GUEST_FEATURE_IDS=['essays','web','video','study','ai','pomodoro'];
 const GUEST_VIEW_IDS=['home','essays','web','video','study','settings','profile','ai','pomodoro','timetable'];
-const MEMBER_FEATURE_IDS=['todos','camera','photos','sketches','files','chat','timetable'];
+const MEMBER_FEATURE_IDS=['todos','camera','photos','sketches','files','chat','timetable','academic'];
 
 const uid=()=>Math.random().toString(36).slice(2,10);
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
@@ -1994,6 +2045,7 @@ function showView(name){
   }
   if(name==='settings')renderSettingsUI();
   if(name==='study')renderStudy();
+  if(name==='academic'&&typeof window.osokaAcademicOpen==='function')window.osokaAcademicOpen();
   if(name==='ai'){renderAiMessages();if(!guestMode)refreshAiBalance(false)}
   if(name==='chat'&&typeof window.osokaChatOpen==='function')window.osokaChatOpen();
   document.querySelectorAll('#bottomNav button').forEach(b=>{
@@ -6648,6 +6700,157 @@ window.addEventListener('focus',()=>syncTick());
   startSharedEssaysRealtime();
   loadSharedEssays();
   if(sharedAdminMode())chatSetSession(null);
+})();
+</script>
+<script nonce="osoka-note-inline-v28">
+(function(){
+  'use strict';
+  var PAGE_SOURCE='osoka-bjut-page',EXT_SOURCE='osoka-bjut-extension';
+  var checkBtn=document.getElementById('academicCheckBtn'),loginBtn=document.getElementById('academicLoginBtn'),syncBtn=document.getElementById('academicSyncBtn'),clearBtn=document.getElementById('academicClearBtn');
+  var messageEl=document.getElementById('academicMessage'),noteEl=document.getElementById('academicExtensionNote'),contentEl=document.getElementById('academicContent'),statusEl=document.getElementById('academicStatus');
+  var metaEl=document.getElementById('academicMeta'),warningsEl=document.getElementById('academicWarnings'),tabsEl=document.getElementById('academicTabs'),panelEl=document.getElementById('academicPanel');
+  if(!checkBtn||!loginBtn||!syncBtn||!clearBtn||!messageEl||!contentEl||!panelEl)return;
+  var detected=false,state=null,pending={},seq=0,activeTab='timetable',busy=false;
+  var dayNames=['','周一','周二','周三','周四','周五','周六','周日'];
+  function e(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
+  function fmtTime(v){if(!v)return '';var d=new Date(v);if(isNaN(d.getTime()))return '';return d.toLocaleString('zh-CN',{hour12:false})}
+  function setMessage(text,kind){messageEl.textContent=text||'';messageEl.className='hint login-msg'+(kind?' '+kind:'')}
+  function setButtons(){checkBtn.disabled=busy;syncBtn.disabled=!detected||busy;loginBtn.disabled=!detected;clearBtn.disabled=!detected||!(state&&state.data)}
+  function request(action,payload,timeout){
+    return new Promise(function(resolve){
+      var id='acad-'+Date.now()+'-'+(++seq),timer=setTimeout(function(){delete pending[id];resolve({ok:false,error:'timeout',message:'浏览器插件没有响应。'})},timeout||5000);
+      pending[id]=function(res){clearTimeout(timer);resolve(res&&typeof res==='object'?res:{ok:false,error:'empty_response',message:'浏览器插件返回为空。'})};
+      try{window.postMessage({source:PAGE_SOURCE,id:id,action:action,payload:payload||{}},location.origin)}catch(err){clearTimeout(timer);delete pending[id];resolve({ok:false,error:'post_failed',message:String(err&&err.message||err)})}
+    });
+  }
+  window.addEventListener('message',function(ev){
+    if(ev.source!==window||ev.origin!==location.origin)return;
+    var d=ev.data;if(!d||d.source!==EXT_SOURCE)return;
+    if(d.event==='ready'){if(!detected){detected=true;setButtons();if(typeof activeView!=='undefined'&&activeView==='academic')loadState(false)}}return;
+    if(d.id&&pending[d.id]){var fn=pending[d.id];delete pending[d.id];fn(d)}
+  });
+  function drawWarnings(data){warningsEl.innerHTML=(data&&Array.isArray(data.warnings)?data.warnings:[]).map(function(w){return '<div class="academic-warning">'+e(w)+'</div>'}).join('')}
+  function drawMeta(data,status){
+    var bits=[];if(data.term&&data.term.label)bits.push('学期：'+data.term.label);
+    if(data.student&&(data.student.name||data.student.id))bits.push('学生：'+(data.student.name||'')+(data.student.id?'（'+data.student.id+'）':''));
+    if(data.updatedAt)bits.push('上次读取：'+fmtTime(data.updatedAt));
+    if(status&&status.updatedAt)bits.push('检查时间：'+fmtTime(status.updatedAt));
+    metaEl.innerHTML=bits.map(function(b,i){return i===0?'<strong>'+e(b)+'</strong>':'<span>'+e(b)+'</span>'}).join('');
+  }
+  function itemHtml(title,lines){
+    return '<div class="academic-item"><strong>'+e(title)+'</strong>'+lines.filter(Boolean).map(function(x){return '<div class="academic-line">'+x+'</div>'}).join('')+'</div>';
+  }
+  function renderTimetable(data){
+    var lessons=data&&Array.isArray(data.lessons)?data.lessons:[];if(!lessons.length)return '<div class="academic-empty">当前学期暂无课程。</div>';
+    var html='',other=[];
+    lessons.forEach(function(l){if(!l||!l.day)other.push(l)});
+    for(var day=1;day<=7;day++){
+      var rows=lessons.filter(function(l){return l&&l.day===day});if(!rows.length)continue;
+      html+='<div class="academic-day"><h4>'+dayNames[day]+'</h4><div class="academic-list">';
+      rows.forEach(function(l){
+        var lines=[];
+        if(l.periods)lines.push('节次：'+e(l.periods));
+        if(l.weeks)lines.push('周次：'+e(l.weeks));
+        if(l.location)lines.push('地点：'+e(l.location)+(l.campus?' · '+e(l.campus):''));
+        if(l.teacher)lines.push('教师：'+e(l.teacher));
+        if(l.note)lines.push('备注：'+e(l.note));
+        html+=itemHtml(l.name,lines);
+      });
+      html+='</div></div>';
+    }
+    if(other.length){
+      html+='<div class="academic-day"><h4>其他课程安排</h4><div class="academic-list">';
+      other.forEach(function(l){var lines=[];if(l.weeks)lines.push('时间：'+e(l.weeks));if(l.note)lines.push('备注：'+e(l.note));if(l.teacher)lines.push('教师：'+e(l.teacher));html+=itemHtml(l.name,lines)});
+      html+='</div></div>';
+    }
+    return html||'<div class="academic-empty">当前学期暂无课程。</div>';
+  }
+  function renderExams(data){
+    var exams=data&&Array.isArray(data.exams)?data.exams:[];if(!exams.length)return '<div class="academic-empty">暂无考试安排。</div>';
+    return '<div class="academic-list">'+exams.map(function(x){
+      var lines=[];if(x.time)lines.push('时间：'+e(x.time));if(x.location||x.campus)lines.push('地点：'+e(x.location||'')+(x.campus?' · '+e(x.campus):''));
+      if(x.seat)lines.push('座位：'+e(x.seat));if(x.courseCode)lines.push('课程代码：'+e(x.courseCode));
+      return itemHtml(x.name||'未命名考试',lines);
+    }).join('')+'</div>';
+  }
+  function renderGrades(data){
+    var grades=data&&Array.isArray(data.grades)?data.grades:[];if(!grades.length)return '<div class="academic-empty">暂无成绩记录。</div>';
+    var order=[],groups={};
+    grades.forEach(function(g){var k=(g&&g.term)||'未知学期';if(!groups[k]){groups[k]=[];order.push(k)}groups[k].push(g)});
+    var html='';
+    order.forEach(function(term){
+      html+='<div class="academic-day"><h4>'+e(term)+'</h4><div class="academic-list">';
+      groups[term].forEach(function(g){
+        var lines=[];
+        lines.push('<span class="academic-score">'+e(g.score||'—')+'</span>'+(g.credits?' · 学分 '+e(g.credits):'')+(g.gradePoint?' · 绩点 '+e(g.gradePoint):''));
+        if(g.category)lines.push(e(g.category));
+        html+=itemHtml(g.name||'未命名课程',lines);
+      });
+      html+='</div></div>';
+    });
+    return html;
+  }
+  function drawPanel(){
+    if(!state||!state.data){panelEl.innerHTML='';return}
+    var tabs=tabsEl?tabsEl.querySelectorAll('button[data-academic-tab]'):[];
+    Array.prototype.forEach.call(tabs,function(b){var on=b.dataset.academicTab===activeTab;b.classList.toggle('active',on);b.setAttribute('aria-selected',on?'true':'false')});
+    panelEl.innerHTML=activeTab==='exams'?renderExams(state.data):(activeTab==='grades'?renderGrades(state.data):renderTimetable(state.data));
+  }
+  function draw(){
+    var data=state&&state.data,status=state&&state.status?state.status:{state:'idle',message:''};
+    setButtons();
+    noteEl.hidden=true;noteEl.innerHTML='';
+    if(!detected){
+      setMessage('未检测到「Осока教务助手」扩展。','bad');
+      noteEl.hidden=false;
+      noteEl.innerHTML='请在 Edge 打开 <code>edge://extensions</code>，开启「开发人员模式」，点击「加载解压缩的扩展」，选择项目里的 <code>自动云同步/教务扩展</code> 文件夹，然后回到这里点击「检测浏览器插件」。不需要在网页中输入学号或密码。';
+      contentEl.hidden=true;statusEl.textContent='';return;
+    }
+    if(status.state==='login_required'){setMessage('教务登录已失效或尚未登录。请打开教务登录页完成登录，再回来点击「立即刷新」。','bad')}
+    else if(status.state==='error'){setMessage(status.message||'读取教务系统失败。','bad')}
+    else if(status.state==='partial'){setMessage(status.message||'部分数据读取成功。','bad')}
+    else if(status.state==='syncing'){setMessage(status.message||'正在读取教务系统…','')}
+    else if(status.state==='ok'){setMessage(status.message||'已同步。','good')}
+    else{setMessage('插件已连接。请点击「打开教务登录页」完成登录，再点击「立即刷新」。','')}
+    statusEl.textContent=fmtTime(status.updatedAt);
+    if(data){contentEl.hidden=false;drawMeta(data,status);drawWarnings(data);drawPanel()}else{contentEl.hidden=true}
+  }
+  async function loadState(showNotice){
+    if(busy)return;busy=true;setButtons();
+    try{
+      var ping=await request('ping',{},1800);
+      if(!ping.ok){detected=false;state=null;if(showNotice)setMessage('没有找到浏览器插件。请按下方说明安装后重试。','bad');draw();return}
+      detected=true;
+      var res=await request('getState',{},5000);
+      if(!res.ok)throw new Error(res.message||'插件返回异常。');
+      state={data:res.data||null,status:res.status||{state:'idle',message:'尚未同步。'}};
+      if(showNotice&&state.status&&state.status.state==='idle')setMessage('插件已连接。请打开教务登录页完成登录，然后点击「立即刷新」。','good');
+    }catch(err){detected=false;state=null;setMessage('检测浏览器插件失败：'+(err&&err.message||err),'bad')}
+    finally{busy=false;draw()}
+  }
+  window.osokaAcademicOpen=function(){loadState(false)};
+  checkBtn.addEventListener('click',function(){loadState(true)});
+  loginBtn.addEventListener('click',async function(){
+    if(!detected||busy)return;var res=await request('openLogin',{},3000);
+    if(res.ok){setMessage('已打开教务登录页。请在那里自己完成登录，完成后回来点击「立即刷新」。','good')}
+    else setMessage('打开教务登录页失败：'+(res.message||'插件没有响应'),'bad');
+  });
+  syncBtn.addEventListener('click',async function(){
+    if(!detected||busy)return;busy=true;setButtons();setMessage('正在读取教务系统，请稍等…','');
+    try{
+      var res=await request('sync',{},65000);
+      if(res&&res.ok){state={data:res.data||null,status:res.status||{state:'idle'}};draw()}
+      else setMessage('同步失败：'+((res&&res.message)||'浏览器插件没有返回结果'),'bad');
+    }catch(err){setMessage('同步失败：'+(err&&err.message||err),'bad')}
+    finally{busy=false;setButtons()}
+  });
+  clearBtn.addEventListener('click',async function(){
+    if(!detected||busy)return;
+    if(!confirm('清除扩展保存在本机的课表、考试和成绩缓存？教务登录状态不会受影响。'))return;
+    var res=await request('clear',{},3000);if(res.ok){state={data:null,status:{state:'idle',message:'已清除本机教务缓存。'}};draw()}else setMessage('清除失败：'+(res.message||'插件没有响应'),'bad');
+  });
+  if(tabsEl)tabsEl.addEventListener('click',function(ev){var btn=ev.target.closest('button[data-academic-tab]');if(!btn)return;activeTab=btn.dataset.academicTab||'timetable';drawPanel()});
+  setInterval(function(){if(typeof activeView!=='undefined'&&activeView==='academic'&&detected&&!busy){request('getState',{},5000).then(function(res){if(res&&res.ok){state={data:res.data||null,status:res.status||{state:'idle'}};draw()}})}},60000);
 })();
 </script>
 </body>
