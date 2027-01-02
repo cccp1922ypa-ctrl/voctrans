@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Осока教务助手</title>
+  <style>
+    body{margin:0;width:320px;background:#101a17;color:#e8f8f1;font:13px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+    main{padding:14px}
+    h1{font-size:16px;margin:0 0 4px;color:#7de8bf}
+    .sub{color:#91aaa1;font-size:11px;margin-bottom:10px}
+    .status{padding:8px 10px;border:1px solid #2e5146;border-radius:8px;background:#172721;word-break:break-word}
+    .status.bad{border-color:#7a2e2a;color:#ffb4ae}
+    .status.good{border-color:#2e7359;color:#b7f3d8}
+    .summary{margin:8px 0 10px;color:#a7bdb5;font-size:12px}
+    .buttons{display:flex;gap:6px;flex-wrap:wrap}
+    button{padding:6px 10px;border:1px solid #3c6054;border-radius:7px;background:#1a2b25;color:#e8f8f1;font:inherit;cursor:pointer}
+    button.primary{background:#1f5c48;border-color:#4ba385;color:#d9ffef;font-weight:600}
+    button:disabled{opacity:.45;cursor:default}
+    .foot{margin-top:10px;color:#7d958d;font-size:11px}
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Осока教务助手</h1>
+    <div class="sub">校园网 · 从内网门户进入教务系统后读取已登录会话</div>
+    <div class="status" id="status">正在读取状态…</div>
+    <div class="summary" id="summary"></div>
+    <div class="buttons">
+      <button id="syncBtn" class="primary">立即同步</button>
+      <button id="loginBtn">打开内网门户</button>
+      <button id="clearBtn">清除本机缓存</button>
+    </div>
+    <div class="foot">每 30 分钟自动尝试同步。不保存账号密码或 Cookie；数据只保存在本机浏览器。</div>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>
