@@ -117,14 +117,7 @@ function termFromIndex(html, xnmId, xqmId) {
   return x && q ? makeTerm(x.value, q.value) : null;
 }
 
-async function fetchTimetable() {
-  const indexHtml = await fetchAcademic(TIMETABLE_INDEX, { headers: { 'Accept': 'text/html,application/xhtml+xml' } });
-  let term = termFromIndex(indexHtml, 'xnm', 'xqm') || fallbackTerm();
-  const data = await fetchJson('/kbcx/xskbcx_cxXsgrkb.html?gnmkdm=N2151', {
-    method: 'POST',
-    headers: formHeaders(TIMETABLE_INDEX),
-    body: new URLSearchParams({ xnm: term.xnm, xqm: term.xqm, kzlx: 'ck', xsdm: '', kclbdm: '', kclxdm: '' }).toString()
-  });
+function parseTimetable(data, term) {
   if (!data || typeof data !== 'object') throw makeError('unexpected', '课表返回内容为空。');
   const xsxx = data.xsxx || {};
   if (xsxx.XNM || xsxx.XQM) {
@@ -173,9 +166,48 @@ async function fetchTimetable() {
   };
 }
 
+async function fetchTimetable() {
+  const indexHtml = await fetchAcademic(TIMETABLE_INDEX, { headers: { 'Accept': 'text/html,application/xhtml+xml' } });
+  const selected = termFromIndex(indexHtml, 'xnm', 'xqm') || fallbackTerm();
+  const candidates = [], seen = new Set();
+  const add = (t) => {
+    if (!t || !t.xnm || !t.xqm || seen.has(t.code)) return;
+    seen.add(t.code); candidates.push(t);
+  };
+  add(selected);
+  const year = Number(selected.xnm);
+  if (Number.isFinite(year)) {
+    add(makeTerm(String(year), selected.xqm === '12' ? '3' : '12'));
+    add(makeTerm(String(year - 1), '12'));
+    add(makeTerm(String(year - 1), '3'));
+  }
+  add(fallbackTerm());
+  let emptyResult = null, lastError = null;
+  for (const term of candidates) {
+    let data;
+    try {
+      data = await fetchJson('/kbcx/xskbcx_cxXsgrkb.html?gnmkdm=N2151', {
+        method: 'POST',
+        headers: formHeaders(TIMETABLE_INDEX),
+        body: new URLSearchParams({ xnm: term.xnm, xqm: term.xqm, kzlx: 'ck', xsdm: '', kclbdm: '', kclxdm: '' }).toString()
+      });
+    } catch (err) {
+      if (err && err.code === 'login_required') throw err;
+      lastError = err;
+      continue;
+    }
+    if (!data || typeof data !== 'object' || data.xkkg === false) continue;
+    const parsed = parseTimetable(data, term);
+    if (parsed.lessons.length) return parsed;
+    if (!emptyResult) emptyResult = parsed;
+  }
+  if (emptyResult) return emptyResult;
+  throw lastError || makeError('unexpected', '本次未获取到课表，请稍后重试。');
+}
+
 async function fetchExams(fallback) {
   const indexHtml = await fetchAcademic(EXAM_INDEX, { headers: { 'Accept': 'text/html,application/xhtml+xml' } });
-  const term = termFromIndex(indexHtml, 'cx_xnm', 'cx_xqm') || fallback || fallbackTerm();
+  const term = fallback || termFromIndex(indexHtml, 'cx_xnm', 'cx_xqm') || fallbackTerm();
   const items = [];
   let totalPage = 1;
   for (let page = 1; page <= totalPage && page <= 6; page++) {
