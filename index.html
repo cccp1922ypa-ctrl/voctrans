@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0f1714">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-osoka-note-inline-v28' 'unsafe-eval' https://cdn.jsdelivr.net https://api.bilibili.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-src 'self' https: about: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self' blob:">
-<meta name="app-version" content="2027-01-02-v100">
+<meta name="app-version" content="2027-01-02-v101">
 <link rel="icon" type="image/png" href="icon.png?v=29">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=29">
 <title>Осока的笔记本</title>
@@ -1441,7 +1441,7 @@ body.essay-compose-open #sharedEssayComposer{position:fixed;inset:0;z-index:1000
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2027-01-02 · 20:11 (v100)</div>
+      <div>№ 2027-01-02 · 20:20 (v101)</div>
     </div>
   </div>
 </section>
@@ -6710,7 +6710,7 @@ window.addEventListener('focus',()=>syncTick());
   var messageEl=document.getElementById('academicMessage'),noteEl=document.getElementById('academicExtensionNote'),contentEl=document.getElementById('academicContent'),statusEl=document.getElementById('academicStatus');
   var metaEl=document.getElementById('academicMeta'),warningsEl=document.getElementById('academicWarnings'),tabsEl=document.getElementById('academicTabs'),panelEl=document.getElementById('academicPanel');
   if(!checkBtn||!loginBtn||!syncBtn||!clearBtn||!messageEl||!contentEl||!panelEl)return;
-  var detected=false,state=null,pending={},seq=0,activeTab='timetable',busy=false;
+  var detected=false,state=null,pending={},seq=0,activeTab='timetable',busy=false,detectionDetail='';
   var dayNames=['','周一','周二','周三','周四','周五','周六','周日'];
   function e(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
   function fmtTime(v){if(!v)return '';var d=new Date(v);if(isNaN(d.getTime()))return '';return d.toLocaleString('zh-CN',{hour12:false})}
@@ -6724,7 +6724,7 @@ window.addEventListener('focus',()=>syncTick());
     });
   }
   window.addEventListener('message',function(ev){
-    if(ev.source!==window||ev.origin!==location.origin)return;
+    if(ev.origin!==location.origin)return;
     var d=ev.data;if(!d||d.source!==EXT_SOURCE)return;
     if(d.event==='ready'){if(!detected){detected=true;setButtons();if(typeof activeView!=='undefined'&&activeView==='academic')loadState(false)}}return;
     if(d.id&&pending[d.id]){var fn=pending[d.id];delete pending[d.id];fn(d)}
@@ -6801,9 +6801,9 @@ window.addEventListener('focus',()=>syncTick());
     setButtons();
     noteEl.hidden=true;noteEl.innerHTML='';
     if(!detected){
-      setMessage('未检测到「Осока教务助手」扩展。','bad');
+      setMessage(detectionDetail||'未检测到「Осока教务助手」扩展。','bad');
       noteEl.hidden=false;
-      noteEl.innerHTML='请在 Edge 打开 <code>edge://extensions</code>，开启「开发人员模式」，点击「加载解压缩的扩展」，选择项目里的 <code>自动云同步/教务扩展</code> 文件夹，然后回到这里点击「检测浏览器插件」。不需要在网页中输入学号或密码。';
+      noteEl.innerHTML=detectionDetail?'扩展脚本已注入页面，但扩展后台没有响应。请到 <code>edge://extensions</code> 点击本扩展的“重新加载”，再刷新本页重试。':'请在 Edge 打开 <code>edge://extensions</code>，开启「开发人员模式」，点击「加载解压缩的扩展」，选择项目里的 <code>自动云同步/教务扩展</code> 文件夹，然后回到这里点击「检测浏览器插件」。不需要在网页中输入学号或密码。';
       contentEl.hidden=true;statusEl.textContent='';return;
     }
     if(status.state==='login_required'){setMessage('尚未检测到已登录的教务会话。请点击「打开内网门户」，完成统一身份认证并从门户进入「教务系统（新版）」，再回来点击「立即刷新」。','bad')}
@@ -6818,8 +6818,15 @@ window.addEventListener('focus',()=>syncTick());
   async function loadState(showNotice){
     if(busy)return;busy=true;setButtons();
     try{
-      var ping=await request('ping',{},1800);
-      if(!ping.ok){detected=false;state=null;if(showNotice)setMessage('没有找到浏览器插件。请按下方说明安装后重试。','bad');draw();return}
+      var ping=await request('ping',{},4000);
+      if(!ping.ok){
+        detected=false;state=null;
+        var scriptInjected=document.documentElement&&document.documentElement.getAttribute('data-osoka-bjut-extension')==='1';
+        detectionDetail=scriptInjected?'扩展脚本已注入页面，但没有收到后台响应。':'';
+        if(showNotice)setMessage(scriptInjected?'扩展脚本已注入，但后台没有响应。请重新加载扩展后再试。':'没有找到浏览器插件。请按下方说明安装后重试。','bad');
+        draw();return;
+      }
+      detectionDetail='';
       detected=true;
       var res=await request('getState',{},5000);
       if(!res.ok)throw new Error(res.message||'插件返回异常。');
