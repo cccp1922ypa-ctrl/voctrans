@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0f1714">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-osoka-note-inline-v28' 'unsafe-eval' https://cdn.jsdelivr.net https://api.bilibili.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-src 'self' https: about: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self' blob:">
-<meta name="app-version" content="2027-01-02-v99">
+<meta name="app-version" content="2027-01-02-v100">
 <link rel="icon" type="image/png" href="icon.png?v=29">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=29">
 <title>Осока的笔记本</title>
@@ -1236,10 +1236,10 @@ body.essay-compose-open #sharedEssayComposer{position:fixed;inset:0;z-index:1000
   <div class="panel-inner">
     <div class="form-card">
       <div class="video-section-title">北工大教务系统 · 本机浏览器读取</div>
-      <div class="hint academic-intro">连接校园网后，用「Осока教务助手」扩展读取当前浏览器已登录的教务数据。扩展不会保存学号密码或 Cookie，也不会把课表、考试、成绩上传到云端。</div>
+      <div class="hint academic-intro">连接校园网后，用「Осока教务助手」扩展读取已登录的教务数据。请通过内网综合门户完成统一身份认证，再从门户进入「教务系统（新版）」。扩展不会保存学号密码或 Cookie，也不会把课表、考试、成绩上传到云端。</div>
       <div class="academic-actions">
         <button type="button" id="academicCheckBtn">检测浏览器插件</button>
-        <button type="button" id="academicLoginBtn" class="primary" disabled>打开教务登录页</button>
+        <button type="button" id="academicLoginBtn" class="primary" disabled>打开内网门户</button>
         <button type="button" id="academicSyncBtn" disabled>立即刷新</button>
         <button type="button" id="academicClearBtn" disabled>清除本机缓存</button>
       </div>
@@ -1441,7 +1441,7 @@ body.essay-compose-open #sharedEssayComposer{position:fixed;inset:0;z-index:1000
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2027-01-02 · 20:08 (v99)</div>
+      <div>№ 2027-01-02 · 20:11 (v100)</div>
     </div>
   </div>
 </section>
@@ -6806,12 +6806,12 @@ window.addEventListener('focus',()=>syncTick());
       noteEl.innerHTML='请在 Edge 打开 <code>edge://extensions</code>，开启「开发人员模式」，点击「加载解压缩的扩展」，选择项目里的 <code>自动云同步/教务扩展</code> 文件夹，然后回到这里点击「检测浏览器插件」。不需要在网页中输入学号或密码。';
       contentEl.hidden=true;statusEl.textContent='';return;
     }
-    if(status.state==='login_required'){setMessage('教务登录已失效或尚未登录。请打开教务登录页完成登录，再回来点击「立即刷新」。','bad')}
+    if(status.state==='login_required'){setMessage('尚未检测到已登录的教务会话。请点击「打开内网门户」，完成统一身份认证并从门户进入「教务系统（新版）」，再回来点击「立即刷新」。','bad')}
     else if(status.state==='error'){setMessage(status.message||'读取教务系统失败。','bad')}
     else if(status.state==='partial'){setMessage(status.message||'部分数据读取成功。','bad')}
     else if(status.state==='syncing'){setMessage(status.message||'正在读取教务系统…','')}
     else if(status.state==='ok'){setMessage(status.message||'已同步。','good')}
-    else{setMessage('插件已连接。请点击「打开教务登录页」完成登录，再点击「立即刷新」。','')}
+    else{setMessage('插件已连接。请点击「打开内网门户」，从常用链接进入「教务系统（新版）」，再点击「立即刷新」。','')}
     statusEl.textContent=fmtTime(status.updatedAt);
     if(data){contentEl.hidden=false;drawMeta(data,status);drawWarnings(data);drawPanel()}else{contentEl.hidden=true}
   }
@@ -6824,7 +6824,7 @@ window.addEventListener('focus',()=>syncTick());
       var res=await request('getState',{},5000);
       if(!res.ok)throw new Error(res.message||'插件返回异常。');
       state={data:res.data||null,status:res.status||{state:'idle',message:'尚未同步。'}};
-      if(showNotice&&state.status&&state.status.state==='idle')setMessage('插件已连接。请打开教务登录页完成登录，然后点击「立即刷新」。','good');
+      if(showNotice&&state.status&&state.status.state==='idle')setMessage('插件已连接。请打开内网门户并进入「教务系统（新版）」，然后点击「立即刷新」。','good');
     }catch(err){detected=false;state=null;setMessage('检测浏览器插件失败：'+(err&&err.message||err),'bad')}
     finally{busy=false;draw()}
   }
@@ -6832,8 +6832,8 @@ window.addEventListener('focus',()=>syncTick());
   checkBtn.addEventListener('click',function(){loadState(true)});
   loginBtn.addEventListener('click',async function(){
     if(!detected||busy)return;var res=await request('openLogin',{},3000);
-    if(res.ok){setMessage('已打开教务登录页。请在那里自己完成登录，完成后回来点击「立即刷新」。','good')}
-    else setMessage('打开教务登录页失败：'+(res.message||'插件没有响应'),'bad');
+    if(res.ok){setMessage('已打开内网综合门户。请完成统一身份认证并从门户进入「教务系统（新版）」，然后回来点击「立即刷新」。','good')}
+    else setMessage('打开内网门户失败：'+(res.message||'插件没有响应'),'bad');
   });
   syncBtn.addEventListener('click',async function(){
     if(!detected||busy)return;busy=true;setButtons();setMessage('正在读取教务系统，请稍等…','');
