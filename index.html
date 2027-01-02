@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0f1714">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'nonce-osoka-note-inline-v28' 'unsafe-eval' https://cdn.jsdelivr.net https://api.bilibili.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-src 'self' https: about: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self' blob:">
-<meta name="app-version" content="2027-01-02-v102">
+<meta name="app-version" content="2027-01-02-v103">
 <link rel="icon" type="image/png" href="icon.png?v=29">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=29">
 <title>Осока的笔记本</title>
@@ -1441,7 +1441,7 @@ body.essay-compose-open #sharedEssayComposer{position:fixed;inset:0;z-index:1000
       <div>Осокин Монетный Двор</div>
       <div>И</div>
       <div>Deepseek</div>
-      <div>№ 2027-01-02 · 20:23 (v102)</div>
+      <div>№ 2027-01-02 · 20:27 (v103)</div>
     </div>
   </div>
 </section>
@@ -6720,14 +6720,22 @@ window.addEventListener('focus',()=>syncTick());
     return new Promise(function(resolve){
       var id='acad-'+Date.now()+'-'+(++seq),timer=setTimeout(function(){delete pending[id];resolve({ok:false,error:'timeout',message:'浏览器插件没有响应。'})},timeout||5000);
       pending[id]=function(res){clearTimeout(timer);resolve(res&&typeof res==='object'?res:{ok:false,error:'empty_response',message:'浏览器插件返回为空。'})};
-      try{window.postMessage({source:PAGE_SOURCE,id:id,action:action,payload:payload||{}},location.origin)}catch(err){clearTimeout(timer);delete pending[id];resolve({ok:false,error:'post_failed',message:String(err&&err.message||err)})}
+      var message={source:PAGE_SOURCE,id:id,action:action,payload:payload||{}};
+      try{
+        window.postMessage(message,location.origin);
+        document.dispatchEvent(new CustomEvent('osoka-bjut-request',{detail:JSON.stringify(message)}));
+      }catch(err){clearTimeout(timer);delete pending[id];resolve({ok:false,error:'post_failed',message:String(err&&err.message||err)})}
     });
   }
-  window.addEventListener('message',function(ev){
-    var d=ev.data;if(!d||d.source!==EXT_SOURCE)return;
+  function receiveExtensionMessage(d){
+    if(!d||d.source!==EXT_SOURCE)return;
     if(d.event==='ready'){if(!detected){detected=true;setButtons();if(typeof activeView!=='undefined'&&activeView==='academic')loadState(false)}}return;
     if(d.id&&pending[d.id]){var fn=pending[d.id];delete pending[d.id];fn(d)}
-  });
+  }
+  window.addEventListener('message',function(ev){receiveExtensionMessage(ev.data)});
+  function receiveCustomEvent(ev){try{receiveExtensionMessage(JSON.parse(String(ev.detail||'')))}catch(err){}}
+  document.addEventListener('osoka-bjut-response',receiveCustomEvent);
+  document.addEventListener('osoka-bjut-ready',receiveCustomEvent);
   function drawWarnings(data){warningsEl.innerHTML=(data&&Array.isArray(data.warnings)?data.warnings:[]).map(function(w){return '<div class="academic-warning">'+e(w)+'</div>'}).join('')}
   function drawMeta(data,status){
     var bits=[];if(data.term&&data.term.label)bits.push('学期：'+data.term.label);
